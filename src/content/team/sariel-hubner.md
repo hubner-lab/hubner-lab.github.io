@@ -6,5 +6,6 @@ order: 1
 alumni: false
 email: sarielh@migal.org.il
 scholar: yqB4jesAAAAJ
+photo: ../../assets/team/sariel-hubner.jpg
 ---
-Head of the Evolutionary Genomics Lab and Head of the Bioinformatics Department at Tel-Hai College. Research focuses on the genomics of plant adaptation, speciation, and domestication.
+I am the head of the Evolutionary Genomics Lab and the head of the Bioinformatics Department at Tel-Hai University. I received my PhD in Evolutionary Biology from the University of Haifa and did a postdoc at the University of British Columbia. I study evolution, mainly within plant species.

@@ -4,5 +4,6 @@ role: Graduate Student
 group: grad
 order: 2
 alumni: false
+photo: ../../assets/team/guy-ben-zvi.jpg
 ---
-Graduate student studying transposable elements and their spread along the wheat genome.
+I am an graduate student in the lab studying transposable elements and their spread along the wheat genome.
