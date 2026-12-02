@@ -1,8 +1,9 @@
 """Builds saved Firestore REST responses for the members-sync tests.
 
 `python3 tests/sync/make_fixtures.py` regenerates tests/sync/fixtures/ (the
-committed base set: four cards over two pages, two with photos). The tests
-import `build()` and write their own variants into temporary directories.
+committed base set: four cards over two pages, two with photos, one of them
+still in the old 16-field shape). The tests import `build()` and write their
+own variants into temporary directories.
 """
 
 import base64
@@ -49,14 +50,22 @@ def rev_of(content):
     return hashlib.sha256(json.dumps(content, sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:16]
 
 
+# The five fields a card held before it was trimmed, with the values of an empty form.
+LEGACY = {"alumni": False, "website": "", "linkedin": "", "yearLeft": None, "currentPosition": ""}
+
+
 def spec(uid, slug, name, role, group, **kw):
-    """One published card. kw overrides any field; `photo` is a JPEG side (or None)."""
+    """One published card. `role` is a job title of the person's own, empty for most.
+    kw overrides any field; `photo` is a JPEG side (or None); `legacy` (a dict, may be
+    empty) makes it a document of the old 16-field shape, with these values over LEGACY."""
     photo = kw.pop("photo", None)
+    legacy = kw.pop("legacy", None)
     fields = {
-        "name": name, "role": role, "group": group, "alumni": False, "bio": "", "interests": "",
-        "email": "", "orcid": "", "scholar": "", "github": "", "linkedin": "", "website": "",
-        "yearJoined": None, "yearLeft": None, "currentPosition": "", "photoRev": "",
+        "name": name, "role": role, "group": group, "bio": "", "interests": "",
+        "email": "", "orcid": "", "scholar": "", "github": "", "yearJoined": None, "photoRev": "",
     }
+    if legacy is not None:
+        fields.update({**LEGACY, **legacy})
     fields.update({k: v for k, v in kw.items() if k in fields})
     photo_bytes = kw.get("photo_bytes")
     if photo is not None and photo_bytes is None:
@@ -70,14 +79,15 @@ def spec(uid, slug, name, role, group, **kw):
 
 def base_specs():
     return [
-        spec("uidJane0000000000000000001", "jane-doe", "Jane Doe", "PhD Student", "phd", bio="Studies wild barley.",
+        spec("uidJane0000000000000000001", "jane-doe", "Jane Doe", "", "phd", bio="Studies wild barley.",
              interests="wild barley, local adaptation", email="jane@example.org", orcid="0000-0001-2345-6789",
-             scholar="AbCdEfGhIjKl", github="janedoe", website="https://example.org/jane", linkedin="jane-doe",
-             yearJoined=2023, order=3, photo=640),
-        spec("uidJohn0000000000000000002", "john-roe", "John Roe", "Research Assistant", "staff", alumni=True,
-             yearJoined=2018, yearLeft=2022, currentPosition="Analyst, Example Ltd"),
-        spec("uidAna00000000000000000003", "ana-lopez", "Ana López", "Postdoc", "postdoc", yearJoined=2024, photo=512),
-        spec("uidKim00000000000000000004", "kim-park", "Kim Park", "MSc Student", "msc", interests=" soil ,, microbes "),
+             scholar="AbCdEfGhIjKl", github="janedoe", yearJoined=2023, order=3, photo=640),
+        # Written by the old form: a title typed as text, and the five fields that left the card.
+        spec("uidJohn0000000000000000002", "john-roe", "John Roe", "Research Assistant", "staff", yearJoined=2018,
+             legacy={"alumni": True, "yearLeft": 2022, "currentPosition": "Analyst, Example Ltd",
+                     "website": "https://example.org/john", "linkedin": "john-roe"}),
+        spec("uidAna00000000000000000003", "ana-lopez", "Ana López", "", "postdoc", yearJoined=2024, photo=512),
+        spec("uidKim00000000000000000004", "kim-park", "Kim Park", "", "msc", interests=" soil ,, microbes "),
     ]
 
 

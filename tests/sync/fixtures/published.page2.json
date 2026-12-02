@@ -7,13 +7,10 @@
           "stringValue": "Ana López"
         },
         "role": {
-          "stringValue": "Postdoc"
+          "stringValue": ""
         },
         "group": {
           "stringValue": "postdoc"
-        },
-        "alumni": {
-          "booleanValue": false
         },
         "bio": {
           "stringValue": ""
@@ -33,20 +30,8 @@
         "github": {
           "stringValue": ""
         },
-        "linkedin": {
-          "stringValue": ""
-        },
-        "website": {
-          "stringValue": ""
-        },
         "yearJoined": {
           "integerValue": "2024"
-        },
-        "yearLeft": {
-          "nullValue": null
-        },
-        "currentPosition": {
-          "stringValue": ""
         },
         "photoRev": {
           "stringValue": "4ecb182cf473b3cd"
@@ -58,7 +43,7 @@
           "stringValue": "ana-lopez"
         },
         "rev": {
-          "stringValue": "d29a11716b015b3d"
+          "stringValue": "c50597ede7ca2690"
         },
         "order": {
           "nullValue": null
@@ -77,13 +62,10 @@
           "stringValue": "Kim Park"
         },
         "role": {
-          "stringValue": "MSc Student"
+          "stringValue": ""
         },
         "group": {
           "stringValue": "msc"
-        },
-        "alumni": {
-          "booleanValue": false
         },
         "bio": {
           "stringValue": ""
@@ -103,20 +85,8 @@
         "github": {
           "stringValue": ""
         },
-        "linkedin": {
-          "stringValue": ""
-        },
-        "website": {
-          "stringValue": ""
-        },
         "yearJoined": {
           "nullValue": null
-        },
-        "yearLeft": {
-          "nullValue": null
-        },
-        "currentPosition": {
-          "stringValue": ""
         },
         "photoRev": {
           "stringValue": ""
@@ -128,7 +98,7 @@
           "stringValue": "kim-park"
         },
         "rev": {
-          "stringValue": "8ac98da9a41b3951"
+          "stringValue": "5fe18d1f9244a445"
         },
         "order": {
           "nullValue": null

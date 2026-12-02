@@ -45,11 +45,13 @@ Publish a record only with the person's consent. A published record is public an
 
 ## What the Team page shows
 
-The Team page has two parts, each with its count.
+The Team page has two groups, each with its count: "Current members" and "Alumni". Both are grids of the same card.
 
-- **Current members** are cards. The principal investigator comes first, then postdocs, PhD and graduate students, MSc students, staff, undergraduates and visitors. Inside a group, pinned people come first in the order of their numbers, then the others by the year they joined, then by name.
-- A card shows the photo, the name, the role, the bio in full, the research interests, the links that are filled in (Email, ORCID, Scholar, GitHub, Website, LinkedIn) and, from the year joined, "Since 2023". A field that is empty is left out. A person without a photo gets a block with two initials, the first letter of the first and of the last word of the name. The member's page shows the same card as a preview while they type.
-- **Alumni** are a list, not cards: one line per person, sorted by the year they left, the latest first. A line is the name and then `Role, 2019–2022 · now: Postdoc, Example University`. With only the leaving year it reads `until 2022`, with only the joining year `from 2019`. The years and the current position appear only when they are filled in. "(Alumni)" in a role is not printed: the heading says it already.
+- **Current members** are everyone whose position is not Alumni. The principal investigator comes first, then postdocs, PhD and graduate students, MSc students, staff, undergraduates and visitors. Inside a position, pinned people come first in the order of their numbers, then the others by the year they joined, then by name.
+- **Alumni** are everyone whose position is Alumni: pinned people first, then by name.
+- A card shows the photo, the name, the title, the short text in full, the research interests, the links that are filled in (Email, ORCID, Scholar, GitHub) and, from the year joined, "Since 2023". A field that is empty is left out. A person without a photo gets a block with two initials, the first letter of the first and of the last word of the name. The member's page shows the same card as a preview while they type.
+- The title of a card is the name of the position: Principal Investigator, Postdoc, PhD Student, Graduate Student, MSc Student, Undergraduate Student, Staff, Visitor, Alumni. When a job title of the person's own is stored (the field "Role"), the card prints that in its place. An alumni card says "Alumni" and does not print the year joined; nothing is shown about when the person left or where they are now.
+- Until the portal's forms follow this card (the next release), they still ask for what the card no longer shows: "I have left the lab", the year left, the current position, Website and LinkedIn. These are stored and not shown, and the tick no longer moves anybody to Alumni. A former member is a hand-written entry with `group: alumni` until then (`CONTENT.md`).
 
 ## When a person with a record signs in
 

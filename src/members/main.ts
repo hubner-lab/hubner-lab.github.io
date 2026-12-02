@@ -9,7 +9,7 @@ import {
 } from './cards';
 import { isConfigured } from './config';
 import { initBackend } from './firebase';
-import { alumniLine, formerRole, initials, LINKS, linkHref, linkName, yearsLabel } from '../lib/team';
+import { initials, LINKS, linkHref, linkName, titleOf, yearsLabel } from '../lib/team';
 import { cardYear, groupOptions, MAX, normalizeInterests, validate, type CardValues } from './limits';
 import { createCropper, type Cropper, type PhotoResult } from './photo';
 import { mountAdmin } from './admin';
@@ -137,9 +137,9 @@ function updatePreview() {
 
   const v = readForm();
   const name = v.name.trim() || 'Your name';
-  const role = v.role.trim() || 'Your role';
+  // The title the page will print: what is typed as the role, else the name of the position.
   f('name')!.textContent = name;
-  f('role')!.textContent = role;
+  f('role')!.textContent = titleOf({ role: v.role, group: v.group }) || 'Your role';
   const bio = f('bio')!;
   bio.textContent = v.bio;
   bio.toggleAttribute('hidden', v.bio === '');
@@ -169,22 +169,7 @@ function updatePreview() {
   f('links')?.toggleAttribute('hidden', !linked);
 
   // A year the form would refuse (half typed, or wrong) is shown as no year.
-  const years = { alumni: v.alumni, yearJoined: cardYear(v.yearJoined), yearLeft: cardYear(v.yearLeft) };
-  const position = v.currentPosition.trim();
-  fill('years', yearsLabel(years));
-  fill('now', v.alumni && position ? `Now: ${position}` : '');
-
-  // The Team page lists a former member as a line of its Alumni list, not as a card: show the line.
-  const line = $('m-preview-alumni');
-  if (line) {
-    line.toggleAttribute('hidden', !v.alumni);
-    const set = (k: string, value: string) => {
-      const el = line.querySelector<HTMLElement>(`[data-alumni="${k}"]`);
-      if (el) el.textContent = value;
-    };
-    set('name', name);
-    set('line', `${formerRole(role)}${alumniLine({ ...years, currentPosition: position })}`);
-  }
+  fill('years', yearsLabel({ group: v.group, yearJoined: cardYear(v.yearJoined) }));
 
   const holder = f('photo')!;
   previewPhotoHolder ??= { el: holder, html: holder.innerHTML };

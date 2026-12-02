@@ -61,17 +61,25 @@ A file in `src/content/team/` with a `uid:` line belongs to the portal. Do not e
 next sync overwrites the edit. Change the card in the portal instead. The same holds for the photos
 in `src/assets/team/`.
 
-**To mark someone as alumni:** the member (or an admin, with "Edit") ticks "I have left the lab" on
-the card. They move to the Alumni section after the next approval.
+**To mark someone as alumni:** Alumni is a position, like Postdoc or PhD Student. A person whose
+position is Alumni (`group: alumni`) stands in the Alumni group of the page. The portal's form does
+not offer that position yet: until it does, an admin keeps a former member as a hand-written entry
+(below). The tick "I have left the lab" of the present form no longer moves a card.
 
 ### What the Team page shows
 
-- **Current members**: one card per person, the principal investigator first. A card shows the
-  photo, the name, the role, the bio in full, the research interests, the links (email, ORCID,
-  Google Scholar, GitHub, website, LinkedIn) and "Since 2023" from the year the person joined.
+Two groups, **Current members** and **Alumni**, each with its count. Both are grids of the same
+card, one per person.
+
+- A card shows the photo, the name, the title, the short text in full, the research interests, the
+  links (Email, ORCID, Google Scholar, GitHub) and "Since 2023" from the year the person joined.
   Whatever is not filled in is left out. Without a photo the card shows the person's two initials.
-- **Alumni**: a list of names, each with the role, the years and the current position, for
-  example `PhD Student, 2019–2022 · now: Postdoc, Example University`.
+- The title is the name of the person's position: Principal Investigator, Postdoc, PhD Student,
+  Graduate Student, MSc Student, Undergraduate Student, Staff, Visitor or Alumni. A job title of
+  the person's own (`role`), where one is written, is printed in its place.
+- **Current members**: the principal investigator first, then by position.
+- **Alumni**: everyone whose position is Alumni. The card's title reads "Alumni" and the year
+  joined is not printed.
 
 ### People who will not use the portal
 
@@ -92,26 +100,23 @@ later; that card then replaces it.
 ```markdown
 ---
 name: Jane Doe
-role: PhD Student
-group: phd        # pi, postdoc, phd, grad, msc, staff, undergrad or visitor
-alumni: false     # true moves the person to the Alumni list
-order: 3          # optional: pins the position inside the group (lower = first)
+group: phd        # the position: pi, postdoc, phd, grad, msc, staff, undergrad, visitor or alumni
+order: 3          # optional: pins the place inside the position (lower = first)
 interests: [wild barley, local adaptation]
 email: jane@example.org
 orcid: 0000-0001-2345-6789
 scholar: GOOGLE_SCHOLAR_ID        # the value after "user=" in the profile link
 github: janedoe                   # the user name
-linkedin: jane-doe                # the part after "/in/"
-website: https://example.org      # a whole address, starting with https://
 yearJoined: 2023
 photo: ../../assets/team/jane-doe.jpg
 ---
 Short bio paragraph (1–3 sentences). The card shows it in full.
 ```
 
-Only `name`, `role` and `group` are required. For someone who has left, set `alumni: true` and,
-where known, `yearLeft: 2025` and `currentPosition: Postdoc, Example University`: the Alumni list
-shows them after the role.
+Only `name` and `group` are required. The card's title is the name of the position ("PhD Student"
+here). Add `role: Research Programmer` only for a job title the position's name does not say: it is
+printed in place of that name. For someone who has left, set `group: alumni`: the person moves to
+the Alumni group, and the year joined is no longer printed.
 
 **To add a photo:** place a square JPG (640×640 px is what the portal produces) in
 `src/assets/team/` and point `photo:` at it as in the example. The old `public/team/` folder is no

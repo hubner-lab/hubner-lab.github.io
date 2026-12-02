@@ -1,18 +1,18 @@
 // node --test tests/site/team.test.mjs   (the last two groups need `pnpm build` first)
 // The Team page in three groups:
 //   1. what a card shows, worked out by src/lib/team.ts, on small made-up cases;
-//   2. the built page: two groups with their counts, a card for every member of the lab with
-//      the fields of that person, a line for every former member;
+//   2. the built page: two groups with their counts, and in both a card for every person with
+//      the fields of that person;
 //   3. the built /members page: the preview card has every slot that the portal fills.
-// The people come from the build itself: /members/handwritten.json lists every entry that is
-// written by hand, with all its fields, in the order of the page. A person whose card comes
-// from the members portal is not in that list and is checked for its place only.
+// What a card must show is read from the team files themselves, src/content/team/*.md, written
+// by hand or by the sync alike: the front matter and, for the short text, the body. The tests of
+// the model (tests/team/model.test.mjs) hold the order and the titles on made-up people.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { alumniLine, formerRole, initials, LINKS, linkHref, linkName, yearsLabel } from '../../src/lib/team.ts';
+import { buildTeam, initials, LINKS, linkHref, linkName, titleOf, yearsLabel } from '../../src/lib/team.ts';
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 
@@ -28,48 +28,19 @@ test('initials: the first letter of the first word and of the last', () => {
   for (const [name, want] of cases) assert.equal(initials(name), want, JSON.stringify(name));
 });
 
-test('formerRole: the Alumni list does not repeat "(Alumni)"', () => {
-  assert.equal(formerRole('MSc (Alumni)'), 'MSc');
-  assert.equal(formerRole('Undergraduate (alumni)'), 'Undergraduate');
-  assert.equal(formerRole('(Alumni) MSc'), 'MSc');
-  assert.equal(formerRole('MSc (Alumni), part-time'), 'MSc, part-time');
-  assert.equal(formerRole('PhD Student'), 'PhD Student');
-  assert.equal(formerRole('Alumni coordinator'), 'Alumni coordinator', 'only the bracketed word goes');
-  assert.equal(formerRole(''), '');
-});
-
-test('yearsLabel: "Since" for a member of the lab, the span for a former member', () => {
-  assert.equal(yearsLabel({ yearJoined: 2023 }), 'Since 2023');
-  assert.equal(yearsLabel({ alumni: false, yearJoined: 2023, yearLeft: 2025 }), 'Since 2023', 'a leaving year counts only for a former member');
-  assert.equal(yearsLabel({}), '');
-  assert.equal(yearsLabel({ yearLeft: 2025 }), '');
-  assert.equal(yearsLabel({ alumni: true, yearJoined: 2019, yearLeft: 2022 }), '2019–2022');
-  assert.equal(yearsLabel({ alumni: true, yearJoined: 2022, yearLeft: 2022 }), '2022');
-  assert.equal(yearsLabel({ alumni: true, yearLeft: 2022 }), 'Until 2022');
-  assert.equal(yearsLabel({ alumni: true, yearJoined: 2019 }), 'From 2019');
-  assert.equal(yearsLabel({ alumni: true }), '');
-});
-
 test('linkHref: where each link of a card leads', () => {
-  assert.deepEqual(LINKS.map(([key, label]) => `${key}=${label}`), ['email=Email', 'orcid=ORCID', 'scholar=Scholar', 'github=GitHub', 'website=Website', 'linkedin=LinkedIn']);
+  assert.deepEqual(LINKS.map(([key, label]) => `${key}=${label}`), ['email=Email', 'orcid=ORCID', 'scholar=Scholar', 'github=GitHub']);
   assert.equal(linkHref('email', 'jane@example.org'), 'mailto:jane@example.org');
   assert.equal(linkHref('orcid', '0000-0001-2345-678X'), 'https://orcid.org/0000-0001-2345-678X');
   assert.equal(linkHref('scholar', 'yqB4jesAAAAJ'), 'https://scholar.google.com/citations?user=yqB4jesAAAAJ');
-  assert.equal(linkHref('github', 'jane-doe'), 'https://github.com/jane-doe');
-  assert.equal(linkHref('linkedin', 'jane-doe-%D7%90'), 'https://www.linkedin.com/in/jane-doe-%D7%90', 'an id that is escaped already stays as it is');
-  assert.equal(linkHref('website', 'https://example.org/~jane?tab=1#top'), 'https://example.org/~jane?tab=1#top');
-  assert.equal(linkHref('website', ' https://example.org '), 'https://example.org');
+  assert.equal(linkHref('github', ' jane-doe '), 'https://github.com/jane-doe');
   for (const key of LINKS.map(([k]) => k)) {
     assert.equal(linkHref(key, ''), undefined, `${key}: empty`);
     assert.equal(linkHref(key, '   '), undefined, `${key}: spaces`);
     assert.equal(linkHref(key, undefined), undefined, `${key}: not filled`);
   }
-});
-
-test('linkHref: a website that is not a web address is never a link', () => {
-  for (const value of ['javascript:alert(1)', 'JavaScript:alert(1)', 'data:text/html,x', 'example.org', '//example.org', 'ftp://example.org', 'https://exa mple.org', 'https://example.org/"onmouseover="x']) {
-    assert.equal(linkHref('website', value), undefined, value);
-  }
+  // a link that left the card is no link, whatever a file still holds
+  for (const key of ['website', 'linkedin']) assert.equal(linkHref(key, 'https://example.org'), undefined, key);
 });
 
 test('linkName: a screen reader hears whose link it is, and that it opens a new tab', () => {
@@ -113,7 +84,7 @@ function hook(html, name) {
   const m = openTags(html, '[a-z0-9]+').find((t) => attr(t[0], 'data-f') === name);
   return m ? { tag: m[0], html: element(html, m) } : null;
 }
-const HOOKS = ['name', 'role', 'bio', 'photo', 'initial', 'interests', 'now', 'links', 'email', 'orcid', 'scholar', 'github', 'website', 'linkedin', 'years'];
+const HOOKS = ['name', 'role', 'bio', 'photo', 'initial', 'interests', 'links', 'email', 'orcid', 'scholar', 'github', 'years'];
 
 /** The page as { head, groups: [{ key, title, count, people: [{ tag, html, name }] }] }. */
 function teamPage() {
@@ -134,77 +105,103 @@ function teamPage() {
   return { main, groups };
 }
 
-/** The entries written by hand, by name: every field of the person, as the page had it. */
-const handwritten = () => JSON.parse(built('members/handwritten.json'));
+/**
+ * The team files as the entries Astro hands to the page: the front matter and the body. A file
+ * written by hand has bare YAML scalars, the sync writes JSON values (scripts/members_sync.py).
+ */
+function teamFiles() {
+  const dir = here('../../src/content/team/');
+  return readdirSync(dir).filter((f) => f.endsWith('.md')).sort().map((file) => {
+    const m = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/.exec(readFileSync(path.join(dir, file), 'utf8'));
+    assert.ok(m, `${file}: no front matter`);
+    const data = { interests: [] };
+    for (const line of m[1].split('\n')) {
+      const kv = /^([A-Za-z]+):\s*(.*)$/.exec(line);
+      assert.ok(kv, `${file}: a front matter line the test cannot read: ${line}`);
+      let value;
+      try { value = JSON.parse(kv[2]); } catch { value = kv[2].trim().replace(/^'(.*)'$/, '$1').replace(/''/g, "'"); }
+      data[kv[1]] = value;
+    }
+    return { id: file.replace(/\.md$/, ''), collection: 'team', data, body: m[2] };
+  });
+}
+/** The people of the files in the two groups and the order the model gives them. */
+const people = () => {
+  const { pis, current, alumni } = buildTeam(teamFiles());
+  return { current: [...pis, ...current], alumni };
+};
 
 test('page: two groups, the members of the lab and the former members, each with the count of its people', () => {
   const { main, groups } = teamPage();
-  assert.deepEqual(groups.map((g) => [g.key, g.title]), [['current', 'Current members'], ['alumni', 'Alumni']]);
+  const want = people();
+  const titles = { current: 'Current members', alumni: 'Alumni' };
+  // a group without people is not on the page
+  assert.deepEqual(groups.map((g) => [g.key, g.title]), ['current', 'alumni'].filter((k) => want[k].length > 0).map((k) => [k, titles[k]]));
   for (const g of groups) {
     assert.ok(g.people.length > 0, `the group "${g.title}" is empty and should not be on the page`);
     assert.equal(g.count, g.people.length, `"${g.title}" says ${g.count} and lists ${g.people.length}`);
+    assert.ok(g.people.every((p) => p.tag.startsWith('<article')), `"${g.title}": every person is a card`);
   }
   const all = openTags(main, '[a-z0-9]+').filter((m) => has(m[0], 'data-person')).length;
   assert.equal(groups.reduce((n, g) => n + g.people.length, 0), all, 'a person stands outside the two groups');
   assert.equal([...main.matchAll(/<h1\b/g)].length, 1, 'one h1');
-  const [current, alumni] = groups;
-  assert.ok(current.people.every((p) => p.tag.startsWith('<article')), 'a member of the lab is a card');
-  assert.ok(alumni.people.every((p) => p.tag.startsWith('<li')), 'a former member is a line of the list');
 });
 
-test('page: the entries written by hand stand in the order of the list, the principal investigator first', () => {
+test('page: the people stand in the order of the model, the principal investigator first', () => {
   const { groups } = teamPage();
-  const list = handwritten();
-  const [current, alumni] = groups;
-  const order = (people, entries) => {
-    const names = people.map((p) => p.name).filter((n) => entries.some((e) => e.name === n));
-    assert.deepEqual(names, entries.map((e) => e.name));
-  };
-  order(current.people, list.filter((e) => !e.alumni));
-  order(alumni.people, list.filter((e) => e.alumni));
-  const pi = list.find((e) => e.group === 'pi' && !e.alumni);
-  if (pi) assert.equal(current.people[0].name, pi.name, 'the first card is the principal investigator');
+  const want = people();
+  for (const g of groups) assert.deepEqual(g.people.map((p) => p.name), want[g.key].map((p) => p.name), `the order of "${g.title}"`);
+  const pi = want.current.find((p) => p.group === 'pi');
+  if (pi) assert.equal(groups[0].people[0].name, pi.name, 'the first card is the principal investigator');
+  for (const p of want.alumni) assert.equal(p.group, 'alumni');
+  assert.ok(want.current.every((p) => p.group !== 'alumni'), 'a former member stands among the current members');
 });
 
 test('page: a card shows the fields of its person, and only the ones that are filled', (t) => {
   const { groups } = teamPage();
-  const byName = new Map(handwritten().map((e) => [e.name, e]));
-  let checked = 0;
-  for (const card of groups[0].people) {
+  const want = people();
+  const byName = new Map([...want.current, ...want.alumni].map((p) => [p.name, p]));
+  let checked = 0, photos = 0;
+  for (const card of groups.flatMap((g) => g.people)) {
     const slot = (name) => hook(card.html, name);
     assert.ok(!/\shidden(?=[\s=>])/.test(card.html), `${card.name}: a slot is hidden on the Team page; an empty slot is left out there`);
     for (const name of ['name', 'role', 'photo']) assert.ok(slot(name), `${card.name}: no data-f="${name}"`);
     const person = byName.get(card.name);
-    if (!person) continue; // a card from the members portal: its fields are not in the build as data
+    assert.ok(person, `${card.name} is on the page and in no team file`);
     checked++;
     const where = (what) => `${card.name}: ${what}`;
-    assert.equal(text(slot('role').html), person.role, where('role'));
+    // the title: the person's own job title, else the name of the position; never empty
+    assert.equal(text(slot('role').html), titleOf(person), where('title'));
+    assert.notEqual(titleOf(person), '', where('has no title'));
     assert.equal(slot('bio') ? text(slot('bio').html) : undefined, person.bio?.replace(/\s+/g, ' '), where('bio'));
     const chips = slot('interests');
     assert.deepEqual(chips ? openTags(chips.html, 'li').map((m) => text(element(chips.html, m))) : [], person.interests ?? [], where('interests'));
-    assert.equal(slot('now'), null, where('a member of the lab has no "Now" line'));
     assert.equal(slot('years') ? text(slot('years').html) : '', yearsLabel(person), where('years'));
+    for (const gone of ['now', 'website', 'linkedin']) assert.equal(slot(gone), null, where(`still has data-f="${gone}"`));
 
     // the picture: the photo, or two initials
     const picture = slot('photo').html;
-    if (person.hasPhoto) {
+    if (person.photo) {
+      photos++;
       const img = openTags(picture, 'img')[0];
       assert.ok(img, where('has a photo and shows none'));
       // an empty alt is written as the bare attribute
       assert.ok(has(img[0], 'alt') && (attr(img[0], 'alt') ?? '') === '', where('the photo stands beside the name: its alt must be there and empty'));
       assert.equal(slot('initial'), null, where('shows initials over a photo'));
+      // the file of this person and no other: Astro keeps the name of the source file
+      assert.match(attr(img[0], 'src') ?? '', new RegExp(`/${person.id}\\.[^/]+$`), where('shows the photo of another file'));
     } else {
       assert.equal(openTags(picture, 'img').length, 0, where('shows a picture it does not have'));
       assert.equal(text(slot('initial')?.html ?? ''), initials(person.name), where('initials'));
     }
 
     // the links: the filled ones, in order, each named after the person
-    const want = LINKS.map(([key, label]) => ({ key, label, href: linkHref(key, person[key]) })).filter((l) => l.href);
+    const links = LINKS.map(([key, label]) => ({ key, label, href: linkHref(key, person[key]) })).filter((l) => l.href);
     const row = slot('links');
     const got = row ? openTags(row.html, 'a') : [];
-    assert.deepEqual(got.map((m) => attr(m[0], 'data-f')), want.map((l) => l.key), where('links'));
+    assert.deepEqual(got.map((m) => attr(m[0], 'data-f')), links.map((l) => l.key), where('links'));
     got.forEach((m, i) => {
-      const { key, label, href } = want[i];
+      const { key, label, href } = links[i];
       assert.equal(attr(m[0], 'href'), href, where(`${key} link`));
       assert.equal(text(element(row.html, m)), label, where(`${key} link text`));
       assert.equal(attr(m[0], 'aria-label'), linkName(key, label, person.name), where(`${key} link name`));
@@ -215,17 +212,8 @@ test('page: a card shows the fields of its person, and only the ones that are fi
       }
     });
   }
-  t.diagnostic(`team: ${groups[0].people.length} cards, ${checked} checked field by field against the entries written by hand`);
-});
-
-test('page: a former member is a line with the name, the role without "(Alumni)", the years and the current position', () => {
-  const { groups } = teamPage();
-  const byName = new Map(handwritten().map((e) => [e.name, e]));
-  for (const row of groups[1].people) {
-    const person = byName.get(row.name);
-    if (!person) continue;
-    assert.equal(text(row.html), `${person.name} ${formerRole(person.role)}${alumniLine(person)}`.trim(), `${row.name}: the line`);
-  }
+  assert.equal(checked, byName.size, 'a person of the team files is not on the page, or two share a name');
+  t.diagnostic(`team: ${checked} cards checked field by field against the team files, ${photos} with a photo`);
 });
 
 test('page: no script in the markup of the page body, and no string written as markup', () => {
@@ -238,22 +226,22 @@ test('page: no script in the markup of the page body, and no string written as m
 
 // ------------------------------------------------------------------------------ 3. the preview on /members
 
-test('members: the preview card has every slot the portal fills, empty ones hidden, and the line for a former member', () => {
+test('members: the preview card has every slot the portal fills, empty ones hidden', () => {
   const html = built('members/index.html');
   const start = html.indexOf('id="m-preview"');
   assert.ok(start >= 0, '/members has no #m-preview');
   const preview = html.slice(start, html.indexOf('</aside>', start));
   const card = element(preview, openTags(preview, 'article').find((m) => has(m[0], 'data-person')));
   for (const name of HOOKS) assert.ok(hook(card, name), `the preview card has no data-f="${name}"`);
-  // what is empty at the start is in the markup and hidden; the name, the role and the picture show
-  for (const name of ['bio', 'interests', 'now', 'links', 'email', 'orcid', 'scholar', 'github', 'website', 'linkedin', 'years']) {
+  // what is empty at the start is in the markup and hidden; the name, the title and the picture show
+  for (const name of ['bio', 'interests', 'links', 'email', 'orcid', 'scholar', 'github', 'years']) {
     assert.ok(has(hook(card, name).tag, 'hidden'), `data-f="${name}" of the preview card must start hidden`);
   }
   for (const name of ['name', 'role', 'photo', 'initial']) assert.ok(!has(hook(card, name).tag, 'hidden'), `data-f="${name}" of the preview card is hidden`);
   assert.equal(text(hook(card, 'initial').html), initials(text(hook(card, 'name').html)), 'the initials of the placeholder name');
   // a link of the preview has no address until the member types one
   for (const [key] of LINKS) assert.equal(attr(hook(card, key).tag, 'href'), undefined, `the preview's ${key} link has an address before anything is typed`);
-  const line = openTags(preview, 'p').find((m) => attr(m[0], 'id') === 'm-preview-alumni');
-  assert.ok(line && has(line[0], 'hidden'), 'the line for a former member is missing or shows from the start');
-  for (const part of ['name', 'line']) assert.ok(new RegExp(`data-alumni="${part}"`).test(element(preview, line)), `the line for a former member has no data-alumni="${part}"`);
+  // what left the card has no slot, and a former member has a card like everybody: no separate line
+  for (const gone of ['now', 'website', 'linkedin']) assert.equal(hook(card, gone), null, `the preview card still has data-f="${gone}"`);
+  assert.ok(!/m-preview-alumni|data-alumni=/.test(html), '/members still has the line for a former member');
 });

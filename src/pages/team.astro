@@ -1,17 +1,20 @@
 ---
-// The Team page: the people of the lab in two groups, each with its count. "Current members"
-// are portrait cards, the principal investigator first, then the others in the order of
-// buildTeam(). "Alumni" are a list of names with the role, the years and the current position.
-// Every person, card or row, carries `data-person` (tests/team/roster.test.mjs reads the names
-// in page order; tests/portal/bundle.test.mjs counts them).
+// The Team page: the people of the lab in two groups, each with its count, both as grids of the
+// same portrait card. "Current members": the principal investigator first, then the others in
+// the order of buildTeam(). "Alumni": everyone whose position is Alumni.
+// Every person carries `data-person` (tests/team/roster.test.mjs reads the names in page order;
+// tests/portal/bundle.test.mjs counts them).
 import Base from '../layouts/Base.astro';
 import TeamCard from '../components/TeamCard.astro';
 import SectionHeader from '../components/ui/SectionHeader.astro';
 import { getCollection } from 'astro:content';
-import { alumniLine, buildTeam, formerRole } from '../lib/team';
+import { buildTeam } from '../lib/team';
 
 const { pis, current, alumni } = buildTeam(await getCollection('team'));
-const members = [...pis, ...current];
+const groups = [
+  { key: 'current', title: 'Current members', people: [...pis, ...current] },
+  { key: 'alumni', title: 'Alumni', people: alumni },
+].filter((group) => group.people.length > 0);
 ---
 
 <Base title="Team" description="Meet the Hübner Lab team at Tel-Hai College and Migal.">
@@ -27,30 +30,16 @@ const members = [...pis, ...current];
     </SectionHeader>
 
     <div class="groups">
-      {members.length > 0 && (
-        <section class="group" data-group="current">
-          <h2 class="group-title reveal">Current members <span class="count">{members.length}</span></h2>
+      {groups.map((group) => (
+        <section class="group" data-group={group.key}>
+          <h2 class="group-title reveal">{group.title} <span class="count">{group.people.length}</span></h2>
           <ul class="cards">
-            {members.map((person, i) => (
+            {group.people.map((person, i) => (
               <li class="reveal" style={`--i: ${i % 3}`}><TeamCard {...person} /></li>
             ))}
           </ul>
         </section>
-      )}
-
-      {alumni.length > 0 && (
-        <section class="group reveal" data-group="alumni">
-          <h2 class="group-title">Alumni <span class="count">{alumni.length}</span></h2>
-          <ul class="alumni">
-            {alumni.map((person) => (
-              <li data-person>
-                <span class="name">{person.name}</span>
-                <span class="was">{formerRole(person.role)}{alumniLine(person)}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      ))}
     </div>
   </div>
 </Base>
@@ -97,32 +86,12 @@ const members = [...pis, ...current];
     list-style: none;
   }
 
-  .alumni {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0 20px;
-    list-style: none;
-  }
-  .alumni li {
-    padding-block: 12px;
-    font-size: var(--text-small);
-    border-bottom: 1px solid var(--color-line);
-    overflow-wrap: break-word;
-  }
-  .alumni .name {
-    font-weight: 500;
-    color: var(--color-ink);
-  }
-  .alumni .was {
-    color: var(--color-muted);
-  }
-
   @media (width < 56.25rem) {
-    .cards, .alumni { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (width < 40rem) {
     .head { padding-top: 28px; }
-    .cards, .alumni { grid-template-columns: minmax(0, 1fr); }
+    .cards { grid-template-columns: minmax(0, 1fr); }
     /* In one column a card without a photo does not need a square for two letters: the block
        is a band, and the page is half as long. A photo stays a square. */
     .cards :global(.avatar:has(> .initials)) {

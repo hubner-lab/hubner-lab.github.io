@@ -11,29 +11,26 @@ const news = defineCollection({
   }),
 });
 
-// Team card contract (see the member-card portal plan). `grad` exists only in the repo schema,
-// for a hand-written entry whose level is not stated; the portal and the security rules never offer it.
-export const TEAM_GROUPS = ['pi', 'postdoc', 'phd', 'grad', 'msc', 'staff', 'undergrad', 'visitor'] as const;
+// Team card contract. A person has one position, `group`; `role` is a job title of their own and
+// is written only when the position's label (GROUP_LABEL in src/lib/team.ts) does not say it.
+// `alumni` is a position like the others. `grad` exists only in the repo schema, for a
+// hand-written entry whose level is not stated; the portal and the security rules never offer it.
+export const TEAM_GROUPS = ['pi', 'postdoc', 'phd', 'grad', 'msc', 'staff', 'undergrad', 'visitor', 'alumni'] as const;
 
 const team = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/team' }),
   schema: ({ image }) =>
     z.strictObject({
       name: z.string(),
-      role: z.string(),
+      role: z.string().optional(),
       group: z.enum(TEAM_GROUPS),
-      alumni: z.boolean().default(false),
       bio: z.string().optional(),
       interests: z.array(z.string()).default([]),
       email: z.string().optional(),
       orcid: z.string().optional(),
       scholar: z.string().optional(),
       github: z.string().optional(),
-      website: z.string().optional(),
-      linkedin: z.string().optional(),
       yearJoined: z.number().int().optional(),
-      yearLeft: z.number().int().optional(),
-      currentPosition: z.string().optional(),
       photo: image().optional(),
       order: z.number().optional(),
       uid: z.string().optional(),

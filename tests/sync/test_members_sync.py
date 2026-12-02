@@ -27,21 +27,17 @@ ms = importlib.util.module_from_spec(spec_)
 spec_.loader.exec_module(ms)
 ms.RETRY_DELAY = 0
 
-HAND_WRITTEN = "---\nname: Legacy Member\nrole: Lab Manager\norder: 9\nalumni: false\n---\nA hand-written bio.\n"
+HAND_WRITTEN = "---\nname: Legacy Member\nrole: Lab Manager\ngroup: staff\norder: 9\n---\nA hand-written bio.\n"
 JANE_MD = (
     '---\n'
     'name: "Jane Doe"\n'
-    'role: "PhD Student"\n'
     'group: "phd"\n'
-    'alumni: false\n'
     'bio: "Studies wild barley."\n'
     'interests: ["wild barley", "local adaptation"]\n'
     'email: "jane@example.org"\n'
     'orcid: "0000-0001-2345-6789"\n'
     'scholar: "AbCdEfGhIjKl"\n'
     'github: "janedoe"\n'
-    'website: "https://example.org/jane"\n'
-    'linkedin: "jane-doe"\n'
     'yearJoined: 2023\n'
     'photo: "../../assets/team/jane-doe.jpg"\n'
     'order: 3\n'
@@ -126,13 +122,20 @@ class TestRun(Base):
         self.assertIn("4 added", out)
         self.assertEqual(self.skipped(), 0)
 
-        # alumni card: no photo key, alumni true, years and position kept, empty keys left out
+        # a card of the old shape: its own title and the year are kept, the five fields that
+        # left the card are not written, and neither are empty keys
         john = snap["src/content/team/john-roe.md"].decode()
-        self.assertIn("alumni: true\n", john)
-        self.assertIn('currentPosition: "Analyst, Example Ltd"\n', john)
+        self.assertIn('role: "Research Assistant"\n', john)
+        self.assertIn('group: "staff"\n', john)
+        self.assertIn("yearJoined: 2018\n", john)
+        for key in ms.LEGACY_KEYS:
+            self.assertIn(key, self.spec_for("john-roe")["fields"])  # the document does carry it
+            self.assertNotIn(f"{key}:", john)
         self.assertNotIn("photo:", john)
         self.assertNotIn("email:", john)
         self.assertNotIn("order:", john)
+        # a card without a title of its own has no role line: the page prints the position
+        self.assertNotIn("role:", snap["src/content/team/kim-park.md"].decode())
         # interests are trimmed and empty items dropped
         self.assertIn('interests: ["soil", "microbes"]\n', snap["src/content/team/kim-park.md"].decode())
         # non-ASCII survives as UTF-8
@@ -147,7 +150,6 @@ class TestRun(Base):
         self.sync()
         before = self.snapshot()
         kim = self.spec_for("kim-park")
-        kim["fields"]["role"] = "PhD Student"
         kim["fields"]["group"] = "phd"
         kim["fields"]["rev"] = "0123456789abcdef"
         self.build()
@@ -156,7 +158,7 @@ class TestRun(Base):
         after = self.snapshot()
         changed = {k for k in after if before.get(k) != after[k]}
         self.assertEqual(changed, {"src/content/team/kim-park.md"})
-        self.assertIn('role: "PhD Student"', after["src/content/team/kim-park.md"].decode())
+        self.assertIn('group: "phd"', after["src/content/team/kim-park.md"].decode())
         self.assertIn("1 updated", out)
 
     def test_unpublished_card_removes_file_and_photo(self):
@@ -407,8 +409,9 @@ class TestSkips(Base):
 
     def test_invalid_fields_skip_only_that_card(self):
         bad = [
-            ("website", "http://example.org"),
+            ("role", "x" * 81),
             ("group", "grad"),
+            ("group", "emeritus"),
             ("bio", "x" * 601),
             ("yearJoined", 1949),
             ("yearJoined", 9999),
@@ -435,11 +438,39 @@ class TestSkips(Base):
         self.build()
         page = self.fix / "published.page2.json"
         body = json.loads(page.read_text())
-        body["documents"][-1]["fields"]["alumni"] = {"stringValue": "yes"}
+        body["documents"][-1]["fields"]["bio"] = {"booleanValue": True}
         page.write_text(json.dumps(body))
         code, out = self.sync()
         self.assertEqual(code, 0, out)
         self.assertEqual(self.skipped(), 1)
+
+    def test_removed_fields_are_not_read_whatever_they_hold(self):
+        # The five fields left the contract: a card is not refused for what one of them holds.
+        s = mf.spec("uidOld0000000000000000013", "old-shape", "Old Shape", "Lab Manager", "staff",
+                    legacy={"website": "http://not-https.example", "yearLeft": 1800, "currentPosition": "x" * 500})
+        self.specs.append(s)
+        self.build()
+        page = self.fix / "published.page3.json"
+        body = json.loads(page.read_text())
+        body["documents"][-1]["fields"]["alumni"] = {"stringValue": "yes"}
+        page.write_text(json.dumps(body))
+        code, out = self.sync()
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.skipped(), 0)
+        text = (self.team / "old-shape.md").read_text(encoding="utf-8")
+        self.assertIn('role: "Lab Manager"', text)
+        for key in ms.LEGACY_KEYS:
+            self.assertNotIn(f"{key}:", text)
+
+    def test_alumni_is_a_position_and_a_title_is_optional(self):
+        self.specs.append(mf.spec("uidAlum000000000000000014", "al-umna", "Al Umna", "", "alumni", yearJoined=2019))
+        self.build()
+        code, out = self.sync()
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.skipped(), 0)
+        text = (self.team / "al-umna.md").read_text(encoding="utf-8")
+        self.assertIn('group: "alumni"', text)
+        self.assertNotIn("role:", text)
 
     def test_photo_hash_mismatch_skips_the_card(self):
         jane = self.spec_for("jane-doe")
@@ -484,7 +515,7 @@ class TestSkips(Base):
     def test_skipped_card_keeps_its_previous_file_and_is_not_a_removal(self):
         self.sync()
         before = self.snapshot()
-        self.spec_for("kim-park")["fields"]["website"] = "http://nope"
+        self.spec_for("kim-park")["fields"]["bio"] = "x" * 601
         self.build()
         code, out = self.sync()
         self.assertEqual(code, 0, out)
@@ -494,7 +525,7 @@ class TestSkips(Base):
     def test_slug_held_by_another_cards_file_is_not_taken(self):
         self.sync()
         # kim becomes invalid (file stays), ana now asks for kim's slug
-        self.spec_for("kim-park")["fields"]["website"] = "http://nope"
+        self.spec_for("kim-park")["fields"]["bio"] = "x" * 601
         self.spec_for("ana-lopez")["fields"]["slug"] = "kim-park"
         self.build()
         before = self.snapshot()
@@ -534,18 +565,16 @@ class TestOwnership(Base):
 
     def test_record_kept_by_an_admin_takes_over_a_hand_written_file(self):
         # A record for a person without an account has the id rec-<slug> (src/members/managed.ts).
-        self.specs.append(mf.spec("rec-legacy-member", "legacy-member", "Legacy Member", "Lab Manager (Alumni)", "staff",
-                                  alumni=True, yearJoined=2015, yearLeft=2021, currentPosition="Analyst, Example Ltd"))
+        self.specs.append(mf.spec("rec-legacy-member", "legacy-member", "Legacy Member", "", "alumni", bio="Former lab manager."))
         self.build()
         code, out = self.sync()
         self.assertEqual(code, 0, out)
         self.assertEqual(self.skipped(), 0)
         text = (self.team / "legacy-member.md").read_text(encoding="utf-8")
         self.assertIn('uid: "rec-legacy-member"', text)
-        self.assertIn("alumni: true", text)
-        self.assertIn("yearJoined: 2015", text)
-        self.assertIn("yearLeft: 2021", text)
-        self.assertIn('currentPosition: "Analyst, Example Ltd"', text)
+        self.assertIn('group: "alumni"', text)
+        self.assertIn('bio: "Former lab manager."', text)
+        self.assertNotIn("role:", text)
         self.assertNotIn("A hand-written bio.", text)
         # unchanged data gives an unchanged file
         before = self.snapshot()
@@ -554,21 +583,21 @@ class TestOwnership(Base):
 
     def test_members_own_card_replaces_a_kept_record_in_place(self):
         # The person signed in, and the admin replaced rec-<slug> by the member's card under the same slug.
-        self.specs = [mf.spec("rec-kim-park", "kim-park", "Kim Park", "MSc Student", "msc", photo=640)] + self.specs[:3]
+        self.specs = [mf.spec("rec-kim-park", "kim-park", "Kim Park", "", "msc", photo=640)] + self.specs[:3]
         self.build()
         code, out = self.sync()
         self.assertEqual(code, 0, out)
         self.assertIn('uid: "rec-kim-park"', (self.team / "kim-park.md").read_text(encoding="utf-8"))
         self.assertTrue((self.assets / "kim-park.jpg").is_file())
 
-        self.specs = [mf.spec("uidKim00000000000000000004", "kim-park", "Kim Park", "PhD Student", "phd")] + self.specs[1:]
+        self.specs = [mf.spec("uidKim00000000000000000004", "kim-park", "Kim Park", "", "phd")] + self.specs[1:]
         self.build()
         code, out = self.sync()
         self.assertEqual(code, 0, out)
         self.assertEqual(self.skipped(), 0)
         text = (self.team / "kim-park.md").read_text(encoding="utf-8")
         self.assertIn('uid: "uidKim00000000000000000004"', text)
-        self.assertIn('role: "PhD Student"', text)
+        self.assertIn('group: "phd"', text)
         self.assertNotIn("rec-kim-park", text)
         self.assertFalse((self.assets / "kim-park.jpg").exists())  # the record's photo went with it
         self.assertNotIn("deleted src/content/team/kim-park.md", out)  # rewritten in place, never missing
@@ -603,8 +632,8 @@ class TestUnits(unittest.TestCase):
             ms.decode_value({"mysteryValue": 1})
 
     def test_render_escapes_yaml_hazards(self):
-        card = {k: "" for k in ("bio", "interests", "email", "orcid", "scholar", "github", "website", "linkedin", "currentPosition")}
-        card.update(name='Q"uote\\', role="a b", group="phd", alumni=False, yearJoined=None, yearLeft=None,
+        card = {k: "" for k in ("bio", "interests", "email", "orcid", "scholar", "github")}
+        card.update(name='Q"uote\\', role="a b", group="phd", yearJoined=None,
                     order=None, slug="q", uid="u", rev="0" * 16)
         text = ms.render_card(card, False)
         self.assertIn('name: "Q\\"uote\\\\"', text)

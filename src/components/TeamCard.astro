@@ -1,34 +1,32 @@
 ---
 // A person of the lab as a portrait card: the photo (or two initials) on top, then the name, the
-// role, the bio in full, the research interests as chips, the links and the years. A slot whose
-// field is empty is left out. The principal investigator has the same card as everybody else.
+// title, the short text in full, the research interests as chips, the links and the year. A slot
+// whose field is empty is left out. Everybody has the same card: the principal investigator, a
+// member of the lab and a former member.
+//
+// The title is the job title of the person's own when one is written (`role`), else the name of
+// their position (`group`): titleOf() in src/lib/team.ts.
 //
 // The members portal draws this card as a live preview (`preview`): there every slot is in the
 // markup, hidden while it is empty, and src/members/main.ts fills the `data-f` hooks while the
 // member types. What a slot shows is worked out by src/lib/team.ts for the page and the portal
-// alike. For a former member the card shows the span of years and a "Now: ..." line; the Team
-// page lists former members by name, so only the preview draws that.
+// alike.
 // `data-person` marks a person for the tests (tests/team/roster.test.mjs).
 import Avatar from './ui/Avatar.astro';
 import Card from './ui/Card.astro';
-import { LINKS, linkHref, linkName, yearsLabel } from '../lib/team';
+import { LINKS, linkHref, linkName, titleOf, yearsLabel } from '../lib/team';
 
 interface Props {
   name: string;
-  role: string;
+  role?: string;
   group?: string;
-  alumni?: boolean;
   bio?: string;
   interests?: string[];
   email?: string;
   orcid?: string;
   scholar?: string;
   github?: string;
-  linkedin?: string;
-  website?: string;
   yearJoined?: number;
-  yearLeft?: number;
-  currentPosition?: string;
   photo?: ImageMetadata;
   /**
    * Portal preview: every slot is rendered (hidden while empty) so a script can fill the
@@ -37,14 +35,12 @@ interface Props {
   preview?: boolean;
 }
 
-const {
-  name, role, alumni = false, bio, interests = [], yearJoined, yearLeft, currentPosition, photo, preview = false,
-} = Astro.props;
+const { name, role, group, bio, interests = [], yearJoined, photo, preview = false } = Astro.props;
 
 const links = LINKS.map(([key, label]) => ({ key, label, href: linkHref(key, Astro.props[key]) }));
 const linked = links.some((link) => link.href);
-const now = alumni ? currentPosition?.trim() : undefined;
-const years = yearsLabel({ alumni, yearJoined, yearLeft });
+const title = titleOf({ role, group });
+const years = yearsLabel({ group, yearJoined });
 ---
 
 <Card as="article" class="person" data-person>
@@ -52,14 +48,13 @@ const years = yearsLabel({ alumni, yearJoined, yearLeft });
 
   <div class="body">
     <h3 class="name" data-f="name">{name}</h3>
-    <p class="role" data-f="role">{role}</p>
+    <p class="role" data-f="role">{title}</p>
     {(bio || preview) && <p class="bio" data-f="bio" hidden={!bio}>{bio}</p>}
     {(interests.length > 0 || preview) && (
       <ul class="chips" data-f="interests" aria-label="Research interests" hidden={interests.length === 0}>
         {interests.map((interest) => <li>{interest}</li>)}
       </ul>
     )}
-    {(now || preview) && <p class="now" data-f="now" hidden={!now}>{now && `Now: ${now}`}</p>}
     {(linked || preview) && (
       <p class="links" data-f="links" hidden={!linked}>
         {links.map(({ key, label, href }) => (href || preview) && (
@@ -122,12 +117,6 @@ const years = yearsLabel({ alumni, yearJoined, yearLeft });
     border-radius: var(--radius-chip);
     background: var(--color-leaf-tint);
     color: var(--color-on-leaf-tint);
-  }
-
-  .now {
-    font-size: var(--text-meta);
-    font-style: italic;
-    color: var(--color-muted);
   }
 
   .links {

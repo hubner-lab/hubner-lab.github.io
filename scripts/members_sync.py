@@ -43,21 +43,24 @@ UID_RE = re.compile(r"^[A-Za-z0-9_-]{1,128}$")
 PROJECT_RE = re.compile(r"^[a-z][a-z0-9-]{3,62}$")
 HEX16_RE = re.compile(r"^[0-9a-f]{16}$")
 
-GROUPS = ("pi", "postdoc", "phd", "msc", "undergrad", "staff", "visitor")
-# name -> (min, max) length; a missing optional string counts as ''.
+# The positions a card may hold. `alumni` is a position like the others.
+GROUPS = ("pi", "postdoc", "phd", "msc", "undergrad", "staff", "visitor", "alumni")
+# name -> (min, max) length; a missing optional string counts as ''. `role` is a
+# job title of the person's own and is empty for most: the Team page then prints
+# the name of the position.
 STRING_LIMITS = {
     "name": (1, 80),
-    "role": (1, 80),
+    "role": (0, 80),
     "bio": (0, 600),
     "interests": (0, 200),
     "email": (0, 120),
     "orcid": (0, 19),
     "scholar": (0, 20),
     "github": (0, 39),
-    "linkedin": (0, 100),
-    "website": (0, 200),
-    "currentPosition": (0, 120),
 }
+# Fields a card held before it was trimmed (2026-12). A document written by the
+# old form still carries them: they are not read, not checked and not written.
+LEGACY_KEYS = ("alumni", "website", "linkedin", "yearLeft", "currentPosition")
 YEAR_MIN = 1950
 
 PHOTO_MAX_BYTES = 262144
@@ -66,9 +69,8 @@ PHOTO_MAX_SIDE = 1024
 
 # Front-matter key order of a synced file (the contract's example).
 KEY_ORDER = (
-    "name", "role", "group", "alumni", "bio", "interests", "email", "orcid",
-    "scholar", "github", "website", "linkedin", "yearJoined", "yearLeft",
-    "currentPosition", "photo", "order", "uid", "rev",
+    "name", "role", "group", "bio", "interests", "email", "orcid", "scholar",
+    "github", "yearJoined", "photo", "order", "uid", "rev",
 )
 
 
@@ -257,7 +259,8 @@ def _clean_text(key, s):
 
 def validate_card(uid, fields, max_year):
     """Re-check a decoded `published` document against the card contract.
-    Returns the normalised card as a dict of repo values."""
+    Returns the normalised card as a dict of repo values. The LEGACY_KEYS of a
+    document in the old shape are left unread, whatever they hold."""
     if fields.get("v") != 1 or type(fields.get("v")) is not int:
         raise Invalid("unsupported schema version v")
     slug = fields.get("slug")
@@ -283,22 +286,10 @@ def validate_card(uid, fields, max_year):
         raise Invalid("invalid group")
     card["group"] = fields["group"]
 
-    alumni = fields.get("alumni", False)
-    if type(alumni) is not bool:
-        raise Invalid("alumni is not a boolean")
-    card["alumni"] = alumni
-
-    if card["website"] and not card["website"].startswith("https://"):
-        raise Invalid("website must start with https://")
-
-    for key in ("yearJoined", "yearLeft"):
-        val = fields.get(key)
-        if val is None:
-            card[key] = None
-            continue
-        if type(val) is not int or not YEAR_MIN <= val <= max_year:
-            raise Invalid(f"{key} outside {YEAR_MIN}-{max_year}")
-        card[key] = val
+    year = fields.get("yearJoined")
+    if year is not None and (type(year) is not int or not YEAR_MIN <= year <= max_year):
+        raise Invalid(f"yearJoined outside {YEAR_MIN}-{max_year}")
+    card["yearJoined"] = year
 
     photo_rev = fields.get("photoRev", "")
     if photo_rev is None:
@@ -383,18 +374,13 @@ def render_card(card, has_photo):
         "name": card["name"],
         "role": card["role"],
         "group": card["group"],
-        "alumni": card["alumni"],
         "bio": card["bio"],
         "interests": [s.strip() for s in card["interests"].split(",") if s.strip()],
         "email": card["email"],
         "orcid": card["orcid"],
         "scholar": card["scholar"],
         "github": card["github"],
-        "website": card["website"],
-        "linkedin": card["linkedin"],
         "yearJoined": card["yearJoined"],
-        "yearLeft": card["yearLeft"],
-        "currentPosition": card["currentPosition"],
         "photo": f"../../assets/team/{card['slug']}.jpg" if has_photo else "",
         "order": card["order"],
         "uid": card["uid"],

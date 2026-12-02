@@ -7,13 +7,10 @@
           "stringValue": "Jane Doe"
         },
         "role": {
-          "stringValue": "PhD Student"
+          "stringValue": ""
         },
         "group": {
           "stringValue": "phd"
-        },
-        "alumni": {
-          "booleanValue": false
         },
         "bio": {
           "stringValue": "Studies wild barley."
@@ -33,20 +30,8 @@
         "github": {
           "stringValue": "janedoe"
         },
-        "linkedin": {
-          "stringValue": "jane-doe"
-        },
-        "website": {
-          "stringValue": "https://example.org/jane"
-        },
         "yearJoined": {
           "integerValue": "2023"
-        },
-        "yearLeft": {
-          "nullValue": null
-        },
-        "currentPosition": {
-          "stringValue": ""
         },
         "photoRev": {
           "stringValue": "c539040cef570806"
@@ -58,7 +43,7 @@
           "stringValue": "jane-doe"
         },
         "rev": {
-          "stringValue": "bdfa88cf0741a709"
+          "stringValue": "f8b76eaf464f1874"
         },
         "order": {
           "integerValue": "3"
@@ -82,9 +67,6 @@
         "group": {
           "stringValue": "staff"
         },
-        "alumni": {
-          "booleanValue": true
-        },
         "bio": {
           "stringValue": ""
         },
@@ -103,23 +85,26 @@
         "github": {
           "stringValue": ""
         },
-        "linkedin": {
-          "stringValue": ""
-        },
-        "website": {
-          "stringValue": ""
-        },
         "yearJoined": {
           "integerValue": "2018"
+        },
+        "photoRev": {
+          "stringValue": ""
+        },
+        "alumni": {
+          "booleanValue": true
+        },
+        "website": {
+          "stringValue": "https://example.org/john"
+        },
+        "linkedin": {
+          "stringValue": "john-roe"
         },
         "yearLeft": {
           "integerValue": "2022"
         },
         "currentPosition": {
           "stringValue": "Analyst, Example Ltd"
-        },
-        "photoRev": {
-          "stringValue": ""
         },
         "v": {
           "integerValue": "1"
@@ -128,7 +113,7 @@
           "stringValue": "john-roe"
         },
         "rev": {
-          "stringValue": "2bf5060fe24e948d"
+          "stringValue": "99600494212ddd19"
         },
         "order": {
           "nullValue": null

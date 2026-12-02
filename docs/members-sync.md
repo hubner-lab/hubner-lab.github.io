@@ -5,7 +5,8 @@
 ## What it does
 
 1. Reads the world-readable `published` collection over the Firestore REST API (no credentials; the project id comes from `src/data/firebase-config.json`).
-2. Re-validates every card against the card contract: types, limits, group enum, slug `^[a-z0-9]+(-[a-z0-9]+)*$` (at most 48 characters), `https://` website, year range. A photo must be a JPEG, square, 256-1024 px, at most 262144 bytes, and hash to its `photoRev`.
+2. Re-validates every card against the card contract: types, limits, the list of positions, slug `^[a-z0-9]+(-[a-z0-9]+)*$` (at most 48 characters), year range. The contract is 11 fields: `name` (1-80), `role` (0-80, a job title of the person's own, empty for most), `group` (the position: `pi`, `postdoc`, `phd`, `msc`, `undergrad`, `staff`, `visitor` or `alumni`), `bio`, `interests`, `email`, `orcid`, `scholar`, `github`, `yearJoined`, `photoRev`. A photo must be a JPEG, square, 256-1024 px, at most 262144 bytes, and hash to its `photoRev`.
+   A card written before the trim of 2026-12 also holds `alumni`, `website`, `linkedin`, `yearLeft` and `currentPosition`. The sync does not read them, whatever they hold, and never writes them: such a card gives the same file as a trimmed one.
 3. Writes `src/content/team/<slug>.md` and `src/assets/team/<slug>.jpg`. Unchanged cards give byte-identical files, so a quiet run commits nothing.
 4. Commits to `main` as `github-actions[bot]` and calls `deploy.yml` on the new tip.
 

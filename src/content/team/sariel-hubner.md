@@ -1,9 +1,7 @@
 ---
 name: Sariel Hübner
-role: Principal Investigator
 group: pi
 order: 1
-alumni: false
 email: sarielh@migal.org.il
 scholar: yqB4jesAAAAJ
 photo: ../../assets/team/sariel-hubner.jpg
