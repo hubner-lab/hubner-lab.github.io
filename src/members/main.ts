@@ -10,16 +10,15 @@ import {
 import { isConfigured } from './config';
 import { initBackend } from './firebase';
 import { initials, LINKS, linkHref, linkName, titleOf, yearsLabel } from '../lib/team';
-import { cardYear, groupOptions, MAX, normalizeInterests, validate, type CardValues } from './limits';
+import {
+  asksJobTitle, cardYear, cleanLink, FIELD_KEYS, forPosition, groupOptions, LINK_KEYS, MAX, normalizeInterests,
+  ownTitle, validate, type CardValues, type LinkField,
+} from './limits';
 import { createCropper, type Cropper, type PhotoResult } from './photo';
 import { mountAdmin } from './admin';
 import { isAdminSession } from './adminCards';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
-const FIELD_KEYS = [
-  'name', 'role', 'group', 'bio', 'interests', 'email', 'orcid', 'scholar', 'github', 'linkedin',
-  'website', 'yearJoined', 'yearLeft', 'currentPosition',
-] as const;
 
 type Panel = 'loading' | 'signin' | 'app';
 function show(panel: Panel) {
@@ -82,23 +81,52 @@ const clearError = () => $('m-error').setAttribute('hidden', '');
 const form = () => $<HTMLFormElement>('m-form');
 const input = (name: string) => form().elements.namedItem(name) as HTMLInputElement & HTMLSelectElement & HTMLTextAreaElement;
 
+/**
+ * The job title the stored card carries, when it is one of the person's own. The form then keeps
+ * asking for it whatever the position; otherwise only Staff and Visitor are asked.
+ */
+let storedTitle = '';
+const jobTitleAsked = () => asksJobTitle(input('group').value, storedTitle);
+
+/** Shows the fields the chosen position uses: the job title, and the year joined (not for Alumni). */
+function showFieldsOfPosition() {
+  $('m-role-box').toggleAttribute('hidden', !jobTitleAsked());
+  $('m-year-box').toggleAttribute('hidden', input('group').value === 'alumni');
+}
+
+/**
+ * What the form would store: a pasted link cut down to its id, and a field the position does
+ * not use empty, whatever its hidden control still holds.
+ */
 function readForm(): CardValues {
   const v = Object.fromEntries(FIELD_KEYS.map((k) => [k, input(k).value])) as unknown as CardValues;
-  v.alumni = input('alumni').checked;
-  return v;
+  for (const k of LINK_KEYS) v[k] = cleanLink(k, v[k]);
+  return forPosition(v, jobTitleAsked());
 }
 
 function writeForm(c: Partial<Record<string, unknown>> | null, fallbackName = '') {
   const s = (k: string) => (c && c[k] !== undefined && c[k] !== null ? String(c[k]) : '');
   for (const k of FIELD_KEYS) input(k).value = s(k);
   if (!c) input('name').value = fallbackName;
-  input('alumni').checked = c?.alumni === true;
+  // A title that only repeats the position ("Postdoc" for a postdoc) is not a title of one's own.
+  storedTitle = ownTitle(s('role'), s('group'));
+  input('role').value = storedTitle;
   // `pi` is offered only to a card that already is one.
   const sel = $<HTMLSelectElement>('m-group');
   const want = s('group');
   sel.innerHTML = '<option value="">Choose…</option>' + groupOptions(want).map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
   sel.value = want;
+  showFieldsOfPosition();
   updateCounts();
+}
+
+/** A link field that was left: what was pasted becomes what the card stores. */
+function tidyLink(el: EventTarget | null) {
+  if (!(el instanceof HTMLInputElement) || !(LINK_KEYS as readonly string[]).includes(el.name)) return;
+  const clean = cleanLink(el.name as LinkField, el.value);
+  if (clean === el.value) return;
+  el.value = clean;
+  updatePreview();
 }
 
 function updateCounts() {
@@ -137,9 +165,10 @@ function updatePreview() {
 
   const v = readForm();
   const name = v.name.trim() || 'Your name';
-  // The title the page will print: what is typed as the role, else the name of the position.
+  // The title the page will print: the job title when the form asks for one and it is filled,
+  // else the name of the position.
   f('name')!.textContent = name;
-  f('role')!.textContent = titleOf({ role: v.role, group: v.group }) || 'Your role';
+  f('role')!.textContent = titleOf({ role: v.role, group: v.group }) || 'Your position';
   const bio = f('bio')!;
   bio.textContent = v.bio;
   bio.toggleAttribute('hidden', v.bio === '');
@@ -257,6 +286,9 @@ async function loadMember(user: User) {
   showErrors({});
   updatePreview();
   dirty = false;
+  // "Submitted for approval." of whoever used this page before is not this member's.
+  $('m-result').setAttribute('hidden', '');
+  $('m-result').textContent = '';
   await renderStatus();
   $('m-notice').toggleAttribute('hidden', !!stored && stored.status === 'approved');
   show('app');
@@ -296,6 +328,8 @@ async function setupAdmin(user: User) {
 async function save(status: 'draft' | 'pending') {
   if (!backend || !me) return;
   const v = readForm();
+  // The form shows what is stored: a pasted link as its id.
+  for (const k of LINK_KEYS) input(k).value = v[k];
   const errors = validate(v, { piAllowed: stored?.group === 'pi' });
   showErrors(errors);
   if (Object.keys(errors).length) {
@@ -319,6 +353,9 @@ async function save(status: 'draft' | 'pending') {
     await saveCard(db, me, v, rev, status);
     dirty = false;
     stored = await readCard(db, me.uid);
+    // A job title that was just stored keeps its field; one that was emptied gives it up.
+    storedTitle = ownTitle(String(stored?.role ?? ''), String(stored?.group ?? ''));
+    showFieldsOfPosition();
     if (photo.kind === 'new') photo.kind = 'stored';
     if (photo.kind === 'removed') photo.kind = 'none';
     await renderStatus();
@@ -363,8 +400,10 @@ function wire(be: { auth: Auth; db: Firestore }) {
   });
   f.addEventListener('change', () => {
     markDirty();
+    showFieldsOfPosition();
     updatePreview();
   });
+  f.addEventListener('focusout', (ev) => tidyLink(ev.target));
   f.addEventListener('submit', (e) => e.preventDefault());
 
   $('m-tab-card').addEventListener('click', () => selectTab('card'));

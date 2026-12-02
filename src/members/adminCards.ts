@@ -5,7 +5,7 @@ import {
   serverTimestamp, setDoc, writeBatch, type Firestore,
 } from 'firebase/firestore/lite';
 import { contentFields } from './cards';
-import { CONTENT_KEYS, isSlug, uniqueSlug, type CardValues } from './limits';
+import { CONTENT_KEYS, isSlug, LEGACY_KEYS, uniqueSlug, type CardValues } from './limits';
 import {
   isManagedCard, isManagedId, managedId, MANAGED_PROVIDER, parseHandwritten, type Handwritten,
 } from './managed';
@@ -18,6 +18,14 @@ export interface Row {
   card: Doc;
   published: Doc | null;
 }
+
+/**
+ * Deletes of the five fields a card held before it was trimmed, for a write that merges into a
+ * card. The rules refuse an admin's write to a card with a field outside the contract, so every
+ * such write carries these; on a card that never had them they change nothing. Never in a plain
+ * `set` (the sentinel throws there) and never in a member's write (cards.ts says why).
+ */
+const dropLegacy = () => Object.fromEntries(LEGACY_KEYS.map((k) => [k, deleteField()]));
 
 export class StaleCardError extends Error {
   constructor() {
@@ -128,7 +136,7 @@ export async function approve(
       order: typeof card.order === 'number' ? card.order : null,
       publishedAt: serverTimestamp(),
     });
-    tx.set(cardRef, { status: 'approved', slug, adminNote: '', reviewedAt: serverTimestamp() }, { merge: true });
+    tx.set(cardRef, { status: 'approved', slug, adminNote: '', reviewedAt: serverTimestamp(), ...dropLegacy() }, { merge: true });
     if (opts.replace) {
       for (const path of ['cards', 'photos', 'published', 'published_photos']) tx.delete(doc(db, `${path}/${opts.replace}`));
     }
@@ -181,7 +189,7 @@ export async function requestChanges(db: Firestore, uid: string, note: string) {
   if (!note.trim()) throw new Error('note-required');
   await setDoc(
     doc(db, `cards/${uid}`),
-    { status: 'changes_requested', adminNote: note.trim(), reviewedAt: serverTimestamp() },
+    { status: 'changes_requested', adminNote: note.trim(), reviewedAt: serverTimestamp(), ...dropLegacy() },
     { merge: true },
   );
 }
@@ -201,6 +209,7 @@ export async function saveEdit(db: Firestore, uid: string, edit: AdminEdit, phot
       order: edit.order === null ? deleteField() : edit.order,
       ...(edit.slug ? { slug: edit.slug } : {}),
       updatedAt: serverTimestamp(),
+      ...dropLegacy(),
     },
     { merge: true },
   );
@@ -211,7 +220,7 @@ export async function unpublish(db: Firestore, uid: string) {
   const b = writeBatch(db);
   b.delete(doc(db, `published/${uid}`));
   b.delete(doc(db, `published_photos/${uid}`));
-  b.set(doc(db, `cards/${uid}`), { status: 'draft', reviewedAt: serverTimestamp() }, { merge: true });
+  b.set(doc(db, `cards/${uid}`), { status: 'draft', reviewedAt: serverTimestamp(), ...dropLegacy() }, { merge: true });
   await b.commit();
 }
 

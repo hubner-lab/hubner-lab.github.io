@@ -103,7 +103,7 @@ Fonts have no limit; the test reports them (a first visit loads two files, about
 ## Tests
 
 ```sh
-pnpm install --frozen-lockfile && pnpm build      # the site tests read dist/
+pnpm install --frozen-lockfile && pnpm build      # the site tests and the portal tests read dist/
 node --test "tests/site/*.test.mjs" tests/team/model.test.mjs tests/team/photos.test.mjs tests/portal/limits.test.mjs tests/portal/managed.test.mjs tests/portal/preview.test.mjs
 node tests/team/roster.test.mjs && node tests/portal/bundle.test.mjs
 python3 -m unittest discover -s tests/sync && python3 -m unittest discover -s tests/scholar

@@ -4,11 +4,12 @@ import {
   assertSucceeds,
 } from '@firebase/rules-unit-testing';
 import {
-  doc, getDoc, getDocs, collection, setDoc, updateDoc, deleteDoc, serverTimestamp, Timestamp, writeBatch,
+  doc, getDoc, getDocs, collection, setDoc, updateDoc, deleteDoc, deleteField, serverTimestamp, Timestamp, writeBatch,
 } from 'firebase/firestore';
 import {
   makeEnv, memberCtx, adminCtx, anonCtx, seedAccess, seed, ADMIN_EMAIL,
   content, memberCard, pendingCard, adminCard, publishedDoc, photoDoc, bigBytes,
+  LEGACY_KEYS, legacyFields, oldContent,
 } from './helpers.mjs';
 
 let env;
@@ -205,21 +206,30 @@ describe('field limits', () => {
     await refused('role', { role: 'x'.repeat(81) });
     await refused('bio', { bio: 'x'.repeat(601) });
     await refused('interests', { interests: 'x'.repeat(201) });
-    await refused('currentPosition', { currentPosition: 'x'.repeat(121) });
     await refused('email', { email: 'a'.repeat(120) + '@example.org' });
     await refused('github', { github: 'a'.repeat(40) });
-    await refused('website', { website: 'https://example.org/' + 'a'.repeat(200) });
   });
   test('limit-sized fields are accepted', async () => {
     const db = memberCtx(env);
     await assertSucceeds(setDoc(doc(db, 'cards/alice'), memberCard({
       name: 'x'.repeat(80), role: 'x'.repeat(80), bio: 'x'.repeat(600),
-      interests: 'x'.repeat(200), currentPosition: 'x'.repeat(120),
+      interests: 'x'.repeat(200),
     })));
   });
-  test('empty required strings are refused', async () => {
+  test('an empty name is refused; an empty job title is the usual card', async () => {
     await refused('name', { name: '' });
-    await refused('role', { role: '' });
+    const db = memberCtx(env);
+    await assertSucceeds(setDoc(doc(db, 'cards/alice'), memberCard({ role: '' })));
+    await assertSucceeds(setDoc(doc(db, 'cards/alice'), memberCard({ role: 'Research Programmer', group: 'staff' })));
+  });
+  test('Alumni is a position a member may choose', async () => {
+    await assertSucceeds(setDoc(doc(memberCtx(env), 'cards/alice'), memberCard({ group: 'alumni', yearJoined: null })));
+  });
+  test('a field that left the card is refused on a new card', async () => {
+    for (const [key, value] of Object.entries(legacyFields())) {
+      await refused(key, { [key]: value });
+    }
+    await assertFails(setDoc(doc(memberCtx(env), 'cards/alice'), { ...memberCard(), ...legacyFields() }), 'all five');
   });
   test('a missing key is refused', async () => {
     const c = memberCard();
@@ -232,26 +242,20 @@ describe('field limits', () => {
   test('an extra key is refused', async () => {
     await refused('extra', { isAdmin: true });
   });
-  test('website must start with https://', async () => {
-    await refused('http', { website: 'http://example.org/alice' });
-    await refused('bare', { website: 'example.org/alice' });
-    await refused('javascript', { website: 'javascript:alert(1)' });
-  });
   test('format checks: orcid, email, group, year, photoRev', async () => {
     await refused('orcid', { orcid: '1234' });
     await refused('email', { email: 'not-an-email' });
     await refused('group', { group: 'grad' });
     await refused('group', { group: 'wizard' });
     await refused('year low', { yearJoined: 1900 });
-    await refused('year high', { yearLeft: 9999 });
+    await refused('year high', { yearJoined: 9999 });
     await refused('year string', { yearJoined: '2020' });
     await refused('photoRev', { photoRev: 'XYZ' });
-    await refused('alumni', { alumni: 'no' });
+    await refused('role', { role: 7 });
   });
   test('year may be null and empty optional strings are fine', async () => {
     await assertSucceeds(setDoc(doc(memberCtx(env), 'cards/alice'), memberCard({
-      yearJoined: null, yearLeft: null, email: '', orcid: '', scholar: '', github: '',
-      website: '', linkedin: '', photoRev: '',
+      yearJoined: null, email: '', orcid: '', scholar: '', github: '', photoRev: '',
     })));
   });
   test('a photo over 256 KiB is refused, at 256 KiB accepted', async () => {
@@ -321,9 +325,16 @@ describe('admin', () => {
     await assertFails(setDoc(doc(db, 'published/alice'), publishedDoc({ v: 2 })));
     await assertFails(setDoc(doc(db, 'published/alice'), publishedDoc({ slug: 'Bad Slug' })));
     await assertFails(setDoc(doc(db, 'published/alice'), publishedDoc({ rev: 'zz' })));
-    await assertFails(setDoc(doc(db, 'published/alice'), publishedDoc({ website: 'http://x.org' })));
+    await assertFails(setDoc(doc(db, 'published/alice'), publishedDoc({ orcid: 'https://orcid.org/x' })));
     await assertFails(setDoc(doc(db, 'published/alice'), publishedDoc({ publishedAt: Timestamp.now() })));
+    // A copy in the shape of before the trim, with any or all of the five removed fields.
+    for (const [key, value] of Object.entries(legacyFields())) {
+      await assertFails(setDoc(doc(db, 'published/alice'), publishedDoc({ [key]: value })), key);
+    }
+    await assertFails(setDoc(doc(db, 'published/alice'), publishedDoc(legacyFields())));
     await assertSucceeds(setDoc(doc(db, 'published/alice'), publishedDoc()));
+    await assertSucceeds(setDoc(doc(db, 'published/alice'), publishedDoc({ group: 'alumni', yearJoined: null })));
+    await assertSucceeds(setDoc(doc(db, 'published/alice'), publishedDoc({ role: 'Research Programmer', group: 'staff' })));
   });
   test('unpublishes: deletes published, published_photos and the card', async () => {
     await seed(env, 'published/alice', storedPublished());
@@ -440,8 +451,7 @@ describe('batched writes (the shape of Phase 4: approve and unpublish)', () => {
 describe('records without an account (kept by an admin)', () => {
   const REC = 'rec-jane-doe';
   const managedCard = (over = {}) => ({
-    ...content({ name: 'Jane Doe', role: 'MSc (Alumni)', group: 'msc', alumni: true, email: '',
-      yearJoined: 2019, yearLeft: 2022, currentPosition: 'Postdoc, Example University' }),
+    ...content({ name: 'Jane Doe', group: 'alumni', email: '', yearJoined: null }),
     status: 'draft',
     updatedAt: serverTimestamp(),
     accountEmail: '',
@@ -453,8 +463,7 @@ describe('records without an account (kept by an admin)', () => {
   });
   const storedManaged = (over = {}) => ({ ...managedCard(), updatedAt: Timestamp.now(), ...over });
   const publishedManaged = (over = {}) => publishedDoc({
-    name: 'Jane Doe', role: 'MSc (Alumni)', group: 'msc', alumni: true, email: '',
-    yearJoined: 2019, yearLeft: 2022, currentPosition: 'Postdoc, Example University',
+    name: 'Jane Doe', group: 'alumni', email: '', yearJoined: null,
     slug: 'jane-doe', order: null, ...over,
   });
 
@@ -471,7 +480,7 @@ describe('records without an account (kept by an admin)', () => {
   });
   test('an admin may keep the principal investigator and pin the order', async () => {
     const db = adminCtx(env);
-    await assertSucceeds(setDoc(doc(db, 'cards/rec-the-pi'), managedCard({ group: 'pi', alumni: false, slug: 'the-pi', order: 1 })));
+    await assertSucceeds(setDoc(doc(db, 'cards/rec-the-pi'), managedCard({ group: 'pi', slug: 'the-pi', order: 1 })));
   });
   test('the record must still be a valid card', async () => {
     const db = adminCtx(env);
@@ -559,6 +568,94 @@ describe('records without an account (kept by an admin)', () => {
       if (!(await getDoc(doc(ctx.firestore(), `published/${OLD}`))).exists()) throw new Error('a refused batch deleted the record');
       if ((await getDoc(doc(ctx.firestore(), 'published/alice'))).exists()) throw new Error('a refused batch published the card');
     });
+  });
+});
+
+// A card written with the form of before 2026-12 holds sixteen content fields. Nobody edits the
+// database by hand: the member keeps saving such a card, and the first admin write cleans it.
+describe('a card in the shape of before the trim (sixteen fields)', () => {
+  const oldStored = (over = {}) => ({
+    ...oldContent(),
+    status: 'pending',
+    updatedAt: Timestamp.now(),
+    submittedAt: Timestamp.now(),
+    accountEmail: 'alice@example.org',
+    emailVerified: true,
+    provider: 'google.com',
+    ...over,
+  });
+  const drop = () => Object.fromEntries(LEGACY_KEYS.map((k) => [k, deleteField()]));
+  const approveFields = () => ({ status: 'approved', slug: 'alice-example', adminNote: '', reviewedAt: serverTimestamp() });
+
+  // A plain member, not an admin: an admin's right would hide what the member's rule refuses.
+  test('the member saves it with the new form: the eleven fields, merged', async () => {
+    await seed(env, 'cards/alice', oldStored());
+    const db = memberCtx(env);
+    await assertSucceeds(setDoc(doc(db, 'cards/alice'), memberCard({ bio: 'Changed.', role: '' }), { merge: true }));
+    await assertSucceeds(setDoc(doc(db, 'cards/alice'), pendingCard({ group: 'alumni', yearJoined: null }), { merge: true }));
+    await assertSucceeds(updateDoc(doc(db, 'cards/alice'), { bio: 'Again.', updatedAt: serverTimestamp() }));
+  });
+  test('the member takes the live card down: the card goes back to draft', async () => {
+    await seed(env, 'cards/alice', oldStored({ status: 'approved', slug: 'alice-example' }));
+    await seed(env, 'published/alice', storedPublished(legacyFields()));
+    const db = memberCtx(env);
+    const b = writeBatch(db);
+    b.delete(doc(db, 'published/alice'));
+    b.delete(doc(db, 'published_photos/alice'));
+    b.set(doc(db, 'cards/alice'), {
+      accountEmail: 'alice@example.org', emailVerified: true, provider: 'google.com', status: 'draft', updatedAt: serverTimestamp(),
+    }, { merge: true });
+    await assertSucceeds(b.commit());
+  });
+  test('the member cannot delete the removed fields: that is why the member\'s save leaves them', async () => {
+    await seed(env, 'cards/alice', oldStored());
+    const db = memberCtx(env);
+    await assertFails(setDoc(doc(db, 'cards/alice'), { ...memberCard(), ...drop() }, { merge: true }));
+    await assertFails(setDoc(doc(db, 'cards/alice'), memberCard()), 'a plain set drops them too');
+  });
+  test('an admin write that leaves the removed fields is refused', async () => {
+    await seed(env, 'cards/alice', oldStored());
+    const db = adminCtx(env);
+    await assertFails(setDoc(doc(db, 'cards/alice'), approveFields(), { merge: true }));
+    await assertFails(setDoc(doc(db, 'cards/alice'), { status: 'changes_requested', adminNote: 'Add a photo.', reviewedAt: serverTimestamp() }, { merge: true }));
+    await assertFails(setDoc(doc(db, 'cards/alice'), { status: 'draft', reviewedAt: serverTimestamp() }, { merge: true }));
+    // Four of the five deleted is still a card with a field outside the contract.
+    const four = drop();
+    delete four.currentPosition;
+    await assertFails(setDoc(doc(db, 'cards/alice'), { ...approveFields(), ...four }, { merge: true }));
+  });
+  test('the same admin writes with the five deletes are accepted', async () => {
+    const db = adminCtx(env);
+    await seed(env, 'cards/alice', oldStored());
+    await assertSucceeds(setDoc(doc(db, 'cards/alice'), { ...approveFields(), ...drop() }, { merge: true }));
+    await seed(env, 'cards/alice', oldStored());
+    await assertSucceeds(setDoc(doc(db, 'cards/alice'), { status: 'changes_requested', adminNote: 'Add a photo.', reviewedAt: serverTimestamp(), ...drop() }, { merge: true }));
+    await seed(env, 'cards/alice', oldStored());
+    await assertSucceeds(setDoc(doc(db, 'cards/alice'), { status: 'draft', reviewedAt: serverTimestamp(), ...drop() }, { merge: true }));
+    await seed(env, 'cards/alice', oldStored());
+    await assertSucceeds(setDoc(doc(db, 'cards/alice'), { ...content({ role: '' }), order: 2, updatedAt: serverTimestamp(), ...drop() }, { merge: true }));
+  });
+  test('the deletes change nothing on a card that never had the fields', async () => {
+    await seed(env, 'cards/alice', stored({ status: 'pending' }));
+    await assertSucceeds(setDoc(doc(adminCtx(env), 'cards/alice'), { ...approveFields(), ...drop() }, { merge: true }));
+  });
+  test('an admin approves it in one batch: the cleaned card and a copy of eleven fields', async () => {
+    await seed(env, 'cards/alice', oldStored());
+    await seed(env, 'published/alice', storedPublished(legacyFields()));   // the live copy, old shape
+    const db = adminCtx(env);
+    const dirty = writeBatch(db);
+    dirty.set(doc(db, 'published/alice'), publishedDoc(legacyFields()));
+    dirty.set(doc(db, 'cards/alice'), { ...approveFields(), ...drop() }, { merge: true });
+    await assertFails(dirty.commit());
+    const b = writeBatch(db);
+    b.set(doc(db, 'published/alice'), publishedDoc({ role: 'PhD Student' }));
+    b.delete(doc(db, 'published_photos/alice'));
+    b.set(doc(db, 'cards/alice'), { ...approveFields(), ...drop() }, { merge: true });
+    await assertSucceeds(b.commit());
+    const after = (await getDoc(doc(db, 'cards/alice'))).data();
+    for (const k of LEGACY_KEYS) if (k in after) throw new Error(`the approved card still holds ${k}`);
+    const copy = (await getDoc(doc(db, 'published/alice'))).data();
+    for (const k of LEGACY_KEYS) if (k in copy) throw new Error(`the published copy still holds ${k}`);
   });
 });
 

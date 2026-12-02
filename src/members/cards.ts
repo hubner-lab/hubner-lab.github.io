@@ -49,23 +49,19 @@ export async function readSynced(url: string): Promise<Record<string, string> | 
   }
 }
 
+/** The eleven content fields of a card, as stored. */
 export function contentFields(v: CardValues, photoRev: string) {
   return {
     name: v.name.trim(),
     role: v.role.trim(),
     group: v.group,
-    alumni: v.alumni,
     bio: v.bio,
     interests: normalizeInterests(v.interests),
     email: v.email,
     orcid: v.orcid,
     scholar: v.scholar,
     github: v.github,
-    website: v.website,
-    linkedin: v.linkedin,
     yearJoined: parseYear(v.yearJoined),
-    yearLeft: parseYear(v.yearLeft),
-    currentPosition: v.currentPosition,
     photoRev,
   };
 }
@@ -83,6 +79,10 @@ async function tokenMirror(user: User) {
 /**
  * Write the card. `setDoc` with `merge: true`: a plain setDoc would drop the admin keys
  * (order, slug, adminNote, reviewedAt), which the rules refuse a member to write.
+ *
+ * A card written with the old form keeps its five removed fields here: for a member's write the
+ * rules look at the keys that changed, and a delete of a key outside the contract is refused. An
+ * admin's next write to the card removes them (adminCards.ts).
  */
 export async function saveCard(
   db: Firestore,

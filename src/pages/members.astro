@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import TeamCard from '../components/TeamCard.astro';
 import SectionHeader from '../components/ui/SectionHeader.astro';
-import { GROUPS, MAX } from '../members/limits';
+import { GROUPS, LINK_INPUT_MAX, MAX } from '../members/limits';
 
 // Same test the script makes: a missing src/data/firebase-config.json must not break the build.
 const configured =
@@ -10,20 +10,13 @@ const configured =
   import.meta.env.PUBLIC_FIREBASE_EMULATOR === '1';
 const emulator = import.meta.env.PUBLIC_FIREBASE_EMULATOR === '1';
 
-type Field = { key: string; label: string; max?: number; hint?: string; ph?: string; area?: boolean };
-const fields: Field[] = [
-  { key: 'name', label: 'Name', max: MAX.name },
-  { key: 'role', label: 'Role', max: MAX.role, hint: 'Your title as it should read, e.g. "PhD Student".' },
-];
-const more: Field[] = [
-  { key: 'bio', label: 'Short bio', max: MAX.bio, area: true, hint: 'One to three sentences.' },
-  { key: 'interests', label: 'Research interests', max: MAX.interests, hint: 'Separated by commas.', ph: 'wild barley, local adaptation' },
-  { key: 'email', label: 'Public email', max: MAX.email, hint: 'Shown on the site. Leave empty to show none.' },
-  { key: 'orcid', label: 'ORCID', max: MAX.orcid, ph: '0000-0001-2345-6789' },
-  { key: 'scholar', label: 'Google Scholar id', max: MAX.scholar, hint: 'The id after "user=" in your profile link.' },
-  { key: 'github', label: 'GitHub user', max: MAX.github },
-  { key: 'linkedin', label: 'LinkedIn id', max: MAX.linkedin, hint: 'The part after "/in/".' },
-  { key: 'website', label: 'Website', max: MAX.website, ph: 'https://' },
+// The four links of a card. A member may paste the whole link; the script cuts it down to the
+// address or the id the card stores (cleanLink in src/members/limits.ts).
+const links = [
+  { key: 'email', label: 'Email', ph: 'jane@example.org', hint: 'Shown on the site. Leave empty to show none.' },
+  { key: 'scholar', label: 'Google Scholar', ph: 'https://scholar.google.com/citations?user=…' },
+  { key: 'orcid', label: 'ORCID', ph: 'https://orcid.org/0000-0001-2345-6789' },
+  { key: 'github', label: 'GitHub', ph: 'https://github.com/…' },
 ];
 const currentYear = new Date().getFullYear();
 ---
@@ -100,60 +93,67 @@ const currentYear = new Date().getFullYear();
       <div class="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
         <form id="m-form" class="flex flex-col gap-5 min-w-0" novalidate>
 
-          {fields.map((f) => (
-            <label class="m-label">
-              <span>{f.label} <span class="m-req">required</span></span>
-              <input class="m-input" type="text" name={f.key} maxlength={f.max} autocomplete="off" />
-              {f.hint && <span class="m-hint">{f.hint}</span>}
-              <span class="m-count" data-count-for={f.key}></span>
-              <span class="m-err" data-err={f.key} hidden></span>
-            </label>
-          ))}
+          <label class="m-label">
+            <span>Name <span class="m-req">required</span></span>
+            <input class="m-input" type="text" name="name" maxlength={MAX.name} autocomplete="off" />
+            <span class="m-count" data-count-for="name"></span>
+            <span class="m-err" data-err="name" hidden></span>
+          </label>
 
           <label class="m-label">
-            <span>Group <span class="m-req">required</span></span>
+            <span>Position <span class="m-req">required</span></span>
             <select class="m-input" name="group" id="m-group">
               <option value="">Choose…</option>
               {GROUPS.map(([v, l]) => <option value={v}>{l}</option>)}
             </select>
+            <span class="m-hint">Your card is titled with it, for example "PhD Student".</span>
             <span class="m-err" data-err="group" hidden></span>
           </label>
 
-          <label class="m-check">
-            <input type="checkbox" name="alumni" />
-            <span>I have left the lab (list me under Alumni)</span>
+          <!-- Shown by the script for Staff and Visitor, and for a card that has a job title stored. -->
+          <label class="m-label" id="m-role-box" hidden>
+            <span>Job title</span>
+            <input class="m-input" type="text" name="role" maxlength={MAX.role} placeholder="Research Programmer" autocomplete="off" />
+            <span class="m-hint">Printed on your card in place of the position. Leave empty to be titled by the position.</span>
+            <span class="m-count" data-count-for="role"></span>
+            <span class="m-err" data-err="role" hidden></span>
           </label>
-
-          {more.map((f) => (
-            <label class="m-label">
-              <span>{f.label}</span>
-              {f.area
-                ? <textarea class="m-input" name={f.key} maxlength={f.max} rows="4"></textarea>
-                : <input class="m-input" type="text" name={f.key} maxlength={f.max} placeholder={f.ph} autocomplete="off" />}
-              {f.hint && <span class="m-hint">{f.hint}</span>}
-              <span class="m-count" data-count-for={f.key}></span>
-              <span class="m-err" data-err={f.key} hidden></span>
-            </label>
-          ))}
-
-          <div class="grid grid-cols-2 gap-4">
-            <label class="m-label">Year joined
-              <input class="m-input" type="text" inputmode="numeric" name="yearJoined" maxlength="4" placeholder={String(currentYear)} />
-              <span class="m-err" data-err="yearJoined" hidden></span>
-            </label>
-            <label class="m-label">Year left
-              <input class="m-input" type="text" inputmode="numeric" name="yearLeft" maxlength="4" />
-              <span class="m-err" data-err="yearLeft" hidden></span>
-            </label>
-          </div>
 
           <label class="m-label">
-            <span>Current position</span>
-            <input class="m-input" type="text" name="currentPosition" maxlength={MAX.currentPosition} autocomplete="off" />
-            <span class="m-hint">For alumni: where you are now.</span>
-            <span class="m-count" data-count-for="currentPosition"></span>
-            <span class="m-err" data-err="currentPosition" hidden></span>
+            <span>Short text</span>
+            <textarea class="m-input" name="bio" maxlength={MAX.bio} rows="4"></textarea>
+            <span class="m-hint">One to three sentences about what you work on.</span>
+            <span class="m-count" data-count-for="bio"></span>
+            <span class="m-err" data-err="bio" hidden></span>
           </label>
+
+          <label class="m-label">
+            <span>Research interests</span>
+            <input class="m-input" type="text" name="interests" maxlength={MAX.interests} placeholder="wild barley, local adaptation" autocomplete="off" />
+            <span class="m-hint">Separated by commas.</span>
+            <span class="m-count" data-count-for="interests"></span>
+            <span class="m-err" data-err="interests" hidden></span>
+          </label>
+
+          <!-- Hidden by the script for Alumni: the card of a former member prints no year. -->
+          <label class="m-label m-year" id="m-year-box">
+            <span>Year joined</span>
+            <input class="m-input" type="text" inputmode="numeric" name="yearJoined" maxlength="4" placeholder={String(currentYear)} autocomplete="off" />
+            <span class="m-err" data-err="yearJoined" hidden></span>
+          </label>
+
+          <fieldset class="m-links">
+            <legend class="m-label">Links</legend>
+            <p class="m-hint">All optional. Paste the whole link of your page: it is cut down to what the card needs.</p>
+            {links.map((f) => (
+              <label class="m-label">
+                <span>{f.label}</span>
+                <input class="m-input" type="text" name={f.key} maxlength={LINK_INPUT_MAX} placeholder={f.ph} autocomplete="off" spellcheck="false" />
+                {f.hint && <span class="m-hint">{f.hint}</span>}
+                <span class="m-err" data-err={f.key} hidden></span>
+              </label>
+            ))}
+          </fieldset>
 
           <fieldset class="m-photo">
             <legend class="m-label">Photo</legend>
@@ -188,7 +188,7 @@ const currentYear = new Date().getFullYear();
         <aside>
           <p class="caption mb-3">Preview</p>
           <div id="m-preview">
-            <TeamCard name="Your name" role="Your role" preview />
+            <TeamCard name="Your name" role="Your position" preview />
           </div>
         </aside>
       </div>
@@ -224,13 +224,15 @@ const currentYear = new Date().getFullYear();
     background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-muted) 35%, transparent); }
   .m-input:focus-visible { outline: 2px solid var(--color-link); outline-offset: 1px; }
   .m-input[aria-invalid="true"] { border-color: #c0392b; }
-  .m-check { display: flex; gap: .6rem; align-items: center; font-size: var(--text-small); color: var(--color-ink); }
   .m-btn { padding: .6rem 1.1rem; border-radius: .5rem; font: inherit; font-size: var(--text-small); font-weight: 500; cursor: pointer;
     color: var(--color-ink); background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-muted) 40%, transparent); }
   .m-btn:hover { border-color: var(--color-muted); }
   .m-btn:disabled { opacity: .55; cursor: wait; }
   .m-btn-primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
   .m-link { background: none; border: 0; padding: 0; font: inherit; font-size: var(--text-small); color: var(--color-link); text-decoration: underline; cursor: pointer; }
+  .m-links { display: flex; flex-direction: column; gap: .9rem; min-width: 0; border: 0; padding: 0; margin: 0; }
+  .m-links > legend { padding: 0; margin-bottom: .2rem; }
+  .m-year { max-width: 12rem; }
   .m-photo { min-width: 0; border: 1px dashed color-mix(in srgb, var(--color-muted) 40%, transparent); border-radius: .75rem; padding: 1rem; }
   .m-tab { padding: .45rem .9rem; border-radius: .5rem; font: inherit; font-size: var(--text-small); cursor: pointer; color: var(--color-muted);
     background: none; border: 1px solid transparent; }

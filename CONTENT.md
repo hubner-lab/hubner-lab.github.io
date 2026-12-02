@@ -61,10 +61,10 @@ A file in `src/content/team/` with a `uid:` line belongs to the portal. Do not e
 next sync overwrites the edit. Change the card in the portal instead. The same holds for the photos
 in `src/assets/team/`.
 
-**To mark someone as alumni:** Alumni is a position, like Postdoc or PhD Student. A person whose
-position is Alumni (`group: alumni`) stands in the Alumni group of the page. The portal's form does
-not offer that position yet: until it does, an admin keeps a former member as a hand-written entry
-(below). The tick "I have left the lab" of the present form no longer moves a card.
+**To mark someone as alumni:** Alumni is a position, like Postdoc or PhD Student. The member (or an
+admin, with "Edit") chooses "Alumni" in the list "Position" of the card. After the next approval the
+person stands in the Alumni group of the page. Nothing is asked about leaving: the card says
+"Alumni" and no year.
 
 ### What the Team page shows
 
@@ -85,8 +85,8 @@ card, one per person.
 
 Alumni, and anyone else who does not keep their own card, are kept by an admin in the portal: the
 group **People without an account** of the **Admin queue** tab. The admin adopts an existing
-hand-written entry or adds a person, fills in the record (with "Left the lab", the years and the
-current position for alumni, and a photo if wanted) and publishes it. The record reaches the site
+hand-written entry or adds a person, fills in the record (the name, the position, which is "Alumni"
+for someone who has left, and a photo if wanted) and publishes it. The record reaches the site
 like a member's card. See "People without an account" in `docs/members-admin.md`.
 
 ### Hand-written entries

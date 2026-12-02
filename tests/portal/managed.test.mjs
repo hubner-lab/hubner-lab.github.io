@@ -28,61 +28,71 @@ test('the marker is the provider value only an admin can write', () => {
 
 test('adopting a complete hand-written entry gives values the form accepts', () => {
   const v = valuesFromHandwritten({
-    slug: 'jane-doe', name: 'Jane Doe', role: 'MSc (Alumni)', group: 'msc', alumni: true,
+    slug: 'jane-doe', name: 'Jane Doe', role: 'Research Programmer', group: 'staff',
     bio: 'Studied wild barley.', interests: ['wild barley', ' ', 'local adaptation'], email: 'jane@example.org',
-    orcid: '0000-0001-2345-6789', scholar: 'AbCdEfGhIjKl', github: 'janedoe', website: 'https://example.org/jane',
-    linkedin: 'jane-doe', yearJoined: 2019, yearLeft: 2022, currentPosition: 'Postdoc, Example University', order: 4,
+    orcid: '0000-0001-2345-6789', scholar: 'AbCdEfGhIjKl', github: 'janedoe', yearJoined: 2019, order: 4,
   });
   assert.deepEqual(v, {
-    name: 'Jane Doe', role: 'MSc (Alumni)', group: 'msc', alumni: true, bio: 'Studied wild barley.',
+    name: 'Jane Doe', role: 'Research Programmer', group: 'staff', bio: 'Studied wild barley.',
     interests: 'wild barley, local adaptation', email: 'jane@example.org', orcid: '0000-0001-2345-6789',
-    scholar: 'AbCdEfGhIjKl', github: 'janedoe', linkedin: 'jane-doe', website: 'https://example.org/jane',
-    yearJoined: '2019', yearLeft: '2022', currentPosition: 'Postdoc, Example University',
+    scholar: 'AbCdEfGhIjKl', github: 'janedoe', yearJoined: '2019',
   });
   assert.deepEqual(validate(v, { piAllowed: true, year: 2026 }), {});
 });
 
-test('a minimal entry adopts with empty optional fields', () => {
-  const v = valuesFromHandwritten({ slug: 'tal-levi', name: 'Tal Levi', role: 'Undergraduate (Alumni)', group: 'undergrad', alumni: true });
+test('a minimal entry adopts with empty optional fields, the job title among them', () => {
+  const v = valuesFromHandwritten({ slug: 'tal-levi', name: 'Tal Levi', group: 'alumni' });
+  assert.equal(v.role, '');
+  assert.equal(v.group, 'alumni');
   assert.equal(v.bio, '');
   assert.equal(v.interests, '');
-  assert.equal(v.yearLeft, '');
-  assert.equal(v.currentPosition, '');
+  assert.equal(v.yearJoined, '');
   assert.deepEqual(validate(v, { piAllowed: true, year: 2026 }), {});
+});
+
+test('a field of the old card in a fetched entry is not carried into the form', () => {
+  const v = valuesFromHandwritten({
+    slug: 'old', name: 'Old Shape', role: 'MSc (Alumni)', group: 'msc', alumni: true, website: 'https://example.org',
+    linkedin: 'old-shape', yearLeft: 2022, currentPosition: 'Postdoc',
+  });
+  assert.deepEqual(Object.keys(v).sort(), ['bio', 'email', 'github', 'group', 'interests', 'name', 'orcid', 'role', 'scholar', 'yearJoined']);
 });
 
 test('a group the portal does not offer is left for the admin to choose', () => {
-  const v = valuesFromHandwritten({ slug: 'guy-ben-zvi', name: 'Guy Ben Zvi', role: 'Graduate Student', group: 'grad', alumni: false });
+  const v = valuesFromHandwritten({ slug: 'guy-ben-zvi', name: 'Guy Ben Zvi', group: 'grad' });
   assert.equal(v.group, '');
   assert.deepEqual(Object.keys(validate(v, { piAllowed: true, year: 2026 })), ['group']);
 });
 
 test('the principal investigator keeps the group pi, which only an admin may set', () => {
-  const v = valuesFromHandwritten({ slug: 'sariel-hubner', name: 'Sariel Hübner', role: 'Principal Investigator', group: 'pi', alumni: false });
+  const v = valuesFromHandwritten({ slug: 'sariel-hubner', name: 'Sariel Hübner', group: 'pi' });
   assert.equal(v.group, 'pi');
   assert.deepEqual(validate(v, { piAllowed: true, year: 2026 }), {});
   assert.deepEqual(Object.keys(validate(v, { piAllowed: false, year: 2026 })), ['group']);
 });
 
 test('wrong types in the fetched list never reach the form', () => {
-  const v = valuesFromHandwritten({ slug: 'x', name: 'X', role: 'r', group: 'phd', alumni: 'yes', bio: 5, interests: 'a, b', yearLeft: '2020', order: 'first' });
-  assert.equal(v.alumni, false);
+  const v = valuesFromHandwritten({ slug: 'x', name: 'X', role: 7, group: 'phd', bio: 5, interests: 'a, b', yearJoined: '2020', order: 'first' });
+  assert.equal(v.role, '');
   assert.equal(v.bio, '');
   assert.equal(v.interests, '');
-  assert.equal(v.yearLeft, '');
+  assert.equal(v.yearJoined, '');
 });
 
 test('parseHandwritten keeps well-formed items only', () => {
-  const ok = { slug: 'noam-pintel', name: 'Noam Pintel', role: 'MSc (Alumni)', group: 'msc', alumni: true };
+  const ok = { slug: 'noam-pintel', name: 'Noam Pintel', group: 'alumni' };            // no job title: most entries
+  const titled = { slug: 'roy-friedlander', name: 'Roy Friedlander', role: 'Research Programmer', group: 'staff' };
   const list = parseHandwritten([
     ok,
-    { slug: '../etc', name: 'Bad Slug', role: 'r' },
-    { slug: 'Upper-Case', name: 'Bad Slug', role: 'r' },
-    { slug: 'no-name', name: '  ', role: 'r' },
-    { slug: 'no-role', name: 'No Role' },
+    titled,
+    { slug: '../etc', name: 'Bad Slug', group: 'phd' },
+    { slug: 'Upper-Case', name: 'Bad Slug', group: 'phd' },
+    { slug: 'no-name', name: '  ', group: 'phd' },
+    { slug: 'no-position', name: 'No Position' },
+    { slug: 'bad-title', name: 'Bad Title', group: 'phd', role: 7 },
     null, 'text', 7,
   ]);
-  assert.deepEqual(list, [ok]);
+  assert.deepEqual(list, [ok, titled]);
   assert.ok(list.every((h) => isSlug(h.slug)));
   assert.deepEqual(parseHandwritten({ not: 'a list' }), []);
   assert.deepEqual(parseHandwritten(null), []);
@@ -113,9 +123,9 @@ test('file names in use: fixed slugs, published slugs and the ids of kept record
 
 test('an adopted entry leaves the hand-written list at once, before the site is rebuilt', () => {
   const list = parseHandwritten([
-    { slug: 'guy-ben-zvi', name: 'Guy Ben Zvi', role: 'Graduate Student', group: 'grad', alumni: false },
-    { slug: 'dana-sisou', name: 'Dana Sisou', role: 'PhD Student', group: 'phd', alumni: false },
-    { slug: 'tal-levi', name: 'Tal Levi', role: 'Undergraduate (Alumni)', group: 'undergrad', alumni: true },
+    { slug: 'guy-ben-zvi', name: 'Guy Ben Zvi', group: 'grad' },
+    { slug: 'dana-sisou', name: 'Dana Sisou', group: 'phd' },
+    { slug: 'tal-levi', name: 'Tal Levi', group: 'alumni' },
   ]);
   const slugs = (rows) => stillHandwritten(list, rows).map((h) => h.slug);
   assert.deepEqual(slugs([]), ['guy-ben-zvi', 'dana-sisou', 'tal-levi']);

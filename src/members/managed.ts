@@ -1,4 +1,4 @@
-// People without an account: records an admin keeps for them (alumni first).
+// People without an account: records an admin keeps for them (former members first).
 //
 // A managed record is a normal card under the id `rec-<slug>` whose `provider` is 'admin'. The
 // security rules already let an admin, and only an admin, write a card under any id, and a member
@@ -21,20 +21,17 @@ export interface Handwritten {
   /** The file name without `.md`: a record adopted under this slug replaces the file. */
   slug: string;
   name: string;
-  role: string;
+  /** A job title of the person's own; left out when the card prints the name of the position. */
+  role?: string;
+  /** The position, as the file has it. */
   group: string;
-  alumni: boolean;
   bio?: string;
   interests?: string[];
   email?: string;
   orcid?: string;
   scholar?: string;
   github?: string;
-  website?: string;
-  linkedin?: string;
   yearJoined?: number;
-  yearLeft?: number;
-  currentPosition?: string;
   order?: number;
   hasPhoto?: boolean;
 }
@@ -43,12 +40,16 @@ export interface Handwritten {
 const SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const slugOk = (s: unknown): s is string => typeof s === 'string' && s.length <= 48 && SLUG_RE.test(s);
 
-/** Groups the portal offers. `grad` exists only in the repo schema, for an entry whose level is not stated. */
-const PORTAL_GROUPS = ['pi', 'postdoc', 'phd', 'msc', 'undergrad', 'staff', 'visitor'];
+/**
+ * Positions the portal offers to an admin. `grad` exists only in the repo schema, for an entry
+ * whose level is not stated. The same list as MEMBER_GROUPS of limits.ts plus `pi`, repeated here
+ * to keep this module free of value imports (tests/portal/limits.test.mjs compares them).
+ */
+export const PORTAL_GROUPS: readonly string[] = ['pi', 'postdoc', 'phd', 'msc', 'undergrad', 'staff', 'visitor', 'alumni'];
 
 /**
- * Form values for adopting a hand-written entry. A group the portal does not offer becomes empty,
- * so the form asks the admin to choose one instead of guessing.
+ * Form values for adopting a hand-written entry. A position the portal does not offer becomes
+ * empty, so the form asks the admin to choose one instead of guessing.
  */
 export function valuesFromHandwritten(h: Handwritten): CardValues {
   const s = (v: unknown) => (typeof v === 'string' ? v : '');
@@ -57,18 +58,13 @@ export function valuesFromHandwritten(h: Handwritten): CardValues {
     name: s(h.name),
     role: s(h.role),
     group: PORTAL_GROUPS.includes(h.group) ? h.group : '',
-    alumni: h.alumni === true,
     bio: s(h.bio),
     interests: Array.isArray(h.interests) ? h.interests.filter((x) => typeof x === 'string' && x.trim()).join(', ') : '',
     email: s(h.email),
     orcid: s(h.orcid),
     scholar: s(h.scholar),
     github: s(h.github),
-    linkedin: s(h.linkedin),
-    website: s(h.website),
     yearJoined: y(h.yearJoined),
-    yearLeft: y(h.yearLeft),
-    currentPosition: s(h.currentPosition),
   };
 }
 
@@ -117,13 +113,17 @@ export function recordInTheWay<R extends RowLike>(row: RowLike, slugOfName: stri
   return rows.find((r) => r.uid === id && isManagedCard(r.card)) ?? null;
 }
 
-/** The well-formed items of a fetched list. The file is static and ours, but its shape is still checked. */
+/**
+ * The well-formed items of a fetched list. The file is static and ours, but its shape is still
+ * checked. An entry needs a file name, a name and a position; a job title is there only for some.
+ */
 export function parseHandwritten(json: unknown): Handwritten[] {
   if (!Array.isArray(json)) return [];
   return json.filter(
     (x): x is Handwritten =>
       !!x && typeof x === 'object' && slugOk((x as Handwritten).slug) &&
       typeof (x as Handwritten).name === 'string' && (x as Handwritten).name.trim() !== '' &&
-      typeof (x as Handwritten).role === 'string',
+      typeof (x as Handwritten).group === 'string' &&
+      ['string', 'undefined'].includes(typeof (x as Handwritten).role),
   );
 }

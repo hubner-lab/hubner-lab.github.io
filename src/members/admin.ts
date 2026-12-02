@@ -7,8 +7,10 @@ import {
 } from './adminCards';
 import { deletePhoto, readSynced, savePhoto } from './cards';
 import {
-  CONTENT_KEYS, groupOptions, isSlug, MAX, parseYear, slugify, validate, type CardValues,
+  cleanLink, CONTENT_KEYS, FIELD_KEYS, forPosition, groupOptions, isSlug, LINK_INPUT_MAX, LINK_KEYS, MAX,
+  slugify, validate, type CardValues, type LinkField,
 } from './limits';
+import { GROUP_LABEL, titleOf } from '../lib/team';
 import {
   fileNamesInUse, isManagedCard, recordInTheWay, stillHandwritten, valuesFromHandwritten,
   type Handwritten,
@@ -19,10 +21,9 @@ const SYNC_WORKFLOW = 'https://github.com/hubner-lab/hubner-lab.github.io/action
 const WAIT_WARN_MS = 90 * 60 * 1000;
 
 const LABELS: Record<string, string> = {
-  name: 'Name', role: 'Role', group: 'Group', alumni: 'Alumni', bio: 'Bio', interests: 'Interests',
-  email: 'Email', orcid: 'ORCID', scholar: 'Scholar', github: 'GitHub', website: 'Website',
-  linkedin: 'LinkedIn', yearJoined: 'Year joined', yearLeft: 'Year left',
-  currentPosition: 'Current position', photoRev: 'Photo', order: 'Pinned order',
+  name: 'Name', role: 'Job title', group: 'Position', bio: 'Short text', interests: 'Interests',
+  email: 'Email', orcid: 'ORCID', scholar: 'Scholar', github: 'GitHub', yearJoined: 'Year joined',
+  photoRev: 'Photo', order: 'Pinned order',
 };
 
 type Attrs = Record<string, string | boolean | undefined>;
@@ -47,35 +48,33 @@ function button(label: string, cls: string, fn: () => void) {
 }
 
 const show = (v: unknown) => (v === null || v === undefined || v === '' ? '(empty)' : String(v));
+/** The title the Team page prints for a card or an entry: the job title, else the name of the position. */
+const title = (c: { role?: unknown; group?: unknown }) =>
+  titleOf({ role: typeof c.role === 'string' ? c.role : '', group: typeof c.group === 'string' ? c.group : '' });
+/** A position as the page calls it; a value that is none stays as it is stored. */
+const positionName = (v: unknown) =>
+  typeof v === 'string' && Object.hasOwn(GROUP_LABEL, v) ? GROUP_LABEL[v as keyof typeof GROUP_LABEL] : show(v);
 const ts = (v: unknown) => (v instanceof Timestamp ? v.toDate().toLocaleString() : '');
 const str = (v: unknown) => (v === null || v === undefined ? '' : String(v));
 
-const TEXT_KEYS = [
-  'name', 'role', 'group', 'bio', 'interests', 'email', 'orcid', 'scholar', 'github', 'linkedin',
-  'website', 'yearJoined', 'yearLeft', 'currentPosition',
-] as const;
+const EMPTY = Object.fromEntries(FIELD_KEYS.map((k) => [k, ''])) as unknown as CardValues;
 
-const EMPTY: CardValues = {
-  name: '', role: '', group: '', alumni: false, bio: '', interests: '', email: '', orcid: '', scholar: '',
-  github: '', linkedin: '', website: '', yearJoined: '', yearLeft: '', currentPosition: '',
-};
-
+/** The form values of a stored card. Fields a card held before it was trimmed are not read. */
 function toValues(c: Row['card']): CardValues {
-  return {
-    name: str(c.name), role: str(c.role), group: str(c.group), alumni: c.alumni === true, bio: str(c.bio),
-    interests: str(c.interests), email: str(c.email), orcid: str(c.orcid), scholar: str(c.scholar),
-    github: str(c.github), linkedin: str(c.linkedin), website: str(c.website),
-    yearJoined: str(c.yearJoined), yearLeft: str(c.yearLeft), currentPosition: str(c.currentPosition),
-  };
+  return Object.fromEntries(FIELD_KEYS.map((k) => [k, str(c[k])])) as unknown as CardValues;
 }
 
-/** Field-by-field: what this card says against the copy that is live. */
+/**
+ * Field-by-field: what this card says against the copy that is live. Only the fields of the card
+ * contract are compared, so a copy published before the trim shows no change for what it lost.
+ */
 export function changesAgainstLive(card: Row['card'], live: Row['published']): Array<[string, string, string]> {
   const out: Array<[string, string, string]> = [];
   const keys = [...CONTENT_KEYS, 'order'] as const;
   for (const k of keys) {
-    const a = live ? show(live[k]) : '';
-    const b = show(card[k]);
+    const say = k === 'group' ? positionName : show;
+    const a = live ? say(live[k]) : '';
+    const b = say(card[k]);
     if (live ? a !== b : b !== '(empty)') out.push([k, live ? a : '', b]);
   }
   return out;
@@ -332,7 +331,7 @@ export function mountAdmin(root: HTMLElement, ctx: AdminContext) {
         members.length === 0 && h('p', { class: 'm-small' }, 'No cards yet.'),
         ...members.map(rowEl)),
       group('People without an account',
-        'Records the admins keep for people who do not sign in, alumni first. Publish a record only with the person\'s consent: it becomes public and stays in the site\'s public history.',
+        'Records the admins keep for people who do not sign in, former members first. Publish a record only with the person\'s consent: it becomes public and stays in the site\'s public history.',
         kept.length === 0 && h('p', { class: 'm-small' }, 'No records yet. Adopt an entry below, or add a person.'),
         ...kept.map(rowEl),
         addPerson(),
@@ -353,7 +352,7 @@ export function mountAdmin(root: HTMLElement, ctx: AdminContext) {
       : ['m-approved', 'published'];
 
     const summary = h('button', { type: 'button', class: 'm-rowhead', 'aria-expanded': 'false' },
-      h('span', { class: 'm-rowname' }, show(c.name), ' ', h('span', { class: 'm-req' }, show(c.role))),
+      h('span', { class: 'm-rowname' }, show(c.name), ' ', h('span', { class: 'm-req' }, title(c) || '(no position)')),
       h('span', { class: `m-badge ${badgeClass}` }, badge),
     );
     const wrap = h('section', { class: 'm-row', 'data-uid': r.uid }, summary);
@@ -518,8 +517,10 @@ export function mountAdmin(root: HTMLElement, ctx: AdminContext) {
 
   /**
    * One form for a member's card, a kept record, a new record and a hand-written entry being
-   * adopted. A member's card keeps the fields and the single button it always had. The other three
-   * put what an alumni record needs first, fold the rest away, and add the photo and "Save and publish".
+   * adopted. The fields are those of the member's own form, with Principal Investigator among the
+   * positions and the job title always there. A member's card shows them all and has one button.
+   * The other three put the name, the position, the job title and the photo first, fold the rest
+   * away, and add "Save and publish".
    */
   function cardForm(t: FormTarget, onCancel?: () => void): HTMLFormElement {
     const kept = t.kind !== 'member';
@@ -553,18 +554,32 @@ export function mountAdmin(root: HTMLElement, ctx: AdminContext) {
     if (kept) group.append(h('option', { value: '' }, 'Choose…'));
     for (const [val, label] of groupOptions('pi')) group.append(h('option', { value: val }, label));
     group.value = kept ? v.group : v.group || 'phd';
-    const alumni = h('input', { type: 'checkbox', name: 'alumni' });
-    alumni.checked = v.alumni;
     const bio = h('textarea', { class: 'm-input', name: 'bio', rows: '4', maxlength: String(MAX.bio) });
     bio.value = v.bio;
     const order = h('input', { class: 'm-input', type: 'text', inputmode: 'numeric', name: 'order', maxlength: '4', autocomplete: 'off', value: order0 });
-    const links = (parent: HTMLElement, hints: boolean) => {
-      field(parent, 'email', 'Public email', text('email', MAX.email), hints ? 'Shown on the site. Leave empty to show none.' : '');
-      field(parent, 'orcid', 'ORCID', text('orcid', MAX.orcid), hints ? 'In the form 0000-0001-2345-6789.' : '');
-      field(parent, 'scholar', 'Google Scholar id', text('scholar', MAX.scholar), hints ? 'The id after "user=" in the profile link.' : '');
-      field(parent, 'github', 'GitHub user', text('github', MAX.github));
-      field(parent, 'linkedin', 'LinkedIn id', text('linkedin', MAX.linkedin), hints ? 'The part after "/in/".' : '');
-      field(parent, 'website', 'Website', text('website', MAX.website), hints ? 'Starts with https://.' : '');
+    const TITLE_HINT = 'Only for a title of the person\'s own, for example "Research Programmer": the card prints it in place of the position. Empty for most.';
+    // A whole link may be pasted into a link field; it is cut down to the id when the field is left.
+    const link = (parent: HTMLElement, key: LinkField, label: string, hint = '') => {
+      const el = text(key, LINK_INPUT_MAX);
+      el.setAttribute('spellcheck', 'false');
+      el.addEventListener('blur', () => {
+        const clean = cleanLink(key, el.value);
+        if (clean !== el.value) el.value = clean;
+      });
+      field(parent, key, label, el, hint);
+    };
+    const links = (parent: HTMLElement) => {
+      link(parent, 'email', 'Email', 'Shown on the site. Leave empty to show none.');
+      link(parent, 'scholar', 'Google Scholar', 'The link of the profile, or the id after "user=" in it.');
+      link(parent, 'orcid', 'ORCID', 'The link of the ORCID page, or the id: 0000-0001-2345-6789.');
+      link(parent, 'github', 'GitHub', 'The link of the GitHub page, or the user name.');
+    };
+    // The card of a former member prints no year: the field goes, and the year is stored empty.
+    const yearBox = (parent: HTMLElement) => {
+      const box = field(parent, 'yearJoined', 'Year joined', text('yearJoined', 4, true));
+      const sync = () => box.toggleAttribute('hidden', group.value === 'alumni');
+      group.addEventListener('change', sync);
+      sync();
     };
 
     let photo: ReturnType<typeof photoControl> | null = null;
@@ -572,33 +587,21 @@ export function mountAdmin(root: HTMLElement, ctx: AdminContext) {
 
     if (!kept) {
       field(form, 'name', 'Name', text('name', MAX.name));
-      field(form, 'role', 'Role', text('role', MAX.role));
-      field(form, 'group', 'Group (admins may set Principal investigator)', group);
-      form.append(h('label', { class: 'm-check' }, alumni, h('span', {}, 'Alumni')));
-      field(form, 'bio', 'Bio', bio);
+      field(form, 'group', 'Position (admins may set Principal Investigator)', group);
+      field(form, 'role', 'Job title', text('role', MAX.role), TITLE_HINT);
+      field(form, 'bio', 'Short text', bio);
       field(form, 'interests', 'Interests (comma-separated)', text('interests', MAX.interests));
-      links(form, false);
-      field(form, 'yearJoined', 'Year joined', text('yearJoined', 4));
-      field(form, 'yearLeft', 'Year left', text('yearLeft', 4));
-      field(form, 'currentPosition', 'Current position', text('currentPosition', MAX.currentPosition));
+      yearBox(form);
+      links(form);
       field(form, 'order', 'Pinned order (0-9999, empty = not pinned; takes effect at the next publish)', order);
       if (fixedSlug) form.append(h('p', { class: 'm-small' }, `Slug: ${fixedSlug} (fixed)`));
       else field(form, 'slug', 'Slug (set once, then fixed; empty = derived from the name at approval)', h('input', { class: 'm-input', type: 'text', name: 'slug', maxlength: '48' }));
     } else {
       const nameBox = field(form, 'name', 'Name', text('name', MAX.name));
-      field(form, 'role', 'Role', text('role', MAX.role), 'As it reads on the Team page, for example "PhD Student" or "MSc (Alumni)".');
-      field(form, 'group', 'Group', group,
-        (t.kind === 'adopt' && !v.group ? `The hand-written entry says "${t.entry.group}", which the portal does not offer: choose the level. ` : '')
-        + 'For someone who has left: the level they had in the lab.');
-      form.append(h('div', { class: 'flex flex-col gap-1' },
-        h('label', { class: 'm-check' }, alumni, h('span', {}, 'Left the lab (listed under Alumni)')),
-        h('span', { class: 'm-hint' }, 'The Alumni list shows the name, the role, the years and the current position.')));
-      const years = h('div', { class: 'grid grid-cols-2 gap-4' });
-      field(years, 'yearJoined', 'Year joined', text('yearJoined', 4, true));
-      field(years, 'yearLeft', 'Year left', text('yearLeft', 4, true));
-      form.append(years);
-      field(form, 'currentPosition', 'Current position', text('currentPosition', MAX.currentPosition),
-        'Where the person is now, for example "Postdoc, Example University".');
+      field(form, 'group', 'Position', group,
+        (t.kind === 'adopt' && !v.group ? `The hand-written entry says "${t.entry.group}", which the portal does not offer: choose the position. ` : '')
+        + 'The card is titled with it. For someone who has left the lab: Alumni.');
+      field(form, 'role', 'Job title', text('role', MAX.role), TITLE_HINT);
       photo = photoControl(row ? str(row.card.photoRev) : '', t.kind === 'record' ? t.photo : null, touched);
       form.append(photo.el);
       if (t.kind === 'adopt' && t.entry.hasPhoto) {
@@ -606,14 +609,15 @@ export function mountAdmin(root: HTMLElement, ctx: AdminContext) {
       }
 
       const inner = h('div', { class: 'flex flex-col gap-3 mt-3' });
-      field(inner, 'bio', 'Bio', bio, 'One to three sentences, shown on the card of a current member.');
+      field(inner, 'bio', 'Short text', bio, 'One to three sentences, shown on the card in full.');
       field(inner, 'interests', 'Interests (comma-separated)', text('interests', MAX.interests));
-      links(inner, true);
-      field(inner, 'order', 'Pinned order', order, 'A whole number from 0 to 9999, or empty. Pinned people come first inside their group.');
-      const filled = [v.bio, v.interests, v.email, v.orcid, v.scholar, v.github, v.linkedin, v.website, order0].filter(Boolean).length;
+      yearBox(inner);
+      links(inner);
+      field(inner, 'order', 'Pinned order', order, 'A whole number from 0 to 9999, or empty. Pinned people come first inside their position.');
+      const filled = [v.bio, v.interests, v.yearJoined, v.email, v.scholar, v.orcid, v.github, order0].filter(Boolean).length;
       more = h('details', { class: 'm-more' },
         h('summary', {},
-          `More details: bio, interests, links, pinned order${t.kind === 'new' ? ', file name' : ''}`,
+          `More details: short text, interests, year joined, links, pinned order${t.kind === 'new' ? ', file name' : ''}`,
           filled > 0 && h('span', { class: 'm-req' }, ` · ${filled} filled`)),
         inner);
       form.append(more);
@@ -670,12 +674,15 @@ export function mountAdmin(root: HTMLElement, ctx: AdminContext) {
       form.append(save, failed);
     }
 
-    const read = (): CardValues => ({
-      ...v,
-      alumni: alumni.checked,
+    /** What the form would store: a pasted link as its id, no year for a former member. */
+    const read = (): CardValues => {
       // A kept record is typed by the admin: stray spaces around a one-line value are dropped.
-      ...Object.fromEntries(TEXT_KEYS.map((k) => [k, kept && k !== 'bio' ? inputs[k].value.trim() : inputs[k].value])),
-    } as CardValues);
+      const vals = Object.fromEntries(
+        FIELD_KEYS.map((k) => [k, kept && k !== 'bio' ? inputs[k].value.trim() : inputs[k].value]),
+      ) as unknown as CardValues;
+      for (const k of LINK_KEYS) vals[k] = cleanLink(k, vals[k]);
+      return forPosition(vals);
+    };
 
     const check = (vals: CardValues) => {
       const errors: Record<string, string | undefined> = { ...validate(vals, { piAllowed: true }) };
@@ -692,14 +699,7 @@ export function mountAdmin(root: HTMLElement, ctx: AdminContext) {
         slug = inputs.slug.value.trim();
         if (slug && !isSlug(slug)) errors.slug = 'Lowercase letters, digits and single hyphens, at most 48.';
       }
-      if (kept) {
-        const from = parseYear(vals.yearJoined);
-        const to = parseYear(vals.yearLeft);
-        if (!errors.yearJoined && !errors.yearLeft && from !== null && to !== null && to < from) {
-          errors.yearLeft = 'The year left is before the year joined.';
-        }
-        if (photo?.cropping()) errors.photo = 'Press "Use this crop" to take the picture, or "Cancel".';
-      }
+      if (kept && photo?.cropping()) errors.photo = 'Press "Use this crop" to take the picture, or "Cancel".';
       return { errors, orderN: orderN as number | null, slug };
     };
 
@@ -723,6 +723,7 @@ export function mountAdmin(root: HTMLElement, ctx: AdminContext) {
       ev.preventDefault();
       const andPublish = publish !== null && (ev as SubmitEvent).submitter === publish;
       const vals = read();
+      for (const k of LINK_KEYS) inputs[k].value = vals[k];
       const { errors, orderN, slug } = check(vals);
       paint(errors);
       if (Object.keys(errors).length) return;
@@ -830,13 +831,13 @@ export function mountAdmin(root: HTMLElement, ctx: AdminContext) {
       const body = h('div', { class: 'm-rowbody' }, form);
       adopt.setAttribute('hidden', '');
       wrap.append(body);
-      // The first thing to decide: a group the portal does not offer, else the name.
+      // The first thing to decide: a position the portal does not offer, else the name.
       const group = form.elements.namedItem('group') as HTMLSelectElement;
       (group.value === '' ? group : (form.elements.namedItem('name') as HTMLInputElement)).focus();
     });
     wrap.append(h('div', { class: 'm-rowhead m-hwhead' },
-      h('span', { class: 'm-rowname' }, e.name, ' ', h('span', { class: 'm-req' }, e.role)),
-      h('span', { class: 'flex items-center gap-3' }, e.alumni && h('span', { class: 'm-badge' }, 'alumni'), adopt)));
+      h('span', { class: 'm-rowname' }, e.name, ' ', h('span', { class: 'm-req' }, title(e))),
+      adopt));
     return wrap;
   }
 

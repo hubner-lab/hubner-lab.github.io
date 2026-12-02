@@ -1,6 +1,6 @@
 # Members portal: admin guide
 
-For the two admins of the lab website. A member writes their own card at `/members`; nothing is public until an admin approves it. For a person who has no account, alumni first, an admin keeps the card as a record ("People without an account" below). The site never reads Firebase: a job copies approved cards and published records into this repository, and the Team page is built from those files (`docs/members-sync.md`).
+For the two admins of the lab website. A member writes their own card at `/members`; nothing is public until an admin approves it. For a person who has no account, former members first, an admin keeps the card as a record ("People without an account" below). The site never reads Firebase: a job copies approved cards and published records into this repository, and the Team page is built from those files (`docs/members-sync.md`).
 
 ## Who is an admin
 
@@ -8,6 +8,18 @@ For the two admins of the lab website. A member writes their own card at `/membe
 - You are treated as an admin when your signed-in address is verified and is in that list. A Google sign-in is verified. An email-and-password account is not, so admins sign in with Google.
 - The admin addresses are kept out of this repository on purpose. Do not write them into a file, a commit message or an issue.
 - "Publish now" needs write access to the GitHub repository for both admins.
+
+## What a card holds
+
+A card is short. The member's form asks for:
+
+- **Name** and **Position**, both required. The positions are Postdoc, PhD Student, MSc Student, Undergraduate Student, Staff, Visitor and Alumni. The card is titled with the position.
+- **Job title**, only for Staff and Visitor, and for a card that already has one. It is printed in place of the position ("Research Programmer"). Left empty, the card is titled by the position.
+- **Short text**, **Research interests** and **Year joined**, all optional. Alumni are not asked for the year, and none is stored for them.
+- **Links**: Email, Google Scholar, ORCID, GitHub. A member may paste the whole link of their page; the form cuts it down to the address or the id the card stores.
+- **Photo**, with a square crop.
+
+Alumni is a position like the others: a member who has left chooses it, or you choose it in "Edit". Nothing is asked about when they left or where they are now.
 
 ## The queue
 
@@ -23,21 +35,27 @@ In the queue, pending cards come first, then the most recently changed. Open a r
 
 - **Approve** publishes the card as it is now, with its photo. If the member changed the card after you opened the row, the approval stops and the list reloads: read it again. On a card that is already approved the button reads "Re-publish".
 - **Request changes** needs a note. The member sees the note on their page; the live card, if there is one, stays as it is.
-- **Edit** changes any field before you approve. Only here can a card get the group "Principal investigator", a pinned order (0-9999; pinned people come first inside their group) and a slug.
+- **Edit** changes any field before you approve. Only here can a card get the position "Principal Investigator", a pinned order (0-9999; pinned people come first inside their position) and a slug. The job title is always there in this form, for any position.
 - **Unpublish** takes the card off the Team page at the next update and puts it back to draft. The member can submit it again.
 - **Reject and delete** removes the card, its photo and any live copy. It cannot be undone.
 
 A member can also take their own live card down. Every later edit by a member needs your approval again; until then the live card stays unchanged.
 
+A row's head shows the name and the title the Team page prints. The list of changes calls the two fields "Position" and "Job title".
+
+### Cards written before December 2026
+
+The card used to hold five more fields: a tick "I have left the lab", Website, LinkedIn, the year left and the current position. A card written with that form still stores them. Nothing needs doing by hand: the member's form no longer shows them, and the first thing an admin does to such a card (Approve, Re-publish, Edit, Request changes or Unpublish) removes them. The Team page never shows them. A member who ticked "I have left the lab" in the old form is not moved to Alumni by it: choose the position Alumni in "Edit".
+
 ## People without an account
 
-Some people will not sign in: alumni first, and anyone else who does not keep their own card. An admin keeps a record for them in the second group of the tab. A record is a card with no account behind it. Nobody approves it: an admin writes it and publishes it.
+Some people will not sign in: former members first, and anyone else who does not keep their own card. An admin keeps a record for them in the second group of the tab. A record is a card with no account behind it. Nobody approves it: an admin writes it and publishes it.
 
 Publish a record only with the person's consent. A published record is public and stays in the repository's public history, as a member's card does.
 
 - **Adopt**, under "Entries still written by hand", turns an entry that is a file in this repository into a record. The form opens filled in from the file, and the file name stays the same, so the published record replaces the file and the person is not listed twice. Until you publish, the Team page keeps showing the file. A photo of the hand-written entry is not carried over: choose it again in the form.
 - **Add a person** starts an empty record for someone who is not on the Team page. The file name is derived from the name and shown under it. It can be changed under "More details" until the first save and never after. When it equals the file name of a hand-written entry, the form says so: publishing the record replaces that entry.
-- The form asks first for what an alumni entry needs: name, role, group, "Left the lab", the two years, the current position and the photo, with the square crop members have. Bio, interests, links and the pinned order are under "More details". The group must be chosen; for someone who has left, choose the level they had in the lab.
+- The form asks first for the name, the position, the job title and the photo, with the square crop members have. The short text, the interests, the year joined, the links and the pinned order are under "More details". The position must be chosen; for someone who has left the lab it is Alumni. The job title stays empty unless the person has a title of their own. An entry whose file says `grad` (Graduate Student) opens without a position, because the portal does not offer that one: choose PhD Student or MSc Student.
 - **Save** stores the record and leaves the Team page as it is. **Save and publish** also publishes it, and the Team page shows it after the next update, like an approved card.
 - The badge of a record says where it stands: "not published", "published", or "changes not published" when you saved changes that are not on the Team page yet. "Publish" or "Publish changes" in the row publishes what is stored.
 - **Unpublish** takes the person off the Team page at the next update. The record stays, not published.
@@ -50,8 +68,7 @@ The Team page has two groups, each with its count: "Current members" and "Alumni
 - **Current members** are everyone whose position is not Alumni. The principal investigator comes first, then postdocs, PhD and graduate students, MSc students, staff, undergraduates and visitors. Inside a position, pinned people come first in the order of their numbers, then the others by the year they joined, then by name.
 - **Alumni** are everyone whose position is Alumni: pinned people first, then by name.
 - A card shows the photo, the name, the title, the short text in full, the research interests, the links that are filled in (Email, ORCID, Scholar, GitHub) and, from the year joined, "Since 2023". A field that is empty is left out. A person without a photo gets a block with two initials, the first letter of the first and of the last word of the name. The member's page shows the same card as a preview while they type.
-- The title of a card is the name of the position: Principal Investigator, Postdoc, PhD Student, Graduate Student, MSc Student, Undergraduate Student, Staff, Visitor, Alumni. When a job title of the person's own is stored (the field "Role"), the card prints that in its place. An alumni card says "Alumni" and does not print the year joined; nothing is shown about when the person left or where they are now.
-- Until the portal's forms follow this card (the next release), they still ask for what the card no longer shows: "I have left the lab", the year left, the current position, Website and LinkedIn. These are stored and not shown, and the tick no longer moves anybody to Alumni. A former member is a hand-written entry with `group: alumni` until then (`CONTENT.md`).
+- The title of a card is the name of the position: Principal Investigator, Postdoc, PhD Student, Graduate Student, MSc Student, Undergraduate Student, Staff, Visitor, Alumni. When a job title of the person's own is stored, the card prints that in its place. An alumni card says "Alumni" and does not print the year joined; nothing is shown about when the person left or where they are now.
 
 ## When a person with a record signs in
 

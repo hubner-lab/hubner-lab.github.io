@@ -82,14 +82,18 @@ test_handwritten_list: {
   for (const h of list) {
     assert.match(h.slug, /^[a-z0-9]+(-[a-z0-9]+)*$/, `handwritten.json: bad slug ${JSON.stringify(h.slug)}`);
     assert.ok(typeof h.name === 'string' && h.name.trim(), `handwritten.json: ${h.slug} has no name`);
-    assert.ok(typeof h.role === 'string', `handwritten.json: ${h.slug} has no role`);
-    assert.equal(typeof h.alumni, 'boolean', `handwritten.json: ${h.slug} alumni is not a boolean`);
+    assert.match(String(h.group), /^[a-z]+$/, `handwritten.json: ${h.slug} has no position`);
+    // A job title is there only for a person who has one of their own.
+    assert.ok(!('role' in h) || (typeof h.role === 'string' && h.role.trim() !== ''), `handwritten.json: ${h.slug} has an empty or wrong role`);
+    for (const gone of ['alumni', 'website', 'linkedin', 'yearLeft', 'currentPosition']) {
+      assert.ok(!(gone in h), `handwritten.json: ${h.slug} carries ${gone}, which left the card`);
+    }
     assert.ok(!('uid' in h), `handwritten.json: ${h.slug} is a synced entry`);
     assert.ok(!slugs.has(h.slug), `handwritten.json: ${h.slug} is listed twice`);
     slugs.add(h.slug);
   }
   // Every person on the Team page is either hand-written or synced, never both and never neither.
-  // A person there, a card or a line of the Alumni list, is an element with `data-person`.
+  // A person there, a current member or a former one, is a card with `data-person`.
   const people = (html('team/index.html').match(/<[a-z0-9]+\b[^>]*\sdata-person(?=[\s=>])/g) ?? []).length;
   assert.ok(people > 0, 'the Team page marks no person with data-person');
   assert.equal(list.length + Object.keys(synced).length, people, 'handwritten.json and synced.json do not add up to the Team page');

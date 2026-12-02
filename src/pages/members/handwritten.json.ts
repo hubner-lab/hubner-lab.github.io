@@ -1,12 +1,12 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
-import { buildTeam, titleOf } from '../../lib/team';
+import { buildTeam } from '../../lib/team';
 
 // Every team entry the member-card sync did not write (no `uid`): the files still kept by hand.
 // The admin tab of /members offers them for adoption into a record an admin keeps. Nothing here
 // is new information: the same people and texts are on the Team page and in the public repo.
-// `role` is always the title the page prints, and `alumni` says whether the position is Alumni:
-// the admin tab still reads both in this shape, until its forms follow the trimmed card.
+// The fields are those of the card: `group` is the position, and `role` is there only for a job
+// title of the person's own.
 export const GET: APIRoute = async () => {
   const { pis, current, alumni } = buildTeam(await getCollection('team'));
   const list = [...pis, ...current, ...alumni]
@@ -14,9 +14,8 @@ export const GET: APIRoute = async () => {
     .map((p) => ({
       slug: p.id,
       name: p.name,
-      role: titleOf(p),
+      role: p.role?.trim() || undefined,
       group: p.group,
-      alumni: p.group === 'alumni',
       bio: p.bio,
       interests: p.interests.length ? p.interests : undefined,
       email: p.email,

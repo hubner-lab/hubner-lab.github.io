@@ -17,9 +17,13 @@ service cloud.firestore {
     function isRev(v)    { return v is string && v.matches('^[0-9a-f]{16}$'); }
     function isSlug(v)   { return v is string && v.size() <= 48 && v.matches('^[a-z0-9]+(-[a-z0-9]+)*$'); }
 
+    // The card contract: eleven fields. `group` is the person's position and `role` a job title of
+    // their own, empty for most. A card written before the trim of 2026-12 also holds alumni,
+    // website, linkedin, yearLeft and currentPosition. A member's write to such a card passes (the
+    // update rule looks at the keys that changed); an admin's write must delete the five.
     function contentKeys() {
-      return ['name','role','group','alumni','bio','interests','email','orcid','scholar','github',
-              'website','linkedin','yearJoined','yearLeft','currentPosition','photoRev'];
+      return ['name','role','group','bio','interests','email','orcid','scholar','github',
+              'yearJoined','photoRev'];
     }
     function memberMetaKeys() { return ['status','updatedAt','submittedAt','accountEmail','emailVerified','provider']; }
     function requiredMeta()   { return ['status','updatedAt','accountEmail','emailVerified','provider']; }
@@ -28,19 +32,15 @@ service cloud.firestore {
     // Shared by cards and published, so a published copy is valid by construction.
     function validContent(d, piAllowed) {
       return str(d.name, 1, 80)
-        && str(d.role, 1, 80)
-        && (d.group in ['postdoc','phd','msc','undergrad','staff','visitor'] || (piAllowed && d.group == 'pi'))
-        && d.alumni is bool
+        && str(d.role, 0, 80)
+        && (d.group in ['postdoc','phd','msc','undergrad','staff','visitor','alumni'] || (piAllowed && d.group == 'pi'))
         && str(d.bio, 0, 600)
         && str(d.interests, 0, 200)
         && optMatch(d.email, 120, '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+[.][A-Za-z]{2,}$')
         && optMatch(d.orcid, 19, '^[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$')
         && optMatch(d.scholar, 20, '^[A-Za-z0-9_-]{8,20}$')
         && optMatch(d.github, 39, '^[A-Za-z0-9]([A-Za-z0-9-]{0,37}[A-Za-z0-9])?$')
-        && optMatch(d.website, 200, '^https://[A-Za-z0-9.-]+[.][A-Za-z]{2,}(/[A-Za-z0-9._~:/?#@!&()*+,;=%-]*)?$')
-        && optMatch(d.linkedin, 100, '^[A-Za-z0-9_%-]{3,100}$')
-        && optYear(d.yearJoined) && optYear(d.yearLeft)
-        && str(d.currentPosition, 0, 120)
+        && optYear(d.yearJoined)
         && optMatch(d.photoRev, 16, '^[0-9a-f]{16}$');
     }
     function ownerMeta(d) {

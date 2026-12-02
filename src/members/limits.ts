@@ -1,44 +1,55 @@
 // Card contract limits, mirrored from firebase/firestore.rules so the form refuses what the
-// rules would refuse. Keep the two in step: tests/rules covers the rules side.
+// rules would refuse. Keep the two in step: tests/rules covers the rules side, and
+// tests/portal/limits.test.mjs compares the list of positions in every place that holds it.
+//
+// The import carries its extension so that plain Node can load this file in the tests.
+import { GROUP_LABEL } from '../lib/team.ts';
 
-export const GROUPS: ReadonlyArray<readonly [string, string]> = [
-  ['postdoc', 'Postdoc'],
-  ['phd', 'PhD student'],
-  ['msc', 'MSc student'],
-  ['undergrad', 'Undergraduate'],
-  ['staff', 'Staff'],
-  ['visitor', 'Visitor'],
-];
-const PI_GROUP: readonly [string, string] = ['pi', 'Principal investigator'];
+/** The positions a member may choose, in the order the form lists them. */
+export const MEMBER_GROUPS = ['postdoc', 'phd', 'msc', 'undergrad', 'staff', 'visitor', 'alumni'] as const;
 
-/** Groups offered in the editor. `pi` appears only when the card already is one. */
-export function groupOptions(current: string): ReadonlyArray<readonly [string, string]> {
+type Option = readonly [string, string];
+/** A position and what it is called: the names of the Team page (GROUP_LABEL). */
+export const GROUPS: ReadonlyArray<Option> = MEMBER_GROUPS.map((g) => [g, GROUP_LABEL[g]] as const);
+const PI_GROUP: Option = ['pi', GROUP_LABEL.pi];
+
+/** Positions offered in the editor. `pi` appears only when the card already is one. */
+export function groupOptions(current: string): ReadonlyArray<Option> {
   return current === 'pi' ? [PI_GROUP, ...GROUPS] : GROUPS;
 }
 
+/** What a form holds: every field as the text of its control. */
 export interface CardValues {
   name: string;
+  /** A job title of the person's own. Empty for most: the card then prints the name of the position. */
   role: string;
+  /** The position. */
   group: string;
-  alumni: boolean;
   bio: string;
   interests: string;
   email: string;
   orcid: string;
   scholar: string;
   github: string;
-  linkedin: string;
-  website: string;
   yearJoined: string;
-  yearLeft: string;
-  currentPosition: string;
 }
 
-/** The sixteen content keys of the card contract, in contract order. */
-export const CONTENT_KEYS = [
-  'name', 'role', 'group', 'alumni', 'bio', 'interests', 'email', 'orcid', 'scholar', 'github',
-  'website', 'linkedin', 'yearJoined', 'yearLeft', 'currentPosition', 'photoRev',
+/** The fields of a form, one control each, in the order of the card contract. */
+export const FIELD_KEYS = [
+  'name', 'role', 'group', 'bio', 'interests', 'email', 'orcid', 'scholar', 'github', 'yearJoined',
 ] as const;
+
+/** The eleven content keys of the card contract, in contract order. */
+export const CONTENT_KEYS = [
+  'name', 'role', 'group', 'bio', 'interests', 'email', 'orcid', 'scholar', 'github', 'yearJoined', 'photoRev',
+] as const;
+
+/**
+ * Fields a card held before it was trimmed (2026-12). A card written with the old form still
+ * carries them, and the rules refuse an admin's write to a card with a field they do not know:
+ * every admin write that merges into a card deletes these five (adminCards.ts).
+ */
+export const LEGACY_KEYS = ['alumni', 'website', 'linkedin', 'yearLeft', 'currentPosition'] as const;
 
 export const MAX = {
   name: 80,
@@ -49,9 +60,6 @@ export const MAX = {
   orcid: 19,
   scholar: 20,
   github: 39,
-  linkedin: 100,
-  website: 200,
-  currentPosition: 120,
 } as const;
 
 const RE = {
@@ -59,9 +67,66 @@ const RE = {
   orcid: /^[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$/,
   scholar: /^[A-Za-z0-9_-]{8,20}$/,
   github: /^[A-Za-z0-9]([A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/,
-  website: /^https:\/\/[A-Za-z0-9.-]+[.][A-Za-z]{2,}(\/[A-Za-z0-9._~:/?#@!&()*+,;=%-]*)?$/,
-  linkedin: /^[A-Za-z0-9_%-]{3,100}$/,
 };
+
+/** The four links of a card. Each is stored as an address or an id, never as a whole link. */
+export const LINK_KEYS = ['email', 'scholar', 'orcid', 'github'] as const;
+export type LinkField = (typeof LINK_KEYS)[number];
+/** A link field accepts a pasted whole link, which is longer than the id it is cut down to. */
+export const LINK_INPUT_MAX = 300;
+
+/**
+ * What a link field stores for what was typed or pasted into it: `mailto:` is dropped, a Scholar
+ * address gives the value of `user=`, an ORCID address gives the id, a GitHub address or `@name`
+ * gives the user name. Anything else comes back trimmed, for validate() to judge.
+ */
+export function cleanLink(key: LinkField, text: string): string {
+  const t = text.trim();
+  switch (key) {
+    case 'email':
+      return t.replace(/^mailto:/i, '').replace(/\?.*$/, '').trim();
+    case 'scholar': {
+      const m = /[?&#]user=([^&#\s]*)/.exec(t);
+      return m ? m[1] : t;
+    }
+    case 'orcid': {
+      const m = /(?:^|[/\s:])(\d{4}-\d{4}-\d{4}-\d{3}[\dXx])(?:$|[/?#\s])/.exec(t);
+      return m ? m[1].toUpperCase() : t;
+    }
+    case 'github': {
+      const m = /^(?:https?:\/\/)?(?:www\.)?github\.com\/([^/?#\s]+)/i.exec(t);
+      return m ? m[1] : t.replace(/^@/, '');
+    }
+  }
+}
+
+/** The positions whose members carry a job title of their own more often than not. */
+const TITLED_GROUPS: readonly string[] = ['staff', 'visitor'];
+
+/**
+ * Whether the member's form asks for a job title: for Staff and Visitor, and for a card that has
+ * one stored. Everybody else is called by their position.
+ */
+export const asksJobTitle = (group: string, storedRole: string) =>
+  TITLED_GROUPS.includes(group) || storedRole.trim() !== '';
+
+/**
+ * The job title of a stored card, or nothing when it only repeats the name of the position: the
+ * old form made everybody type one, and "Postdoc" under the position Postdoc says nothing.
+ */
+export function ownTitle(role: string, group: string): string {
+  const r = role.trim();
+  const label = Object.hasOwn(GROUP_LABEL, group) ? GROUP_LABEL[group as keyof typeof GROUP_LABEL] : '';
+  return r.toLowerCase() === label.toLowerCase() ? '' : r;
+}
+
+/**
+ * What a form stores. A field the position does not use is stored empty: the year joined of a
+ * former member, and the job title when the form does not ask for one.
+ */
+export function forPosition(v: CardValues, jobTitle = true): CardValues {
+  return { ...v, role: jobTitle ? v.role : '', yearJoined: v.group === 'alumni' ? '' : v.yearJoined };
+}
 
 /** "a,  b ,,c" -> "a, b, c"; the rules count the stored string, so the form stores this form. */
 export function normalizeInterests(text: string): string {
@@ -94,43 +159,32 @@ export function validate(v: CardValues, opts: { piAllowed: boolean; year?: numbe
   const e: Errors = {};
   const lastYear = maxYear(opts.year);
 
-  const req = (k: 'name' | 'role', label: string) => {
-    const s = v[k].trim();
-    if (s.length < 1) e[k] = `${label} is required.`;
-    else if (s.length > MAX[k]) e[k] = `At most ${MAX[k]} characters.`;
-  };
-  req('name', 'Name');
-  req('role', 'Role');
+  const name = v.name.trim();
+  if (name.length < 1) e.name = 'Name is required.';
+  else if (name.length > MAX.name) e.name = `At most ${MAX.name} characters.`;
+  if (v.role.trim().length > MAX.role) e.role = `At most ${MAX.role} characters.`;
 
-  const allowed = [...GROUPS.map((g) => g[0]), ...(opts.piAllowed ? ['pi'] : [])];
-  if (!allowed.includes(v.group)) e.group = 'Choose a group.';
+  const allowed: string[] = [...MEMBER_GROUPS, ...(opts.piAllowed ? ['pi'] : [])];
+  if (!allowed.includes(v.group)) e.group = 'Choose a position.';
 
-  const opt = (k: 'bio' | 'currentPosition', text = v[k]) => {
-    if (text.length > MAX[k]) e[k] = `At most ${MAX[k]} characters.`;
-  };
-  opt('bio');
-  opt('currentPosition');
+  if (v.bio.length > MAX.bio) e.bio = `At most ${MAX.bio} characters.`;
   if (normalizeInterests(v.interests).length > MAX.interests) {
     e.interests = `At most ${MAX.interests} characters in total.`;
   }
 
-  const pattern = (k: 'email' | 'orcid' | 'scholar' | 'github' | 'linkedin' | 'website', msg: string) => {
+  const pattern = (k: LinkField, msg: string) => {
     const s = v[k];
     if (s === '') return;
     if (s.length > MAX[k]) e[k] = `At most ${MAX[k]} characters.`;
     else if (!RE[k].test(s)) e[k] = msg;
   };
   pattern('email', 'Enter a valid address, or leave empty to show none.');
-  pattern('orcid', 'Use the form 0000-0000-0000-0000, not a link.');
-  pattern('scholar', 'Only the id after "user=" in your profile link.');
-  pattern('github', 'Only your user name, not a link.');
-  pattern('linkedin', 'Only the part after "/in/", not a link.');
-  pattern('website', 'Must start with https://.');
+  pattern('orcid', 'An ORCID iD looks like 0000-0001-2345-6789. Paste it, or the link of your ORCID page.');
+  pattern('scholar', 'Paste the link of your Google Scholar profile, or the id after "user=" in it.');
+  pattern('github', 'Paste the link of your GitHub page, or type your user name.');
 
-  for (const k of ['yearJoined', 'yearLeft'] as const) {
-    if (parseYear(v[k]) !== null && cardYear(v[k], opts.year) === undefined) {
-      e[k] = `A year from ${MIN_YEAR} to ${lastYear}, or empty.`;
-    }
+  if (parseYear(v.yearJoined) !== null && cardYear(v.yearJoined, opts.year) === undefined) {
+    e.yearJoined = `A year from ${MIN_YEAR} to ${lastYear}, or empty.`;
   }
   return e;
 }
