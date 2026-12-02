@@ -9,5 +9,5 @@ yearJoined: 2022
 photo: "../../assets/team/evgenii-potapenko.jpg"
 order: 4
 uid: "Dv55nXq0FiOrhRmBbLWllpVvvEP2"
-rev: "5d226cc39dc9c1ef"
+rev: "64686604943b4c0b"
 ---
