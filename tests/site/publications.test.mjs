@@ -459,7 +459,7 @@ test('page: the header and the filter give the totals of the data', () => {
   const html = built();
   const sum = totals(papers);
   const lead = unescape((/<p class="lead"[^>]*>([\s\S]*?)<\/p>/.exec(html)?.[1] ?? '').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
-  assert.equal(lead, `${sum.count} papers, ${sum.citations.toLocaleString('en-US')} citations, ${sum.firstYear} to ${sum.lastYear}. Kept up to date from ORCID and OpenAlex.`);
+  assert.equal(lead, `${sum.count} papers, ${sum.citations.toLocaleString('en-US')} citations, ${sum.firstYear} to ${sum.lastYear}.`);
   const chips = openTags(html, 'label').filter((m) => /\bfilter\b/.test(attr(m[0], 'class') ?? ''))
     .map((m) => element(html, m).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim());
   assert.deepEqual(chips, [`All ${sum.count}`, `Articles ${sum.articles}`, `Preprints ${sum.preprints}`]);

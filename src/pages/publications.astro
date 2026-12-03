@@ -33,7 +33,6 @@ const filters = [
   { value: 'article', label: 'Articles', count: sum.articles },
   { value: 'preprint', label: 'Preprints', count: sum.preprints },
 ];
-const orcid = `https://orcid.org/${site.pi.orcid}`;
 ---
 
 <Base title="Publications" description={`Articles and preprints from the ${site.name}, with links to the papers.`}>
@@ -41,9 +40,8 @@ const orcid = `https://orcid.org/${site.pi.orcid}`;
     <SectionHeader as="h1" eyebrow="Publications" title="Publications" class="head reveal">
       <Fragment slot="lead">
         {sum.count > 0 && (
-          <>{papersOf(sum.count)}, {number(sum.citations)} citations, {sum.firstYear} to {sum.lastYear}. </>
+          <>{papersOf(sum.count)}, {number(sum.citations)} citations, {sum.firstYear} to {sum.lastYear}.</>
         )}
-        Kept up to date from <a href={orcid} target="_blank" rel="noopener noreferrer">ORCID</a> and <a href="https://openalex.org" target="_blank" rel="noopener noreferrer">OpenAlex</a>.
       </Fragment>
     </SectionHeader>
 
