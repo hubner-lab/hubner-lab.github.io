@@ -165,10 +165,14 @@ def plan(docs, tree, allow_shrink):
 
     # 3. Guards, before anything is planned. An empty collection is what a wrong
     # project or an emptied database looks like, and also what unpublishing the
-    # last post looks like: only an explicit --allow-shrink accepts it.
-    if not published_ids and synced and not allow_shrink:
+    # last post looks like. Up to MAX_REMOVALS posts go without a question, an
+    # empty read included: an admin must be able to take the last post down
+    # from the portal alone, and what a wrong project could remove this way is
+    # two files that the next good run writes back. More than that needs an
+    # explicit --allow-shrink.
+    if not published_ids and len(synced) > MAX_REMOVALS and not allow_shrink:
         p.refused = (f"Firestore returned 0 published news posts while {len(synced)} synced file(s) exist; refusing to "
-                     "delete them (rerun with --allow-shrink if the last post was unpublished on purpose)")
+                     "delete them (rerun with --allow-shrink if they were all unpublished on purpose)")
         return p
     removals = [(slug, pid) for slug, pid in synced if pid not in published_ids]
     if len(removals) > MAX_REMOVALS and not allow_shrink:

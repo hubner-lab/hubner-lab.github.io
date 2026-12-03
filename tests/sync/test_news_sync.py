@@ -276,6 +276,23 @@ class TestGuards(Base):
         self.assertIn("--allow-shrink", out)
         self.assertEqual(self.tree(), before)
 
+    def test_the_last_one_or_two_posts_are_taken_down_without_a_question(self):
+        # An admin unpublishes the only post of the portal: the job must not need a run by hand.
+        for left in (1, 2):
+            with self.subTest(synced=left):
+                self.posts = mf.base_news_specs()[:left]
+                self.build()
+                self.sync("--allow-shrink")   # start from exactly these files
+                self.assertEqual(len(self.files()), left + 1)
+                self.posts = []
+                self.build()
+                code, out = self.sync()
+                self.assertEqual(code, 0, out)
+                self.assertEqual(self.files(), {f"{LAUNCH}.md": HAND_WRITTEN})
+                self.assertIn(f"{left} removed", out)
+                self.assertNotIn("::error::", out)
+                self.assertEqual(self.out_file.read_text().splitlines()[-1], "refused=0")
+
     def test_zero_posts_accepted_with_allow_shrink_and_the_hand_written_post_stays(self):
         self.sync()
         self.posts = []

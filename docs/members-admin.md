@@ -111,7 +111,7 @@ An admin has a third tab, "Site". Its first section is the news of the lab (more
 - **Unpublish** takes the post off the site and keeps it in the portal; publishing it again uses the same address. **Delete** removes it for good.
 - The list says where a post stands: "Draft", "Published" (with "on the site" or "waiting for the site"), "Changes not published", "Unpublished". A post that has waited more than 90 minutes for the site raises the same warning as a card.
 - **Written by hand** lists the posts that are still files in the repository. "Move into the portal" turns one into a published post under the same address, so it can be edited in the form from then on; nothing changes for a reader.
-- The update job never removes the last post it wrote by itself (an empty list is also what a wrong project looks like). After unpublishing or deleting the only published post, run the job once by hand with `allow_shrink` ticked.
+- Taking a post down needs nothing else: the update job removes up to two posts in one run by itself, the last one included. Only when three or more disappear at once does it stop and ask for a run by hand with `allow_shrink` ticked, because that is also what a wrong or emptied database looks like.
 
 The limits of a post: title 120 characters, summary 300, tags 160, text 20000, a day between 2000 and 2099.
 
@@ -148,7 +148,7 @@ The details are in `docs/members-sync.md`, "When a run is red". In short:
 - **"N synced cards would be removed (limit 2)"**: the same question on a larger scale. Tick `allow_shrink` only when the removals are intended. A record replaced by the member's own card counts as a removal here, although the person stays on the page.
 - **"Members sync failed"**: Firestore could not be reached. Nothing was written; run it again later.
 - **"Skipped site document site/facts"** (or `site/texts`): the saved facts or page texts failed the job's check (the warning says which field). The site keeps what it had; save the form again with the field corrected.
-- The same three messages exist for news posts ("Skipped news post", "0 published news posts while N synced file(s) exist", "N synced news posts would be removed"). A refusal of the news does not hold back the cards, and the other way round: the rest is published, and the run is red so that somebody looks.
+- The same three messages exist for news posts ("Skipped news post", "0 published news posts while N synced file(s) exist", "N synced news posts would be removed"). For news the last two only appear when three or more posts would go at once: one or two are removed without a question. A refusal of the news does not hold back the cards, and the other way round: the rest is published, and the run is red so that somebody looks.
 
 A red run never damages the live site: the previous deployment stays in place.
 

@@ -258,25 +258,20 @@ export function mountNews(root: HTMLElement, ctx: SiteContext) {
       }, say);
     };
 
-    // The update job never removes the last synced post by itself (an empty read is also what a
-    // wrong project looks like): taking the only published post down needs one run by hand.
-    const lastOne = !!r?.published && rows.filter((row) => row.published).length === 1;
-    const byHandRun = ' It is the only published post of the portal, and the update job does not remove the last one by itself: open "Publish now", press "Run workflow" and tick allow_shrink.';
-
     const actions = h('div', { class: 'm-actions' },
       button(r ? 'Save' : 'Save draft', 'm-btn', () => store(false)),
       button('Save and publish', 'm-btn m-btn-primary', () => store(true)),
       r?.published ? button('Unpublish', 'm-link', () => {
         const lost = dirty ? ' What you typed and did not save is discarded.' : '';
-        if (!confirm(`Take "${stored.title}" off the site? It disappears at the next site update. The post stays here and can be published again under the same address.${lastOne ? byHandRun : ''}${lost}`)) return;
+        if (!confirm(`Take "${stored.title}" off the site? It disappears at the next site update. The post stays here and can be published again under the same address.${lost}`)) return;
         void run(async () => {
           await unpublishNews(ctx.db, r.id, seen);
           dirty = false;
-          flash = { id: r.id, text: lastOne ? `Unpublished.${byHandRun}` : 'Unpublished. The site drops it at its next update.' };
+          flash = { id: r.id, text: 'Unpublished. The site drops it at its next update.' };
         }, say);
       }) : null,
       r ? button('Delete', 'm-link', () => {
-        const live = r.published ? ` It also disappears from the site at its next update.${lastOne ? byHandRun : ''}` : '';
+        const live = r.published ? ' It also disappears from the site at its next update.' : '';
         if (!confirm(`Delete "${stored.title}" for good?${live} This cannot be undone.`)) return;
         void run(async () => {
           await deleteNews(ctx.db, r.id);
