@@ -33,7 +33,8 @@ export interface Handwritten {
   github?: string;
   yearJoined?: number;
   order?: number;
-  hasPhoto?: boolean;
+  /** Where the entry's own photo file is fetched from, on this site. Left out when it has none. */
+  photo?: string;
 }
 
 // The same rule as isSlug() in limits.ts, repeated here to keep this module free of value imports.
@@ -113,6 +114,9 @@ export function recordInTheWay<R extends RowLike>(row: RowLike, slugOfName: stri
   return rows.find((r) => r.uid === id && isManagedCard(r.card)) ?? null;
 }
 
+// A photo is fetched from this site only: a path from the root, never another host.
+const photoOk = (v: unknown) => v === undefined || (typeof v === 'string' && /^\/(?!\/)/.test(v));
+
 /**
  * The well-formed items of a fetched list. The file is static and ours, but its shape is still
  * checked. An entry needs a file name, a name and a position; a job title is there only for some.
@@ -124,6 +128,7 @@ export function parseHandwritten(json: unknown): Handwritten[] {
       !!x && typeof x === 'object' && slugOk((x as Handwritten).slug) &&
       typeof (x as Handwritten).name === 'string' && (x as Handwritten).name.trim() !== '' &&
       typeof (x as Handwritten).group === 'string' &&
-      ['string', 'undefined'].includes(typeof (x as Handwritten).role),
+      ['string', 'undefined'].includes(typeof (x as Handwritten).role) &&
+      photoOk((x as Handwritten).photo),
   );
 }

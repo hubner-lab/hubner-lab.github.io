@@ -101,12 +101,13 @@ export async function saveCard(
   await setDoc(doc(db, `cards/${user.uid}`), data, { merge: true });
 }
 
-export async function savePhoto(db: Firestore, uid: string, bytes: Uint8Array, rev: string) {
+/** Stores a working photo. `side` is its width and height: 640 for a photo cropped in the portal. */
+export async function savePhoto(db: Firestore, uid: string, bytes: Uint8Array, rev: string, side = 640) {
   await setDoc(doc(db, `photos/${uid}`), {
     data: Bytes.fromUint8Array(bytes),
     rev,
-    w: 640,
-    h: 640,
+    w: side,
+    h: side,
     updatedAt: serverTimestamp(),
   });
 }

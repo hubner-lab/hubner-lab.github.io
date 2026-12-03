@@ -8,6 +8,66 @@ export interface PhotoResult {
   bytes: Uint8Array;
   rev: string;
   url: string; // object URL for the preview
+  /** Width and height in pixels; a photo cropped here is always PHOTO_SIZE. */
+  side?: number;
+}
+
+// The photo contract of firebase/firestore.rules and scripts/members_sync.py.
+const FILE_MIN_BYTES = 2000;
+const FILE_MAX_BYTES = 262144;
+const FILE_MIN_SIDE = 256;
+const FILE_MAX_SIDE = 1024;
+
+/** True when a JPEG carries an Exif block (camera data, possibly a location). */
+function hasExif(b: Uint8Array): boolean {
+  let i = 2;
+  while (i + 4 <= b.length && b[i] === 0xff) {
+    const marker = b[i + 1];
+    if (marker === 0xda || marker === 0xd9) return false; // the picture data starts: no more headers
+    const size = (b[i + 2] << 8) | b[i + 3];
+    if (marker === 0xe1 && String.fromCharCode(...b.subarray(i + 4, i + 8)) === 'Exif') return true;
+    i += 2 + size;
+  }
+  return false;
+}
+
+/**
+ * A photo file taken as it is, without the crop: the bytes that are stored are the bytes of the
+ * file. It must already be in the portal's format: a square JPEG of 256 to 1024 px and 2 000 to
+ * 262 144 bytes without camera data. Throws with a sentence that says what is wrong.
+ */
+export async function photoFromBytes(bytes: Uint8Array): Promise<PhotoResult & { side: number }> {
+  if (bytes.length < 3 || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) throw new Error('it is not a JPEG file');
+  if (bytes.length < FILE_MIN_BYTES || bytes.length > FILE_MAX_BYTES) {
+    throw new Error(`it is ${bytes.length} bytes, outside ${FILE_MIN_BYTES} to ${FILE_MAX_BYTES}`);
+  }
+  if (hasExif(bytes)) throw new Error('it carries camera data (Exif)');
+  const blob = new Blob([bytes as BlobPart], { type: 'image/jpeg' });
+  let width: number;
+  let height: number;
+  try {
+    const bitmap = await createImageBitmap(blob);
+    ({ width, height } = bitmap);
+    bitmap.close();
+  } catch {
+    throw new Error('it cannot be read as a picture');
+  }
+  if (width !== height || width < FILE_MIN_SIDE || width > FILE_MAX_SIDE) {
+    throw new Error(`it is ${width} x ${height} px, not a square of ${FILE_MIN_SIDE} to ${FILE_MAX_SIDE} px`);
+  }
+  return { bytes, rev: await revOf(bytes), url: URL.createObjectURL(blob), side: width };
+}
+
+/** The photo file at an address of this site, fetched fresh and checked by photoFromBytes(). */
+export async function fetchPhoto(url: string): Promise<PhotoResult & { side: number }> {
+  let response: Response;
+  try {
+    response = await fetch(url, { cache: 'no-store' });
+  } catch {
+    throw new Error('it could not be fetched');
+  }
+  if (!response.ok) throw new Error(`the site answered ${response.status} for it`);
+  return photoFromBytes(new Uint8Array(await response.arrayBuffer()));
 }
 
 /** First 16 hex of the SHA-256, the same rule as the card's `rev`. */

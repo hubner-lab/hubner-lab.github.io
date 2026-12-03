@@ -2,7 +2,8 @@
 // 1. The Firebase SDK is only reachable from the /members page, never from another page.
 // 2. /members is noindex and is connected: it does not say "not configured".
 // 3. The emulator branch is dead code in a normal build.
-// 4. /members/handwritten.json lists the entries still written by hand, for the admin tab to adopt.
+// 4. /members/handwritten.json lists the entries still written by hand, for the admin tab to adopt,
+//    and every photo it names is in the build with the bytes of its source file.
 // 5. src/data/firebase-config.json holds the four public values of the web app and nothing else,
 //    and only /members loads them.
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
@@ -79,6 +80,7 @@ test_handwritten_list: {
   const synced = JSON.parse(readFileSync(path.join(dist, 'members/synced.json'), 'utf8'));
   assert.ok(Array.isArray(list), '/members/handwritten.json is not a list');
   const slugs = new Set();
+  let photos = 0;
   for (const h of list) {
     assert.match(h.slug, /^[a-z0-9]+(-[a-z0-9]+)*$/, `handwritten.json: bad slug ${JSON.stringify(h.slug)}`);
     assert.ok(typeof h.name === 'string' && h.name.trim(), `handwritten.json: ${h.slug} has no name`);
@@ -91,7 +93,21 @@ test_handwritten_list: {
     assert.ok(!('uid' in h), `handwritten.json: ${h.slug} is a synced entry`);
     assert.ok(!slugs.has(h.slug), `handwritten.json: ${h.slug} is listed twice`);
     slugs.add(h.slug);
+    assert.ok(!('hasPhoto' in h), `handwritten.json: ${h.slug} carries hasPhoto; the photo is named by its address`);
+    // The admin tab hands the bytes at this address to the database and the sync writes them
+    // back as src/assets/team/<slug>.jpg: any difference would change the photo file.
+    const source = fileURLToPath(new URL(`../../src/assets/team/${h.slug}.jpg`, import.meta.url));
+    if (h.photo === undefined) {
+      assert.ok(!existsSync(source), `handwritten.json: ${h.slug} has a photo file but names no photo`);
+    } else {
+      assert.match(h.photo, /^\/_astro\/[^/?#]+\.jpg$/, `handwritten.json: ${h.slug} names a photo outside the build: ${h.photo}`);
+      const built = path.join(dist, h.photo);
+      assert.ok(existsSync(built), `handwritten.json: ${h.photo} is not in the build`);
+      assert.ok(readFileSync(built).equals(readFileSync(source)), `handwritten.json: ${h.photo} does not have the bytes of src/assets/team/${h.slug}.jpg`);
+      photos += 1;
+    }
   }
+  assert.ok(list.length === 0 || photos > 0, 'handwritten.json names no photo at all');
   // Every person on the Team page is either hand-written or synced, never both and never neither.
   // A person there, a current member or a former one, is a card with `data-person`.
   const people = (html('team/index.html').match(/<[a-z0-9]+\b[^>]*\sdata-person(?=[\s=>])/g) ?? []).length;

@@ -98,6 +98,18 @@ test('parseHandwritten keeps well-formed items only', () => {
   assert.deepEqual(parseHandwritten(null), []);
 });
 
+test('a photo is an address on this site, or the entry is dropped', () => {
+  const entry = (photo) => ({ slug: 'dana-sisou', name: 'Dana Sisou', group: 'phd', photo });
+  const kept = (photo) => parseHandwritten([entry(photo)]).length === 1;
+  assert.ok(kept('/_astro/dana-sisou.DgPyh2ZH.jpg'));
+  assert.ok(kept('/@fs/home/x/src/assets/team/dana-sisou.jpg?origWidth=640'));   // the dev server's address
+  assert.ok(kept(undefined));                                                    // an entry without a photo
+  for (const bad of ['https://example.org/a.jpg', '//example.org/a.jpg', 'a.jpg', '', 7, true, null]) {
+    assert.ok(!kept(bad), `kept an entry whose photo is ${JSON.stringify(bad)}`);
+  }
+  assert.equal(parseHandwritten([entry('/_astro/x.jpg')])[0].photo, '/_astro/x.jpg');
+});
+
 // ---------------------------------------------------------------- what the admin tab decides from the rows
 
 const member = (uid, over = {}, published = null) => ({

@@ -478,6 +478,46 @@ describe('records without an account (kept by an admin)', () => {
     b.set(doc(db, `cards/${REC}`), { status: 'approved', slug: 'jane-doe', adminNote: '', reviewedAt: serverTimestamp() }, { merge: true });
     await assertSucceeds(b.commit());
   });
+  // "Move all into records": a hand-written entry becomes a published record in one write of four
+  // documents. The card is created already approved; nothing of it exists when the write is refused.
+  const importBatch = (db, over = {}) => {
+    const b = writeBatch(db);
+    b.set(doc(db, `cards/${REC}`), managedCard({ status: 'approved', reviewedAt: serverTimestamp(), photoRev: '0123456789abcdef', order: 7, ...over }));
+    b.set(doc(db, `photos/${REC}`), photoDoc());
+    b.set(doc(db, `published_photos/${REC}`), photoDoc());
+    b.set(doc(db, `published/${REC}`), publishedManaged({ photoRev: '0123456789abcdef', order: 7 }));
+    return b;
+  };
+  test('an admin imports a person in one batch: approved card, photo, published copy and photo', async () => {
+    await assertSucceeds(importBatch(adminCtx(env)).commit());
+    const db = anonCtx(env);
+    await assertSucceeds(getDoc(doc(db, `published/${REC}`)));
+    await assertSucceeds(getDoc(doc(db, `published_photos/${REC}`)));
+  });
+  test('an import without a photo and without a pinned order is accepted too', async () => {
+    const db = adminCtx(env);
+    const b = writeBatch(db);
+    b.set(doc(db, `cards/${REC}`), managedCard({ status: 'approved', reviewedAt: serverTimestamp() }));
+    b.set(doc(db, `published/${REC}`), publishedManaged());
+    await assertSucceeds(b.commit());
+  });
+  test('one bad document refuses the whole import: nothing of the person is written', async () => {
+    const db = adminCtx(env);
+    await assertFails(importBatch(db, { group: 'grad' }).commit());          // a position the portal does not offer
+    const noSlug = writeBatch(db);                                              // an approved card needs its slug
+    const card = managedCard({ status: 'approved', reviewedAt: serverTimestamp() });
+    delete card.slug;
+    noSlug.set(doc(db, `cards/${REC}`), card);
+    noSlug.set(doc(db, `published/${REC}`), publishedManaged());
+    await assertFails(noSlug.commit());
+    for (const path of ['cards', 'photos', 'published', 'published_photos']) {
+      const snap = await getDoc(doc(db, `${path}/${REC}`));
+      if (snap.exists()) throw new Error(`${path}/${REC} exists after a refused import`);
+    }
+  });
+  test('the same import from a member is refused', async () => {
+    await assertFails(importBatch(memberCtx(env)).commit());
+  });
   test('an admin may keep the principal investigator and pin the order', async () => {
     const db = adminCtx(env);
     await assertSucceeds(setDoc(doc(db, 'cards/rec-the-pi'), managedCard({ group: 'pi', slug: 'the-pi', order: 1 })));

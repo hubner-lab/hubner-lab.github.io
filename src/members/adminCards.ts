@@ -168,6 +168,56 @@ export async function createManaged(db: Firestore, slug: string, values: CardVal
   return uid;
 }
 
+/** A photo file handed over as it is: its bytes, their `rev`, and its width and height. */
+export interface PhotoFile {
+  bytes: Uint8Array;
+  rev: string;
+  side: number;
+}
+
+/**
+ * Turns a hand-written entry into a published record in one transaction: the record's card
+ * (approved), its photo, the published copy and the published photo, all four or none. A person
+ * is therefore moved whole or not at all, and a second run takes up whoever is left. A record
+ * made in steps (create, then photo, then publish) could stop half way, where the list of
+ * hand-written entries no longer shows the person, and a record published without its photo
+ * would cost the photo file at the next sync.
+ * Refuses when a card with the record's id exists.
+ */
+export async function importRecord(
+  db: Firestore, slug: string, values: CardValues, order: number | null, photo: PhotoFile | null,
+) {
+  if (!isSlug(slug)) throw new Error('bad-slug');
+  const uid = managedId(slug);
+  const content: Doc = contentFields(values, photo?.rev ?? '');
+  const rev = await contentRev(content);
+  await runTransaction(db, async (tx) => {
+    const cardRef = doc(db, `cards/${uid}`);
+    if ((await tx.get(cardRef)).exists()) throw new Error('record-exists');
+    tx.set(cardRef, {
+      ...content,
+      status: 'approved',
+      updatedAt: serverTimestamp(),
+      reviewedAt: serverTimestamp(),
+      accountEmail: '',
+      emailVerified: false,
+      provider: MANAGED_PROVIDER,
+      slug,
+      adminNote: '',
+      ...(order === null ? {} : { order }),
+    });
+    if (photo) {
+      const stored = {
+        data: Bytes.fromUint8Array(photo.bytes), rev: photo.rev, w: photo.side, h: photo.side, updatedAt: serverTimestamp(),
+      };
+      tx.set(doc(db, `photos/${uid}`), stored);
+      tx.set(doc(db, `published_photos/${uid}`), stored);
+    }
+    tx.set(doc(db, `published/${uid}`), { ...content, v: 1, slug, rev, order, publishedAt: serverTimestamp() });
+  });
+  return uid;
+}
+
 /** `updatedAt` of a card as stored now: what `approve` must be given right after a save. */
 export async function cardUpdatedAt(db: Firestore, uid: string): Promise<Timestamp | null> {
   const snap = await getDoc(doc(db, `cards/${uid}`));

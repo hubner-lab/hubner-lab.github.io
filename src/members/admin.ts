@@ -2,8 +2,8 @@
 // without an account. Every string that came from a member or a file goes in through textContent.
 import { Timestamp, type Firestore } from 'firebase/firestore/lite';
 import {
-  approve, cardUpdatedAt, createManaged, loadHandwritten, loadRows, otherSlugs, readPhotoBytes,
-  removeAll, requestChanges, saveEdit, StaleCardError, unpublish, type Row,
+  approve, cardUpdatedAt, createManaged, importRecord, loadHandwritten, loadRows, otherSlugs, readPhotoBytes,
+  removeAll, requestChanges, saveEdit, StaleCardError, unpublish, type PhotoFile, type Row,
 } from './adminCards';
 import { deletePhoto, readSynced, savePhoto } from './cards';
 import {
@@ -15,7 +15,7 @@ import {
   fileNamesInUse, isManagedCard, recordInTheWay, stillHandwritten, valuesFromHandwritten,
   type Handwritten,
 } from './managed';
-import { createCropper, type PhotoResult } from './photo';
+import { createCropper, fetchPhoto, type PhotoResult } from './photo';
 
 const SYNC_WORKFLOW = 'https://github.com/hubner-lab/hubner-lab.github.io/actions/workflows/members-sync.yml';
 const WAIT_WARN_MS = 90 * 60 * 1000;
@@ -95,12 +95,18 @@ type PhotoKind = 'none' | 'stored' | 'new' | 'removed';
  * The photo block of a kept record: the square crop members have, on a canvas of its own. `kind`
  * tells the save what to do: write `fresh`, delete the stored photo, or leave it alone.
  */
-function photoControl(storedRev: string, stored: Promise<Uint8Array | null> | null, touched: () => void) {
+function photoControl(
+  storedRev: string, stored: Promise<Uint8Array | null> | null, touched: () => void,
+  /** The photo file of a hand-written entry being adopted: it is in place when the form opens. */
+  preset: Promise<PhotoResult> | null = null,
+) {
   const state: { kind: PhotoKind; rev: string; fresh: PhotoResult | null } = {
     kind: storedRev ? 'stored' : 'none', rev: storedRev, fresh: null,
   };
+  let presetPending = preset !== null;
   const thumb = h('img', { alt: '', width: '96', height: '96', class: 'm-thumb', hidden: true });
-  const note = h('span', { class: 'm-small' }, storedRev ? 'Loading photo…' : 'No photo.');
+  const note = h('span', { class: 'm-small' },
+    storedRev ? 'Loading photo…' : preset ? 'Loading the photo of the hand-written entry…' : 'No photo.');
   const file = h('input', { type: 'file', accept: 'image/*', class: 'm-file', 'aria-label': 'Choose a photo' });
   const canvas = h('canvas', { width: '320', height: '320', class: 'm-canvas', 'aria-label': 'Drag to position the photo' });
   const zoom = h('input', { type: 'range', min: '1', max: '4', step: '0.01', value: '1' });
@@ -183,6 +189,22 @@ function photoControl(storedRev: string, stored: Promise<Uint8Array | null> | nu
     if (state.kind === 'stored') note.textContent = 'The photo could not be read.';
   });
 
+  preset?.then((r) => {
+    presetPending = false;
+    if (state.kind !== 'none') {   // the admin chose a photo meanwhile
+      URL.revokeObjectURL(r.url);
+      return;
+    }
+    state.rev = r.rev;
+    state.fresh = r;
+    paint('new', 'The photo of the hand-written entry: stored when you save.', r.url);
+  }).catch((e) => {
+    presetPending = false;
+    if (state.kind === 'none') {
+      note.textContent = `The photo of the hand-written entry cannot be used as it is (${e instanceof Error ? e.message : 'it could not be read'}): choose it again here.`;
+    }
+  });
+
   return {
     el: h('fieldset', { class: 'm-photo' },
       h('legend', { class: 'm-label' }, 'Photo'),
@@ -196,7 +218,27 @@ function photoControl(storedRev: string, stored: Promise<Uint8Array | null> | nu
     say,
     /** A picture sits in the crop box and was neither taken nor cancelled. */
     cropping: () => !crop.hasAttribute('hidden'),
+    /** The photo of the adopted entry is still on its way. */
+    loading: () => presetPending,
   };
+}
+
+/** One hand-written entry that passed every check, with what its record will hold. */
+interface ImportItem {
+  entry: Handwritten;
+  values: CardValues;
+  order: number | null;
+  photo: (PhotoFile & { url: string }) | null;
+}
+interface ImportPlan {
+  move: ImportItem[];
+  /** Who stays a hand-written entry, and why. */
+  skip: Array<{ name: string; why: string }>;
+}
+interface ImportLine {
+  name: string;
+  ok: boolean;
+  text: string;
 }
 
 export interface AdminContext {
@@ -229,6 +271,9 @@ export function mountAdmin(root: HTMLElement, ctx: AdminContext) {
   let busy = false;
   /** One line on the row an action just changed. */
   let flash: { uid: string; text: string } | null = null;
+  /** "Move all into records": what was checked and waits for the admin's yes, then what happened. */
+  let importPlan: ImportPlan | null = null;
+  let importDone: ImportLine[] | null = null;
 
   async function refresh() {
     try {
@@ -602,11 +647,11 @@ export function mountAdmin(root: HTMLElement, ctx: AdminContext) {
         (t.kind === 'adopt' && !v.group ? `The hand-written entry says "${t.entry.group}", which the portal does not offer: choose the position. ` : '')
         + 'The card is titled with it. For someone who has left the lab: Alumni.');
       field(form, 'role', 'Job title', text('role', MAX.role), TITLE_HINT);
-      photo = photoControl(row ? str(row.card.photoRev) : '', t.kind === 'record' ? t.photo : null, touched);
+      photo = photoControl(
+        row ? str(row.card.photoRev) : '', t.kind === 'record' ? t.photo : null, touched,
+        t.kind === 'adopt' && t.entry.photo ? fetchPhoto(t.entry.photo) : null,
+      );
       form.append(photo.el);
-      if (t.kind === 'adopt' && t.entry.hasPhoto) {
-        form.append(h('span', { class: 'm-hint' }, 'The photo of the hand-written entry is not carried over: choose it again here.'));
-      }
 
       const inner = h('div', { class: 'flex flex-col gap-3 mt-3' });
       field(inner, 'bio', 'Short text', bio, 'One to three sentences, shown on the card in full.');
@@ -700,6 +745,7 @@ export function mountAdmin(root: HTMLElement, ctx: AdminContext) {
         if (slug && !isSlug(slug)) errors.slug = 'Lowercase letters, digits and single hyphens, at most 48.';
       }
       if (kept && photo?.cropping()) errors.photo = 'Press "Use this crop" to take the picture, or "Cancel".';
+      else if (kept && photo?.loading()) errors.photo = 'The photo of the hand-written entry is still loading. Try again in a moment.';
       return { errors, orderN: orderN as number | null, slug };
     };
 
@@ -745,7 +791,7 @@ export function mountAdmin(root: HTMLElement, ctx: AdminContext) {
           let rev = str(row.card.photoRev);
           if (photo) {
             const p = photo.state;
-            if (p.kind === 'new' && p.fresh) await savePhoto(ctx.db, uid, p.fresh.bytes, p.fresh.rev);
+            if (p.kind === 'new' && p.fresh) await savePhoto(ctx.db, uid, p.fresh.bytes, p.fresh.rev, p.fresh.side);
             rev = p.kind === 'stored' || p.kind === 'new' ? p.rev : '';
           }
           await saveEdit(ctx.db, uid, { values: vals, order: orderN, slug: slug || undefined }, rev);
@@ -756,7 +802,7 @@ export function mountAdmin(root: HTMLElement, ctx: AdminContext) {
           stored = true;
           const fresh = photo?.state.kind === 'new' ? photo.state.fresh : null;
           if (fresh) {
-            await savePhoto(ctx.db, uid, fresh.bytes, fresh.rev);
+            await savePhoto(ctx.db, uid, fresh.bytes, fresh.rev, fresh.side);
             await saveEdit(ctx.db, uid, { values: vals, order: orderN }, fresh.rev);
           }
         }
@@ -806,6 +852,7 @@ export function mountAdmin(root: HTMLElement, ctx: AdminContext) {
 
   function handwrittenList() {
     const box = h('div', { class: 'm-hw' }, h('h3', { class: 'm-subhead' }, 'Entries still written by hand'));
+    if (importDone) box.append(importResult(importDone));
     if (handwritten === null) {
       box.append(h('p', { class: 'm-small' }, 'The list of hand-written entries could not be read. Reload the page to try again.'));
       return box;
@@ -817,8 +864,135 @@ export function mountAdmin(root: HTMLElement, ctx: AdminContext) {
     }
     box.append(h('p', { class: 'm-small' },
       'These people are on the Team page from a file in the repository. "Adopt" opens the entry as a record, filled in; once published, the record replaces the file.'));
+    box.append(importPlan ? importPanel(importPlan) : h('div', { class: 'm-import' },
+      button('Move all into records', 'm-btn', () => void prepareImport()),
+      h('span', { class: 'm-hint' }, 'Turns every entry below into a published record, with its photo and text, so that each person can be edited, unpublished or deleted here. It checks every entry first and asks before it writes anything.')));
     for (const e of left) box.append(entryEl(e));
     return box;
+  }
+
+  const forgetPlan = () => {
+    for (const item of importPlan?.move ?? []) if (item.photo) URL.revokeObjectURL(item.photo.url);
+    importPlan = null;
+  };
+
+  /**
+   * "Move all into records", first half: nothing is written. Reloads the list, checks every entry
+   * as its form would and fetches every photo, then shows who will be moved and who is left out.
+   */
+  async function prepareImport() {
+    if (busy) return;
+    if (unsaved.size > 0 && !confirm('A form on this page holds changes that are not saved. Checking the entries reloads the list and discards them. Continue?')) return;
+    busy = true;
+    root.setAttribute('aria-busy', 'true');
+    importDone = null;
+    forgetPlan();
+    try {
+      [rows, synced, handwritten] = await Promise.all([
+        loadRows(ctx.db), readSynced(ctx.syncedUrl), loadHandwritten(ctx.handwrittenUrl),
+      ]);
+      const plan: ImportPlan = { move: [], skip: [] };
+      for (const e of handwritten ? stillHandwritten(handwritten, rows) : []) {
+        const values = forPosition(valuesFromHandwritten(e));
+        const why: string[] = [];
+        if (!values.group) why.push(`the position "${e.group}" is not one the portal offers; choose one with "Adopt"`);
+        for (const [k, msg] of Object.entries(validate(values, { piAllowed: true }))) {
+          if (k !== 'group' || values.group) why.push(`${LABELS[k] ?? k}: ${msg}`);
+        }
+        const order = typeof e.order === 'number' ? e.order : null;
+        if (order !== null && !(order >= 0 && order <= 9999)) why.push('the pinned order is not a number from 0 to 9999');
+        let photo: ImportItem['photo'] = null;
+        if (why.length === 0 && e.photo) {
+          try {
+            const f = await fetchPhoto(e.photo);
+            photo = { bytes: f.bytes, rev: f.rev, side: f.side, url: f.url };
+          } catch (err) {
+            why.push(`the photo cannot be moved as it is (${err instanceof Error ? err.message : 'it could not be read'}); use "Adopt" and choose the photo there`);
+          }
+        }
+        if (why.length > 0) plan.skip.push({ name: e.name, why: why.join('; ') });
+        else plan.move.push({ entry: e, values, order, photo });
+      }
+      importPlan = plan;
+    } catch (e) {
+      ctx.onError(e);
+    } finally {
+      busy = false;
+      root.removeAttribute('aria-busy');
+      render();
+    }
+  }
+
+  /** Second half, after the admin's yes: one transaction per person, then the outcome of each. */
+  async function runImport(plan: ImportPlan, say: (text: string) => void) {
+    if (busy) return;
+    busy = true;
+    root.setAttribute('aria-busy', 'true');
+    const done: ImportLine[] = [];
+    for (const [i, item] of plan.move.entries()) {
+      const name = item.entry.name;
+      say(`Moving ${i + 1} of ${plan.move.length}: ${name}…`);
+      try {
+        await importRecord(ctx.db, item.entry.slug, item.values, item.order, item.photo);
+        done.push({ name, ok: true, text: item.photo ? 'moved, with the photo' : 'moved (the entry has no photo)' });
+      } catch (e) {
+        const why = e instanceof Error && e.message === 'record-exists'
+          ? 'a record with this file name appeared meanwhile'
+          : (ctx.describe(e) ?? 'the write did not go through');
+        console.error(e);
+        done.push({ name, ok: false, text: `not moved: ${why} Nothing of this person was written; press the button again to retry.` });
+      }
+    }
+    for (const s of plan.skip) done.push({ name: s.name, ok: false, text: `left as a hand-written entry: ${s.why}.` });
+    forgetPlan();
+    importDone = done;
+    busy = false;
+    root.removeAttribute('aria-busy');
+    await refresh();
+    root.querySelector('.m-import')?.scrollIntoView({ block: 'nearest' });
+  }
+
+  /** Who will be moved and who will not, with one button for the yes. Nothing is written before it. */
+  function importPanel(plan: ImportPlan) {
+    const n = plan.move.length;
+    const people = (k: number) => `${k} ${k === 1 ? 'person' : 'people'}`;
+    const status = h('p', { class: 'm-small', role: 'status', hidden: true });
+    const go = button(`Move ${people(n)} into records`, 'm-btn m-btn-primary', () => {
+      go.disabled = true;
+      cancel.setAttribute('hidden', '');
+      status.removeAttribute('hidden');
+      void runImport(plan, (text) => (status.textContent = text));
+    });
+    const cancel = button(n > 0 ? 'Cancel' : 'Close', 'm-link', () => {
+      forgetPlan();
+      render();
+    });
+    return h('div', { class: 'm-import m-importplan' },
+      h('p', { class: 'm-rowname' }, n > 0 ? `Ready to move ${people(n)} into records` : 'Nobody can be moved'),
+      n > 0 && h('ul', { class: 'm-diff' },
+        ...plan.move.map((item) => h('li', {},
+          h('strong', {}, item.entry.name), ` · ${title(item.entry)} · ${item.photo ? 'with the photo' : 'no photo'}`))),
+      plan.skip.length > 0 && h('p', { class: 'caption mt-3 mb-1' }, `Left out (${plan.skip.length})`),
+      plan.skip.length > 0 && h('ul', { class: 'm-diff' },
+        ...plan.skip.map((s) => h('li', {}, h('strong', {}, s.name), `: ${s.why}.`))),
+      n > 0 && h('p', { class: 'm-small mt-3' },
+        'Each person becomes a published record with the photo and the text of the file. They are on the Team page already, so nothing new becomes public and the page does not change. After the next site update their files belong to the portal.'),
+      h('div', { class: 'flex flex-wrap items-center gap-3 mt-3' }, n > 0 && go, cancel),
+      status);
+  }
+
+  function importResult(lines: ImportLine[]) {
+    const moved = lines.filter((l) => l.ok).length;
+    return h('div', { class: 'm-import m-importplan', role: 'status' },
+      h('p', { class: 'm-rowname' }, `Moved ${moved} of ${lines.length} into records`),
+      h('ul', { class: 'm-diff' },
+        ...lines.map((l) => h('li', {}, h('strong', {}, l.name), `: ${l.text}`))),
+      moved > 0 && h('p', { class: 'm-small mt-3' },
+        'The records are published. "Publish now" at the top of this tab opens the update job; after it has run, each of these files carries the id of its record.'),
+      h('div', { class: 'mt-3' }, button('Close', 'm-link', () => {
+        importDone = null;
+        render();
+      })));
   }
 
   function entryEl(e: Handwritten) {
