@@ -5,8 +5,9 @@
 // included. `news_published/<id>` is the public copy the sync job reads; it exists only while the
 // post is published and always carries the slug of its working copy.
 import {
-  Timestamp, collection, doc, getDocs, runTransaction, serverTimestamp, writeBatch, type Firestore, type Transaction,
+  Timestamp, collection, doc, getDoc, getDocs, runTransaction, serverTimestamp, setDoc, writeBatch, type Firestore, type Transaction,
 } from 'firebase/firestore/lite';
+import { checkFacts, FACTS_KEYS, normalizeFacts, type Facts } from '../lib/sitecontent';
 import { contentRev, type Doc } from './adminCards';
 import { isNewsSlug, NEWS_KEYS, type NewsValues } from './siteLimits';
 
@@ -34,6 +35,8 @@ export interface SiteInfo {
     /** `{ id: rev }` of the posts the sync job wrote: what the site shows now. */
     synced: Record<string, string>;
   };
+  /** The shared facts the site shows now, and the `rev` of the file they came from ("" for none). */
+  facts: { live: Facts; rev: string } | null;
 }
 
 /** The post was changed or deleted by somebody else after this page read it. */
@@ -68,7 +71,12 @@ export async function loadSiteInfo(url: string): Promise<SiteInfo | null> {
   try {
     const r = await fetch(url, { cache: 'no-store' });
     if (!r.ok) return null;
-    const data = (await r.json()) as { news?: { slugs?: unknown; handwritten?: unknown; synced?: unknown } };
+    const data = (await r.json()) as { news?: { slugs?: unknown; handwritten?: unknown; synced?: unknown }; facts?: { live?: unknown; rev?: unknown } };
+    // The live facts are the site's own: taken only when they are a document the form could save.
+    const live = data?.facts?.live;
+    const facts = typeof live === 'object' && live !== null && Object.keys(checkFacts(live as Record<string, unknown>)).length === 0
+      ? { live: normalizeFacts(live as Facts), rev: typeof data.facts?.rev === 'string' ? data.facts.rev : '' }
+      : null;
     const news = data?.news;
     if (!news || !Array.isArray(news.slugs) || !Array.isArray(news.handwritten) || typeof news.synced !== 'object' || news.synced === null) return null;
     return {
@@ -79,6 +87,7 @@ export async function loadSiteInfo(url: string): Promise<SiteInfo | null> {
           .map((p) => ({ slug: p.slug as string, ...valuesOf({ ...p, body: p.text }) })),
         synced: Object.fromEntries(Object.entries(news.synced as Record<string, unknown>).filter(([, v]) => typeof v === 'string')) as Record<string, string>,
       },
+      facts,
     };
   } catch {
     return null;
@@ -176,4 +185,26 @@ export async function adoptNews(db: Firestore, slug: string, content: NewsValues
   batch.set(doc(db, `news_published/${ref.id}`), await publicCopy(content, slug));
   await batch.commit();
   return ref.id;
+}
+
+// ---------------------------------------------------------------- the shared facts
+
+/** The saved facts with their `rev`, or null when nothing was saved yet or it is no document the form knows. */
+export async function loadFacts(db: Firestore): Promise<{ facts: Facts; rev: string } | null> {
+  const snap = await getDoc(doc(db, 'site/facts'));
+  if (!snap.exists()) return null;
+  const data = snap.data() as Doc;
+  if (data.v !== 1 || Object.keys(checkFacts(data)).length > 0) return null;
+  return { facts: normalizeFacts(data as unknown as Facts), rev: typeof data.rev === 'string' ? data.rev : '' };
+}
+
+/**
+ * Save the shared facts. There is no draft: the document is public at once, and the site shows
+ * it after the next run of the update job. Returns the `rev` that was written.
+ */
+export async function saveFacts(db: Firestore, facts: Facts): Promise<string> {
+  const content = Object.fromEntries(FACTS_KEYS.map((k) => [k, facts[k]])) as Doc;
+  const rev = await contentRev(content);
+  await setDoc(doc(db, 'site/facts'), { ...content, v: 1, rev, updatedAt: serverTimestamp() });
+  return rev;
 }

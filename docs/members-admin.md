@@ -115,6 +115,16 @@ An admin has a third tab, "Site". Its first section is the news of the lab (more
 
 The limits of a post: title 120 characters, summary 300, tags 160, text 20000, a day between 2000 and 2099.
 
+## The Site tab: shared facts
+
+The second section of the "Site" tab holds what the pages share: the name of the lab, the title and the description of the site, the five menu labels, the PI's name, academic title and email, the postal address and the town, the institutes and the funders (a name, a short name, a link), the "Join us" band with its switch, and the names of lab members who are not on the Team page (printed in bold on the Publications page).
+
+- There is no draft here. The form starts from what was saved last, or from what the site shows; the box "What a save changes on the site" lists every difference against the live site as you type, and **Save and publish** makes it public. The site follows at its next update, within the hour.
+- "Put back what the site shows" fills the form with the live values again.
+- The title of the home page must contain the name of the lab. The menu keeps its five addresses; only the words change.
+- What a change does not move: the moving dot strip of the home page, the picture a shared link shows and the map of the Contact page are drawn pictures and keep the old name until the site's owner draws them again; a few sentences (the lead of the Team page, the descriptions of the pages for search engines) name the institutes in their own words.
+- The admin list is not part of the form: it stays in the Firebase console ("Who is an admin").
+
 ## A member without a Google account
 
 The portal signs in with Google only (since December 2026; the email-and-password form was removed, and the Email/Password provider is switched off in the Firebase console). Any address can be made a Google account without Gmail, at <https://accounts.google.com/signup> ("Use your existing email"). For a person who will not sign in at all, keep a record: see "People without an account".
@@ -127,6 +137,7 @@ The details are in `docs/members-sync.md`, "When a run is red". In short:
 - **"0 published cards while N synced file(s) exist"**: the job never empties the Team page by itself. If the last portal card was taken down on purpose, run the job by hand with `allow_shrink` ticked. If not, look at the `published` collection in the Firebase console before doing anything.
 - **"N synced cards would be removed (limit 2)"**: the same question on a larger scale. Tick `allow_shrink` only when the removals are intended. A record replaced by the member's own card counts as a removal here, although the person stays on the page.
 - **"Members sync failed"**: Firestore could not be reached. Nothing was written; run it again later.
+- **"Skipped site document site/facts"**: the saved facts failed the job's check (the warning says which field). The site keeps the facts it had; save the form again with the field corrected.
 - The same three messages exist for news posts ("Skipped news post", "0 published news posts while N synced file(s) exist", "N synced news posts would be removed"). A refusal of the news does not hold back the cards, and the other way round: the rest is published, and the run is red so that somebody looks.
 
 A red run never damages the live site: the previous deployment stays in place.

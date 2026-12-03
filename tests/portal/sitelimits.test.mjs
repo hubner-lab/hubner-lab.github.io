@@ -15,6 +15,8 @@ import {
   normalizeBody, normalizeTags, refusedNews, tidy, validateNews,
 } from '../../src/members/siteLimits.ts';
 
+import { FACTS_KEYS, FACTS_MAX, NAV_COUNT } from '../../src/lib/sitecontent.ts';
+
 const source = (rel) => readFileSync(new URL(`../../${rel}`, import.meta.url), 'utf8');
 const ch = (code) => String.fromCharCode(code);
 
@@ -62,6 +64,50 @@ test('the address of a post has one pattern and one length in the three files', 
   for (const bad of ['site-launch', '2026-04-08', '2026-04-08-', '2026-04-08-Site', '2026-04-08-a--b', '../2026-04-08-a', `2026-04-08-${'a'.repeat(70)}`, '', 7, null]) {
     assert.ok(!isNewsSlug(bad), JSON.stringify(bad));
   }
+});
+
+test('the limits of the shared facts are the same in the form, the rules and the sync job', () => {
+  const rules = source('firebase/firestore.rules');
+  const sync = source('scripts/sync_site.py');
+  const form = source('src/lib/sitecontent.ts');
+
+  // The sync job holds the numbers under the same names.
+  const block = /^FACTS_MAX = \{([^}]+)\}$/m.exec(sync);
+  assert.ok(block, 'sync_site.py has no FACTS_MAX');
+  const inSync = Object.fromEntries([...block[1].matchAll(/"(\w+)": (\d+)/g)].map((m) => [m[1], Number(m[2])]));
+  assert.deepEqual(inSync, { ...FACTS_MAX });
+  assert.ok(sync.includes(`NAV_COUNT = ${NAV_COUNT}`), 'sync_site.py: NAV_COUNT differs');
+  const keysInSync = /^FACTS_KEYS = \(([^)]+)\)$/m.exec(sync);
+  assert.deepEqual([...keysInSync[1].matchAll(/"(\w+)"/g)].map((m) => m[1]), [...FACTS_KEYS]);
+
+  // The rules hold a line by a pattern that carries its length.
+  const start = rules.indexOf('function validFacts(d)');
+  const body = rules.slice(start, rules.indexOf('function textsKeys()'));
+  const lineOf = (key) => new RegExp(`one\\(d\\.${key}, '\\[\\^\\\\\\\\n\\\\\\\\r\\\\\\\\t\\]\\{1,(\\d+)\\}'\\)`).exec(body);
+  for (const key of ['name', 'title', 'description', 'piName', 'piTitle', 'city', 'joinTitle', 'joinText']) {
+    const found = lineOf(key);
+    assert.ok(found, `firestore.rules: validFacts does not hold ${key} as this test expects`);
+    assert.equal(Number(found[1]), FACTS_MAX[key], key);
+  }
+  assert.ok(body.includes(`d.nav.size() == ${NAV_COUNT}`), 'firestore.rules: the number of menu labels differs');
+  assert.equal((body.match(new RegExp(`oneAt\\(d\\.nav, \\d, '\\[\\^\\\\\\\\n\\\\\\\\r\\\\\\\\t\\]\\{1,${FACTS_MAX.navLabel}\\}'\\)`, 'g')) ?? []).length, NAV_COUNT, 'firestore.rules: the menu labels');
+  assert.ok(body.includes(`d.address.size() >= 1 && d.address.size() <= ${FACTS_MAX.addressLines}`), 'firestore.rules: the number of address lines differs');
+  assert.equal((body.match(new RegExp(`oneAt\\(d\\.address, \\d, '\\[\\^\\\\\\\\n\\\\\\\\r\\\\\\\\t\\]\\{1,${FACTS_MAX.addressLine}\\}'\\)`, 'g')) ?? []).length, FACTS_MAX.addressLines, 'firestore.rules: the address lines');
+  assert.ok(body.includes(`d.affiliations.size() >= 1 && d.affiliations.size() <= ${FACTS_MAX.affiliations}`), 'firestore.rules: the number of institutes differs');
+  assert.ok(body.includes(`d.funders.size() <= ${FACTS_MAX.funders}`), 'firestore.rules: the number of funders differs');
+  assert.ok(body.includes(`d.labAuthors.size() <= ${FACTS_MAX.labAuthorsLine}`), 'firestore.rules: the length of the lab authors line differs');
+  const keysInRules = /function factsKeys\(\) \{\s*return \[([^\]]+)\];/.exec(rules);
+  assert.deepEqual(keysInRules[1].split(',').map((k) => k.trim().replace(/'/g, '')), [...FACTS_KEYS, 'v', 'rev', 'updatedAt']);
+
+  // The email and the link of an institute: one pattern each, in the form and in the job.
+  const email = '[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,50}[.][A-Za-z]{2,10}';
+  assert.ok(form.includes(`const EMAIL_RE = /^${email}$/;`), 'sitecontent.ts: EMAIL_RE differs');
+  assert.ok(sync.includes(`EMAIL_RE = re.compile(r"^${email}$")`), 'sync_site.py: EMAIL_RE differs');
+  assert.ok(body.includes(`one(d.piEmail, '${email}')`), 'firestore.rules: the email pattern differs');
+  const inForm = /^const ORG_URL_RE = \/(.+)\/;$/m.exec(form);
+  const inJob = /^ORG_URL_RE = re\.compile\(r\"\"\"(.+)\"\"\"\)$/m.exec(sync);
+  assert.ok(inForm && inJob, 'ORG_URL_RE is not written as this test expects');
+  assert.equal(inForm[1], inJob[1], 'the pattern of a link differs between sitecontent.ts and sync_site.py');
 });
 
 // ------------------------------------------------------------------------------ 2. the shared list

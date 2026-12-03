@@ -40,11 +40,11 @@ the build.
 | `src/styles/global.css` | the design tokens (colours of both themes, type sizes, corners) and the base rules; `fonts.css` beside it declares the two typefaces |
 | `src/lib/` | the logic, as plain functions with tests: publications, the news list, the text of a news post typed in the portal, the team order, the cards |
 | `src/content/news/`, `src/content/team/` | news posts and people, one Markdown file each (`src/content.config.ts` states their fields) |
-| `src/data/` | `publications.json` and `publications-seen.json`, both written by the Scholar job |
+| `src/data/` | `publications.json` and `publications-seen.json`, both written by the Scholar job; `site/facts.json`, written by the members sync once an admin saved the shared facts |
 | `src/assets/` | pictures the build resizes and compresses: the hero poster, the research pictures, the contact map, people's photos |
 | `src/members/`, `firebase/` | the members portal (`/members`) and its security rules |
 | `public/` | files served as they are: the hero video, the social image, `robots.txt`, the icons |
-| `scripts/` | the jobs and the tools: `scholar.py`, `backfill_seen.py`, `members_sync.py` with its parts `portal_rest.py` and `sync_news.py`, `contact-map.mjs`, `social-image.mjs` |
+| `scripts/` | the jobs and the tools: `scholar.py`, `backfill_seen.py`, `members_sync.py` with its parts `portal_rest.py`, `sync_news.py` and `sync_site.py`, `contact-map.mjs`, `social-image.mjs` |
 | `tests/` | `site/` (the built pages), `team/`, `portal/`, `rules/`, `scholar/`, `sync/`, `shared/` (lists of documents that more than one test reads) |
 | `.github/workflows/` | `deploy.yml` (release), `ci.yml` (build check on other branches), `scholar.yml`, `members-sync.yml` |
 | `design/` | sources that the build does not read: the design picker and the social image |
@@ -61,6 +61,10 @@ the build.
 - **People**: the files in `src/content/team/` and the photos in `src/assets/team/`. They are
   written by hand, or copied from the members portal by the job "Sync team cards from the members
   portal" (`scripts/members_sync.py`). The site never reads the portal's database.
+- **The facts the pages share** (the names, the address, the menu labels, the institutes, the
+  "Join us" band): `src/site.config.ts` holds the repository's values, and an admin changes them
+  in the "Site" tab of `/members`; what was saved arrives as `src/data/site/facts.json` and is
+  laid over the file's values field by field (`src/lib/sitecontent.ts`).
 - **Everything else**: `src/site.config.ts` and the page files.
 
 One list (`src/lib/feed.ts`) feeds the "Latest" rows of the home page, the News page and

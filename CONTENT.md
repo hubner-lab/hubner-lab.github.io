@@ -156,6 +156,11 @@ labAuthors: ['Jane Doe'],
 
 ## Facts the pages share
 
+Most of these facts are edited in a form now: sign in at `/members` as an admin, open the "Site"
+tab, "Shared facts" (`docs/members-admin.md`, "The Site tab: shared facts"). What the form saves
+is laid over the values of the file described below, so the file holds the starting values and
+whatever the form does not offer: the address of the site, the map, the colours, the social image.
+
 One file holds what several pages print: `src/site.config.ts`. Change a value there and every
 page follows.
 

@@ -4,6 +4,7 @@ import TeamCard from '../components/TeamCard.astro';
 import SectionHeader from '../components/ui/SectionHeader.astro';
 import Prose from '../components/ui/Prose.astro';
 import { GROUPS, LINK_INPUT_MAX, MAX } from '../members/limits';
+import { site } from '../site.config';
 
 // Same test the script makes: a missing src/data/firebase-config.json must not break the build.
 const configured =
@@ -22,7 +23,7 @@ const links = [
 const currentYear = new Date().getFullYear();
 ---
 
-<Base title="Members" description="Members area of the Hübner Lab website." noindex>
+<Base title="Members" description={`Members area of the ${site.name} website.`} noindex>
   <div class="wrap m-page">
 
     <SectionHeader
@@ -274,6 +275,17 @@ const currentYear = new Date().getFullYear();
   .m-newspreview { min-width: 0; align-self: start; padding: 1rem; border: 1px dashed color-mix(in srgb, var(--color-muted) 40%, transparent); border-radius: .75rem; }
   .m-text { min-height: 16rem; line-height: 1.5; }
   .m-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; }
+  /* Site tab: the shared facts, one group of fields under the other */
+  .m-facts { display: flex; flex-direction: column; gap: 1.75rem; max-width: 48rem; }
+  .m-factset > legend { margin: 0 0 .35rem; }
+  .m-orgs { display: flex; flex-direction: column; gap: .75rem; margin-bottom: .75rem; }
+  .m-orgrow { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem .75rem; align-items: end; padding: .75rem;
+    border: 1px solid color-mix(in srgb, var(--color-muted) 25%, transparent); border-radius: .75rem; }
+  @media (min-width: 48rem) { .m-orgrow { grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 5fr) auto; } }
+  .m-orgrow > .m-link { padding-bottom: .6rem; justify-self: start; }
+  .m-check { display: flex; align-items: center; gap: .6rem; font-size: var(--text-small); font-weight: 500; color: var(--color-ink); }
+  .m-check input { width: 1.1rem; height: 1.1rem; accent-color: var(--color-accent); }
+  .m-changes { padding: 1rem; border: 1px solid color-mix(in srgb, var(--color-accent) 35%, transparent); border-radius: .75rem; background: var(--color-surface); }
   #m-file, .m-file { max-width: 100%; }
   .m-file { font-size: var(--text-small); }
   #m-canvas, .m-canvas { width: 100%; max-width: 20rem; aspect-ratio: 1; border-radius: .5rem; cursor: grab; touch-action: none;

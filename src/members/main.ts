@@ -314,8 +314,8 @@ function selectTab(tab: 'card' | 'admin' | 'site') {
   $('m-tab-admin').setAttribute('aria-selected', String(tab === 'admin'));
   $('m-tab-site').setAttribute('aria-selected', String(tab === 'site'));
   if (tab === 'admin') void adminApi?.refresh();
-  // Coming back to the tab reloads its lists, unless a form there holds what was typed.
-  if (tab === 'site' && siteApi?.hasUnsaved() !== true) void siteApi?.refresh();
+  // Coming back to the tab reloads its sections; one that holds typed input is left as it is.
+  if (tab === 'site') void siteApi?.refresh();
 }
 
 async function setupAdmin(user: User) {

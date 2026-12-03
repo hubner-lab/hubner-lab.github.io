@@ -146,7 +146,7 @@ test_config: {
 
 test_site_json: {
   const site = JSON.parse(readFileSync(path.join(dist, 'members/site.json'), 'utf8'));
-  assert.deepEqual(Object.keys(site).sort(), ['news', 'v'], '/members/site.json: other keys than v and news');
+  assert.deepEqual(Object.keys(site).sort(), ['facts', 'news', 'v'], '/members/site.json: other keys than v, news and facts');
   assert.equal(site.v, 1);
   const { slugs, handwritten, synced } = site.news;
   assert.deepEqual(Object.keys(site.news).sort(), ['handwritten', 'slugs', 'synced'], '/members/site.json: news has other keys');
@@ -171,12 +171,25 @@ test_site_json: {
   // Every post is hand-written or synced, never both and never neither.
   assert.equal(handwritten.length + Object.keys(synced).length, slugs.length, 'site.json: hand-written and synced posts do not add up to the posts of the site');
 
+  // The shared facts the pages show now, in the shape of the document the form saves, and the
+  // rev of the file they came from: that of src/data/site/facts.json, or "" without one.
+  assert.deepEqual(Object.keys(site.facts).sort(), ['live', 'rev'], '/members/site.json: facts has other keys');
+  assert.deepEqual(Object.keys(site.facts.live).sort(), [
+    'address', 'affiliations', 'city', 'description', 'funders', 'joinEnabled', 'joinText', 'joinTitle', 'labAuthors',
+    'name', 'nav', 'piEmail', 'piName', 'piTitle', 'title',
+  ], '/members/site.json: facts.live is not the fifteen facts');
+  const factsFile = new URL('../../src/data/site/facts.json', import.meta.url);
+  assert.equal(site.facts.rev, existsSync(factsFile) ? JSON.parse(readFileSync(factsFile, 'utf8')).rev : '', '/members/site.json: facts.rev is not the rev of the facts file');
+  // what the form calls live is what a page shows: the name in the bar of the home page, the PI's address on Contact
+  assert.ok(html('index.html').includes(`>${site.facts.live.name}<`), 'the home page does not show the name site.json calls live');
+  assert.ok(html('contact/index.html').includes(`mailto:${site.facts.live.piEmail}`), 'the Contact page does not show the email site.json calls live');
+
   const m = html('members/index.html');
   assert.match(m, /id="m-tab-site"[^>]*>Site</, '/members has no Site tab');
   assert.match(m, /id="m-site" hidden/, '/members has no hidden #m-site for the tab to fill');
   assert.match(m, /<div id="m-prose" hidden><div class="prose"[^>]*><\/div><\/div>/, '/members lost the empty Prose element the news preview copies');
   // The tab is built by the script for an admin: no draft, no form of it is in the page itself.
-  assert.ok(!m.includes('m-newsform'), '/members carries the news form in its markup');
+  assert.ok(!m.includes('m-newsform') && !m.includes('class="m-facts"'), '/members carries a form of the Site tab in its markup');
 }
 
 console.log(`portal bundle ok: SDK in ${sdkFiles.length} file(s), all reachable only from /members`);
