@@ -1,5 +1,5 @@
-"""Tests for the first-seen dates: scripts/scholar.py (the stamping step) and
-scripts/backfill_seen.py. Run: python3 -m unittest discover -s tests/scholar -v
+"""Tests for the first-seen dates: scripts/publications.py (the stamping step) and
+scripts/backfill_seen.py. Run: python3 -m unittest discover -s tests/publications -v
 
 No network: Scholar is never contacted (the fetch is replaced), and the history
 that the backfill reads is a throw-away git repository made by the test.
@@ -21,7 +21,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 import backfill_seen  # noqa: E402
-import scholar  # noqa: E402
+import publications as scholar  # noqa: E402  (the job that took the Scholar job's place keeps these functions)
 
 DATA = ROOT / "src" / "data" / "publications.json"
 SEEN = ROOT / "src" / "data" / "publications-seen.json"
@@ -204,68 +204,6 @@ class UpdateSeenTest(unittest.TestCase):
             n, _ = quiet(scholar.update_seen, pubs("New"), self.path, "2026-11-16")
         self.assertEqual(n, 0)
         self.assertEqual(self.path.read_text(encoding="utf-8"), "{}")
-
-
-class MainTest(unittest.TestCase):
-    """scholar.main() with the fetch replaced: the list is written first, the dates after it."""
-
-    def setUp(self):
-        self.dir = tempfile.TemporaryDirectory()
-        self.addCleanup(self.dir.cleanup)
-        self.output = Path(self.dir.name) / "publications.json"
-        self.seen = Path(self.dir.name) / "publications-seen.json"
-        for name, value in (("OUTPUT", self.output), ("SEEN", self.seen)):
-            patcher = mock.patch.object(scholar, name, value)
-            patcher.start()
-            self.addCleanup(patcher.stop)
-
-    def run_main(self, fetched, argv=("scholar.py",)):
-        with mock.patch.object(scholar, "fetch_publications", return_value=fetched), mock.patch.object(sys, "argv", list(argv)):
-            return quiet(scholar.main)
-
-    def test_a_run_writes_the_list_and_stamps_the_new_paper(self):
-        self.output.write_text(json.dumps(pubs("Old One", "Old Two")), encoding="utf-8")
-        self.seen.write_text('{"oldone": null, "oldtwo": null}', encoding="utf-8")
-        fetched = pubs("Old One", "Old Two", "Fresh Paper", year=THIS_YEAR) + [pub("Found Late", THIS_YEAR - 9)]
-        _, said = self.run_main(fetched)
-        self.assertEqual([p["title"] for p in json.loads(self.output.read_text(encoding="utf-8"))],
-                         ["Old One", "Old Two", "Fresh Paper", "Found Late"])
-        today = datetime.now(timezone.utc).date().isoformat()
-        self.assertEqual(scholar.load_seen(self.seen), {"oldone": None, "oldtwo": None, "freshpaper": today, "foundlate": None})
-        self.assertIn(f"::notice::First seen on {today}: 1 paper(s)", said)
-        self.assertIn("::notice::1 older paper(s) joined the list", said)
-
-    def test_a_run_without_the_dates_file_still_writes_the_list(self):
-        _, said = self.run_main(pubs("One", "Two"))
-        self.assertEqual(len(json.loads(self.output.read_text(encoding="utf-8"))), 2)
-        self.assertFalse(self.seen.exists())
-        self.assertIn("::warning::publications-seen.json is missing", said)
-
-    def test_a_failure_while_stamping_does_not_undo_the_list_or_fail_the_run(self):
-        self.seen.write_text("{}", encoding="utf-8")
-        with mock.patch.object(scholar, "stamp_seen", side_effect=RuntimeError("boom")):
-            result, said = self.run_main(pubs("One", "Two"))  # must not raise or exit
-        self.assertIsNone(result)
-        self.assertEqual(len(json.loads(self.output.read_text(encoding="utf-8"))), 2)
-        self.assertEqual(self.seen.read_text(encoding="utf-8"), "{}")
-        self.assertIn("::warning::first-seen dates not updated", said)
-
-    def test_a_blocked_fetch_touches_neither_file(self):
-        self.output.write_text("[]", encoding="utf-8")
-        self.seen.write_text("{}", encoding="utf-8")
-        with mock.patch.object(scholar, "fetch_publications", side_effect=RuntimeError("captcha")), \
-                mock.patch.object(sys, "argv", ["scholar.py"]):
-            with self.assertRaises(SystemExit) as stop:
-                quiet(scholar.main)
-        self.assertEqual(stop.exception.code, 0)
-        self.assertEqual(self.output.read_text(encoding="utf-8"), "[]")
-        self.assertEqual(self.seen.read_text(encoding="utf-8"), "{}")
-
-    def test_clean_only_stamps_too(self):
-        self.output.write_text(json.dumps(pubs("Kept", "Added By Hand")), encoding="utf-8")
-        self.seen.write_text('{"kept": null}', encoding="utf-8")
-        self.run_main([], argv=("scholar.py", "--clean-only"))
-        self.assertEqual(list(scholar.load_seen(self.seen)), ["kept", "addedbyhand"])
 
 
 class ReplayTest(unittest.TestCase):

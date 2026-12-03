@@ -1,0 +1,403 @@
+{
+ "group": [
+  {
+   "external-ids": {
+    "external-id": [
+     {
+      "external-id-type": "doi",
+      "external-id-value": "10.1093/jxb/erag141"
+     }
+    ]
+   },
+   "work-summary": [
+    {
+     "title": {
+      "title": {
+       "value": "Wild genes to the rescue: high-throughput genomics reveals the wild source of broomrape resistance in sunflower"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "external-ids": {
+    "external-id": [
+     {
+      "external-id-type": "doi",
+      "external-id-value": "10.1093/molbev/msag051"
+     }
+    ]
+   },
+   "work-summary": [
+    {
+     "title": {
+      "title": {
+       "value": "Intraspecific genome size variation is attributed to adaptive silencing of transposable elements in Hordeum species"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "external-ids": {
+    "external-id": [
+     {
+      "external-id-type": "doi",
+      "external-id-value": "10.64898/2026.01.28.702265"
+     }
+    ]
+   },
+   "work-summary": [
+    {
+     "title": {
+      "title": {
+       "value": "The transposable elements syndrome of wheat domestication"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "external-ids": {
+    "external-id": [
+     {
+      "external-id-type": "doi",
+      "external-id-value": "10.1101/2025.09.26.678839"
+     }
+    ]
+   },
+   "work-summary": [
+    {
+     "title": {
+      "title": {
+       "value": "Genome size variation is attributed to adaptive purging of transposable elements"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "external-ids": {
+    "external-id": [
+     {
+      "external-id-type": "doi",
+      "external-id-value": "10.1101/2025.09.14.676089"
+     }
+    ]
+   },
+   "work-summary": [
+    {
+     "title": {
+      "title": {
+       "value": "Wild genes to the rescue: High-throughput genomics reveals the wild source of broomrape resistance in sunflower"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "external-ids": {
+    "external-id": [
+     {
+      "external-id-type": "doi",
+      "external-id-value": "10.1002/ppp3.10505"
+     }
+    ]
+   },
+   "work-summary": [
+    {
+     "title": {
+      "title": {
+       "value": "Genomic dissection of productivity, lodging, and morpho‐physiological traits in Eragrostis tef under contrasting water availabilities"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "external-ids": {
+    "external-id": [
+     {
+      "external-id-type": "doi",
+      "external-id-value": "10.1038/s42003-025-08045-4"
+     }
+    ]
+   },
+   "work-summary": [
+    {
+     "title": {
+      "title": {
+       "value": "Environmental genomic selection to leverage polygenic local adaptation in barley landraces"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "external-ids": {
+    "external-id": [
+     {
+      "external-id-type": "doi",
+      "external-id-value": "10.1101/2024.10.09.617488"
+     }
+    ]
+   },
+   "work-summary": [
+    {
+     "title": {
+      "title": {
+       "value": "Back to the Future: Environmental genomic selection to take advantage of polygenic local adaptation"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "external-ids": {
+    "external-id": [
+     {
+      "external-id-type": "doi",
+      "external-id-value": "10.1101/2024.09.16.613306"
+     }
+    ]
+   },
+   "work-summary": [
+    {
+     "title": {
+      "title": {
+       "value": "Shared selection and genetic architecture drive strikingly repeatable evolution in long-term experimental hybrid populations"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "external-ids": {
+    "external-id": [
+     {
+      "external-id-type": "doi",
+      "external-id-value": "10.3390/horticulturae9090998"
+     }
+    ]
+   },
+   "work-summary": [
+    {
+     "title": {
+      "title": {
+       "value": "Wild Grapevine (Vitis vinifera L. subsp. sylvestris (C.C. Gmelin) Hegi)—Novel Species to the Israeli Flora"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "external-ids": {
+    "external-id": [
+     {
+      "external-id-type": "doi",
+      "external-id-value": "10.20944/preprints202308.0187.v2"
+     }
+    ]
+   },
+   "work-summary": [
+    {
+     "title": {
+      "title": {
+       "value": "Wild Grapevine (Vitis vinifera L. Subsp. Sylvestris (C.C. Gmelin) Hegi) – Novel Species to the Israeli Flora"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "external-ids": {
+    "external-id": [
+     {
+      "external-id-type": "doi",
+      "external-id-value": "10.20944/preprints202308.0187.v1"
+     }
+    ]
+   },
+   "work-summary": [
+    {
+     "title": {
+      "title": {
+       "value": "Wild grapevine (Vitis vinifera L. subsp. sylvestris (C.C. Gmelin) Hegi) – novel species to the Israeli flora"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "external-ids": {
+    "external-id": [
+     {
+      "external-id-type": "doi",
+      "external-id-value": "10.3390/plants11111460"
+     }
+    ]
+   },
+   "work-summary": [
+    {
+     "title": {
+      "title": {
+       "value": "Emmer Wheat Eco-Geographic and Genomic Congruence Shapes Phenotypic Performance under Mediterranean Climate"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "external-ids": {
+    "external-id": [
+     {
+      "external-id-type": "doi",
+      "external-id-value": "10.1016/j.pbi.2022.102195"
+     }
+    ]
+   },
+   "work-summary": [
+    {
+     "title": {
+      "title": {
+       "value": "Are we there yet? Driving the road to evolutionary graph-pangenomics"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "external-ids": {
+    "external-id": [
+     {
+      "external-id-type": "doi",
+      "external-id-value": "10.1111/mec.16380"
+     }
+    ]
+   },
+   "work-summary": [
+    {
+     "title": {
+      "title": {
+       "value": "Wild sunflower goes viral: Citizen science and comparative genomics allow tracking the origin and establishment of invasive sunflower in the Levant"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "external-ids": {
+    "external-id": [
+     {
+      "external-id-type": "doi",
+      "external-id-value": "10.1016/j.jtbi.2021.110849"
+     }
+    ]
+   },
+   "work-summary": [
+    {
+     "title": {
+      "title": {
+       "value": "Fitness dependence preserves selection for recombination across diverse mixed mating strategies"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "external-ids": {
+    "external-id": [
+     {
+      "external-id-type": "doi",
+      "external-id-value": "10.3390/plants10091810"
+     }
+    ]
+   },
+   "work-summary": [
+    {
+     "title": {
+      "title": {
+       "value": "Biological and Transcriptomic Characterization of Pre-Haustorial Resistance to Sunflower Broomrape (Orobanche cumana W.) in Sunflowers (Helianthus annuus)"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "external-ids": {
+    "external-id": [
+     {
+      "external-id-type": "doi",
+      "external-id-value": "10.1002/ppp3.10197"
+     }
+    ]
+   },
+   "work-summary": [
+    {
+     "title": {
+      "title": {
+       "value": "Genomic evidence supports an independent history of Levantine and Eurasian grapevines"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "external-ids": {
+    "external-id": [
+     {
+      "external-id-type": "doi",
+      "external-id-value": "10.1002/ece3.7519"
+     }
+    ]
+   },
+   "work-summary": [
+    {
+     "title": {
+      "title": {
+       "value": "Demographic and ecogeographic factors limit wild grapevine spread at the southern edge of its distribution range"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "external-ids": {
+    "external-id": [
+     {
+      "external-id-type": "doi",
+      "external-id-value": "10.1111/nph.15894"
+     }
+    ]
+   },
+   "work-summary": [
+    {
+     "title": {
+      "title": {
+       "value": "Genetic and phenotypic analyses indicate that resistance to flooding stress is uncoupled from performance in cultivated sunflower"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "external-ids": {
+    "external-id": [
+     {
+      "external-id-type": "doi",
+      "external-id-value": "10.1038/s41477-018-0329-0"
+     }
+    ]
+   },
+   "work-summary": [
+    {
+     "title": {
+      "title": {
+       "value": "Sunflower pan-genome analysis shows that hybridization altered gene content and disease resistance"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

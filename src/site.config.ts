@@ -43,6 +43,8 @@ export interface SiteConfig {
     email: string;
     /** Google Scholar id: the value after "user=" in the profile link. */
     scholar: string;
+    /** ORCID iD. The publications job reads the PI's works by it (scripts/publications.py). */
+    orcid: string;
     /** The PI's name as publication records spell it. Compared with accents folded. */
     spellings: string[];
   };
@@ -100,6 +102,7 @@ export const defaults: SiteConfig = {
     title: 'Associate Professor',
     email: 'sariel.hubner@migal.org.il',
     scholar: 'yqB4jesAAAAJ',
+    orcid: '0000-0003-3660-4634',
     spellings: ['Sariel Hübner', 'S Hübner', 'Sariel Huebner', 'S Huebner'],
   },
 

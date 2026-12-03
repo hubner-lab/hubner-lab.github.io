@@ -74,7 +74,7 @@ A refused kind writes nothing. The other kind is carried out: the job commits an
 - **Skipped card.** Read the reason in the warning. Usual causes: a field over its limit, a photo that is not square or does not match `photoRev`, two members with one slug. The member fixes the card and an admin approves it again; the next run picks it up. Nothing needs reverting, the old file was kept.
 - **Refused shrink.** Check `published` (for news: `news_published`) in the Firebase console. If the cards were unpublished on purpose, rerun with `allow_shrink`. If not, restore them there. Zero cards with files present means the last card was taken down, the collection was emptied, or the project id is wrong: the job never empties the Team page by itself, so it stays red every hour until someone looks. If the last card was taken down on purpose, rerun once with `allow_shrink`; do not use it before looking.
 - **Unreachable Firestore.** A Google outage or a wrong `projectId`. Rerun later; nothing was written. A 4xx is not retried.
-- **Push rejected.** The job rebases and pushes once more. If that fails, rerun. The concurrency group `main-writer`, shared with the Scholar job, keeps the two bots from pushing at the same moment; a person pushing in the same second can still cause it.
+- **Push rejected.** The job rebases and pushes once more. If that fails, rerun. The concurrency group `main-writer`, shared with the publications job, keeps the two bots from pushing at the same moment; a person pushing in the same second can still cause it.
 
 ## Scheduling
 
@@ -86,4 +86,4 @@ A scheduled run has no inputs: it writes, and it never passes `--allow-shrink`.
 
 When the sync changed a file, the job installs the dependencies, builds the site and runs the Node tests of the README's command block on the result. Only a green check is committed and deployed; a red one leaves `main` and the site as they were, and the run is red. The input `check` of a manual run forces the check even when nothing changed (to see that it still passes on GitHub's machine).
 
-The two matching edits are in place since 2026-11-15: the Scholar job shares the concurrency group `main-writer`, and both bots deploy the tip of `main` (`ref: main`), never a pinned commit, so neither can publish a tree that lacks the other's commit.
+The two matching edits are in place since 2026-11-15: the publications job (`publications.yml`, in the place of the Scholar job since 2026-12) shares the concurrency group `main-writer`, and both bots deploy the tip of `main` (`ref: main`), never a pinned commit, so neither can publish a tree that lacks the other's commit.

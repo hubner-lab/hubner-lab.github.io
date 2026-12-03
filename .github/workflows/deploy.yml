@@ -30,7 +30,7 @@ jobs:
         with:
           # The branch tip at build time, never the commit that started the run:
           # a queued deploy must not publish a tree older than the one before it.
-          # The bot workflows (scholar.yml, members-sync.yml) pass `ref: main`.
+          # The bot workflows (publications.yml, members-sync.yml) pass `ref: main`.
           ref: ${{ inputs.ref || github.ref }}
 
       - name: Setup pnpm

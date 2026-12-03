@@ -4,7 +4,7 @@
 - Never add a remote that points anywhere else (the retired private repository included).
 - All commits push to that repository: `git push hubnerlab main`
 - A push to `main` triggers the GitHub Actions deploy to the live site (`hubner-lab.github.io`)
-- Two bots also commit to `main` (`scholar.yml` every four hours, `members-sync.yml`): run `git pull --ff-only hubnerlab main` before committing.
+- Two bots also commit to `main` (`publications.yml` once a day, `members-sync.yml` every hour): run `git pull --ff-only hubnerlab main` before committing.
 
 ## Active Obsidian Project
 - Project: HubnerLabWebSite

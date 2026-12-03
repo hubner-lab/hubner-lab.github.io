@@ -3,7 +3,7 @@
 Fill src/data/publications-seen.json from the git history of
 src/data/publications.json.
 
-The Scholar bot records the day it first sees a paper (scholar.py, stamp_seen).
+The publications job records the day it first sees a paper (publications.py, stamp_seen).
 This script gives the papers that were listed before that step existed the entry
 they would have got: it replays the history of publications.json, oldest commit
 first, through the same stamp_seen, with the day of each commit (UTC) as "today".
@@ -28,7 +28,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-import scholar  # the sibling script: _key, stamp_seen, load_seen, dump_seen
+import publications as scholar  # the sibling script: _key, stamp_seen, load_seen, dump_seen
 
 REPO = Path(__file__).resolve().parent.parent
 DATA = "src/data/publications.json"  # as git names it, whatever the platform

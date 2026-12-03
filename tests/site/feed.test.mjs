@@ -1,7 +1,7 @@
 // node --test tests/site/feed.test.mjs   (the last group needs `pnpm build` first)
 // The news of the lab in three groups:
 //   1. the library src/lib/feed.ts on small made-up cases, and its key function on the list of
-//      examples it shares with scripts/scholar.py;
+//      examples it shares with scripts/publications.py;
 //   2. the real data: the dates file against the list of papers;
 //   3. the build: the "Latest" list of the home page, the News page, a news post and /rss.xml
 //      all show what the library gives.
@@ -18,9 +18,9 @@ const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 
 // ------------------------------------------------------------------------------ 1. the library
 
-test('seenKey: the key that scripts/scholar.py gives, on every example the two share', () => {
-  const pairs = JSON.parse(readFileSync(here('../scholar/fixtures/keys.json'), 'utf8'));
-  assert.ok(pairs.length >= 5, 'tests/scholar/fixtures/keys.json lost its examples');
+test('seenKey: the key that scripts/publications.py gives, on every example the two share', () => {
+  const pairs = JSON.parse(readFileSync(here('../publications/fixtures/keys.json'), 'utf8'));
+  assert.ok(pairs.length >= 5, 'tests/publications/fixtures/keys.json lost its examples');
   for (const [title, key] of pairs) assert.equal(seenKey(title), key, JSON.stringify(title));
 });
 

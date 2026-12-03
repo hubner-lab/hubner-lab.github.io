@@ -1,0 +1,4457 @@
+{
+ "meta": {
+  "count": 54
+ },
+ "results": [
+  {
+   "id": "https://openalex.org/W2287803853",
+   "doi": "https://doi.org/10.1111/eva.12367",
+   "title": "Hybridization and extinction",
+   "publication_year": 2016,
+   "type": "review",
+   "cited_by_count": 980,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1111/eva.12367",
+    "source": {
+     "display_name": "Evolutionary Applications"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Marco Todesco",
+      "orcid": "https://orcid.org/0000-0002-6227-4096"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Mariana A. Pascual",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Gregory L. Owens",
+      "orcid": "https://orcid.org/0000-0002-4019-5215"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Kate L. Ostevik",
+      "orcid": "https://orcid.org/0000-0002-2197-9284"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Brook T. Moyers",
+      "orcid": "https://orcid.org/0000-0003-0340-9488"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sylvia M. Heredia",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Min A. Hahn",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Céline Caseys",
+      "orcid": "https://orcid.org/0000-0003-4187-9018"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Dan G. Bock",
+      "orcid": "https://orcid.org/0000-0001-7788-1705"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Loren H. Rieseberg",
+      "orcid": "https://orcid.org/0000-0002-2712-2417"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W2616265326",
+   "doi": "https://doi.org/10.1038/nature22380",
+   "title": "The sunflower genome provides insights into oil metabolism, flowering and Asterid evolution",
+   "publication_year": 2017,
+   "type": "article",
+   "cited_by_count": 942,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1038/nature22380",
+    "source": {
+     "display_name": "Nature"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Hélène Badouin",
+      "orcid": "https://orcid.org/0000-0002-2456-5968"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Jérôme Gouzy",
+      "orcid": "https://orcid.org/0000-0001-5695-4557"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Christopher J. Grassa",
+      "orcid": "https://orcid.org/0000-0002-2705-4872"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Florent Murat",
+      "orcid": "https://orcid.org/0000-0003-2116-2511"
+     }
+    },
+    {
+     "author": {
+      "display_name": "S. Evan Staton",
+      "orcid": "https://orcid.org/0000-0002-5681-6047"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Ludovic Cottret",
+      "orcid": "https://orcid.org/0000-0001-7418-7750"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Christine Lelandais‐Brière",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Gregory L. Owens",
+      "orcid": "https://orcid.org/0000-0002-4019-5215"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sébastien Carrère",
+      "orcid": "https://orcid.org/0000-0002-2348-0778"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Baptiste Mayjonade",
+      "orcid": "https://orcid.org/0000-0001-6720-6861"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Ludovic Legrand",
+      "orcid": "https://orcid.org/0000-0001-9634-709X"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Navdeep Gill",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Nolan C. Kane",
+      "orcid": "https://orcid.org/0000-0001-9133-6543"
+     }
+    },
+    {
+     "author": {
+      "display_name": "John Bowers",
+      "orcid": "https://orcid.org/0000-0001-5693-2796"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Arnaud Bellec",
+      "orcid": "https://orcid.org/0000-0002-7608-9537"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Aurélie Berard",
+      "orcid": "https://orcid.org/0009-0005-6618-5954"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Hélène Bergès",
+      "orcid": "https://orcid.org/0000-0002-5492-1062"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Nicolas Blanchet",
+      "orcid": "https://orcid.org/0000-0002-7688-344X"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Marie‐Claude Boniface",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Dominique Brunel",
+      "orcid": "https://orcid.org/0000-0002-9526-4089"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Olivier Catrice",
+      "orcid": "https://orcid.org/0000-0001-6640-8517"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Nadia Chaidir",
+      "orcid": "https://orcid.org/0000-0003-4346-7527"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Clotilde Claudel‐Renard",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Cécile Donnadieu",
+      "orcid": "https://orcid.org/0000-0002-5164-3095"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Thomas Faraut",
+      "orcid": "https://orcid.org/0000-0001-5156-3434"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Ghislain Fiévet",
+      "orcid": "https://orcid.org/0000-0002-0337-7327"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Nicolas Helmstetter",
+      "orcid": "https://orcid.org/0000-0003-0260-023X"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Matthew King",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Steven J. Knapp",
+      "orcid": "https://orcid.org/0000-0001-6498-5409"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Zhao Lai",
+      "orcid": "https://orcid.org/0000-0002-3543-5376"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Marie‐Christine Le Paslier",
+      "orcid": "https://orcid.org/0000-0002-9163-6631"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Yannick Lippi",
+      "orcid": "https://orcid.org/0000-0003-4717-078X"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Lolita Lorenzon",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Jennifer R. Mandel",
+      "orcid": "https://orcid.org/0000-0003-3539-2991"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Gwenola Marage",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Gwenaëlle Marchand",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Elodie Marquand",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Emmanuelle Bret-Mestries",
+      "orcid": "https://orcid.org/0000-0001-9876-5367"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Evan Morien",
+      "orcid": "https://orcid.org/0000-0001-9821-7002"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Savithri U. Nambeesan",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Thuy Nguyen",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Prune Pegot-Espagnet",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Nicolas Pouilly",
+      "orcid": "https://orcid.org/0000-0002-6123-9272"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Frances Raftis",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Erika Sallet",
+      "orcid": "https://orcid.org/0000-0003-4637-473X"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Thomas Schiex",
+      "orcid": "https://orcid.org/0000-0001-6049-3415"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Justine Thomas",
+      "orcid": "https://orcid.org/0009-0003-2878-6420"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Céline Vandecasteele",
+      "orcid": "https://orcid.org/0000-0002-5262-0709"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Didier Varès",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Félicity Vear",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sonia Vautrin",
+      "orcid": "https://orcid.org/0000-0003-4446-1426"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Martin D. Crespi",
+      "orcid": "https://orcid.org/0000-0002-5698-9482"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Brigitte Mangin",
+      "orcid": "https://orcid.org/0000-0002-2837-6136"
+     }
+    },
+    {
+     "author": {
+      "display_name": "John M. Burke",
+      "orcid": "https://orcid.org/0000-0002-1412-5539"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Jérôme Salse",
+      "orcid": "https://orcid.org/0000-0003-2942-1098"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Stéphane Muños",
+      "orcid": "https://orcid.org/0000-0003-0261-2759"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Patrick Vincourt",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Loren H. Rieseberg",
+      "orcid": "https://orcid.org/0000-0002-2712-2417"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Nicolas Langlade",
+      "orcid": "https://orcid.org/0000-0002-5651-1446"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W2106700562",
+   "doi": "https://doi.org/10.1111/mec.13032",
+   "title": "What we still don't know about invasion genetics",
+   "publication_year": 2015,
+   "type": "review",
+   "cited_by_count": 513,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1111/mec.13032",
+    "source": {
+     "display_name": "Molecular Ecology"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Dan G. Bock",
+      "orcid": "https://orcid.org/0000-0001-7788-1705"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Céline Caseys",
+      "orcid": "https://orcid.org/0000-0003-4187-9018"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Roger D Cousens",
+      "orcid": "https://orcid.org/0000-0003-2192-0183"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Min A. Hahn",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sylvia M. Heredia",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Kathryn G. Turner",
+      "orcid": "https://orcid.org/0000-0001-8982-0301"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Kenneth D. Whitney",
+      "orcid": "https://orcid.org/0000-0002-2523-5469"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Loren H. Rieseberg",
+      "orcid": "https://orcid.org/0000-0002-2712-2417"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W4322764206",
+   "doi": "https://doi.org/10.1126/science.add8655",
+   "title": "Dual domestications and origin of traits in grapevine evolution",
+   "publication_year": 2023,
+   "type": "article",
+   "cited_by_count": 369,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1126/science.add8655",
+    "source": {
+     "display_name": "Science"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Yang Dong",
+      "orcid": "https://orcid.org/0000-0001-6212-3055"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Shengchang Duan",
+      "orcid": "https://orcid.org/0000-0003-2728-8406"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Qiuju Xia",
+      "orcid": "https://orcid.org/0000-0002-8502-2107"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Zhenchang Liang",
+      "orcid": "https://orcid.org/0000-0002-4644-4454"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Dong Xiao",
+      "orcid": "https://orcid.org/0000-0001-6120-1330"
+     }
+    },
+    {
+     "author": {
+      "display_name": "K. Margaryan",
+      "orcid": "https://orcid.org/0000-0003-0230-1424"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Mirza Musayev",
+      "orcid": "https://orcid.org/0000-0002-3904-1227"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Svitlana Goryslavets",
+      "orcid": "https://orcid.org/0000-0002-6749-8048"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Goran Zdunić",
+      "orcid": "https://orcid.org/0000-0002-9618-2093"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Pierre‐François Bert",
+      "orcid": "https://orcid.org/0000-0003-3209-952X"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Thierry Lacombe",
+      "orcid": "https://orcid.org/0000-0001-9968-8228"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Erika Maul",
+      "orcid": "https://orcid.org/0000-0002-3467-7672"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Peter Nick",
+      "orcid": "https://orcid.org/0000-0002-0763-4175"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Kakha Bitskinashvili",
+      "orcid": "https://orcid.org/0000-0003-0720-4770"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Gy. Bisztray",
+      "orcid": "https://orcid.org/0000-0001-5646-1357"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Elyashiv Drori",
+      "orcid": "https://orcid.org/0000-0003-3353-0465"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Gabriella De Lorenzis",
+      "orcid": "https://orcid.org/0000-0001-8943-1218"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Jorge Cunha",
+      "orcid": "https://orcid.org/0000-0003-4248-5117"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Carmen Florentina Popescu",
+      "orcid": "https://orcid.org/0000-0003-3937-6200"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Rosa Adela Arroyo-García",
+      "orcid": "https://orcid.org/0000-0002-0597-1282"
+     }
+    },
+    {
+     "author": {
+      "display_name": "C. Arnold",
+      "orcid": "https://orcid.org/0000-0002-1179-0728"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Ali Ergül",
+      "orcid": "https://orcid.org/0000-0002-1205-268X"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Yifan Zhu",
+      "orcid": "https://orcid.org/0000-0002-4349-4763"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Chao Ma",
+      "orcid": "https://orcid.org/0000-0001-6111-494X"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Shufen Wang",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Siqi Liu",
+      "orcid": "https://orcid.org/0000-0001-9744-3681"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Liu Tang",
+      "orcid": "https://orcid.org/0000-0003-1599-7061"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Chunping Wang",
+      "orcid": "https://orcid.org/0000-0001-5694-2484"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Dawei Li",
+      "orcid": "https://orcid.org/0000-0002-3891-5033"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Yunbing Pan",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Jingxian Li",
+      "orcid": "https://orcid.org/0009-0006-7909-299X"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Ling Mei Yang",
+      "orcid": "https://orcid.org/0000-0002-8573-1093"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Xuzhen Li",
+      "orcid": "https://orcid.org/0000-0003-3670-6657"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Guisheng Xiang",
+      "orcid": "https://orcid.org/0000-0001-7559-2272"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Zijiang Yang",
+      "orcid": "https://orcid.org/0000-0002-4828-5434"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Baozheng Chen",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Zhanwu Dai",
+      "orcid": "https://orcid.org/0000-0002-7625-8337"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Yi Wang",
+      "orcid": "https://orcid.org/0000-0002-4534-8946"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Arsen Arakelyan",
+      "orcid": "https://orcid.org/0000-0002-6851-1056"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Варис Мухтар Кулиев",
+      "orcid": "https://orcid.org/0009-0000-9218-6428"
+     }
+    },
+    {
+     "author": {
+      "display_name": "G. Yu. Spotar",
+      "orcid": "https://orcid.org/0000-0001-6725-250X"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Nabil Girollet",
+      "orcid": "https://orcid.org/0000-0003-2636-434X"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Serge Delrot",
+      "orcid": "https://orcid.org/0000-0001-9602-0441"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Nathalie Ollat",
+      "orcid": "https://orcid.org/0000-0002-6182-9686"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Patrice This",
+      "orcid": "https://orcid.org/0000-0002-3024-5813"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Cécile Marchal",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Gautier Sarah",
+      "orcid": "https://orcid.org/0000-0001-5179-972X"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Valérie Laucou",
+      "orcid": "https://orcid.org/0000-0001-5311-785X"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Roberto Baciliéri",
+      "orcid": "https://orcid.org/0000-0002-3342-362X"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Franco Röckel",
+      "orcid": "https://orcid.org/0000-0002-2197-0669"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Pingyin Guan",
+      "orcid": "https://orcid.org/0000-0003-4890-3412"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Andreas Jung",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Michael Riemann",
+      "orcid": "https://orcid.org/0000-0003-0287-2112"
+     }
+    },
+    {
+     "author": {
+      "display_name": "L. Ujmajuridze",
+      "orcid": "https://orcid.org/0000-0003-2907-4276"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Tekle Zakalashvili",
+      "orcid": "https://orcid.org/0000-0002-8806-9381"
+     }
+    },
+    {
+     "author": {
+      "display_name": "D. Maghradze",
+      "orcid": "https://orcid.org/0000-0001-8197-9502"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Mária Höhn",
+      "orcid": "https://orcid.org/0000-0002-8587-8271"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Gizella Jahnke",
+      "orcid": "https://orcid.org/0000-0001-6873-2783"
+     }
+    },
+    {
+     "author": {
+      "display_name": "E. Kiss",
+      "orcid": "https://orcid.org/0000-0002-8933-5311"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Tamás Deák",
+      "orcid": "https://orcid.org/0000-0001-8172-3259"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Oshrit Rahimi",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    },
+    {
+     "author": {
+      "display_name": "F. Grassi",
+      "orcid": "https://orcid.org/0000-0003-3606-6469"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Francesco Mercati",
+      "orcid": "https://orcid.org/0000-0003-1356-2881"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Francesco Sunseri",
+      "orcid": "https://orcid.org/0000-0001-5201-5413"
+     }
+    },
+    {
+     "author": {
+      "display_name": "José Eduardo Eiras-Dias",
+      "orcid": "https://orcid.org/0000-0001-7997-8199"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Anamaria M. DUMITRU",
+      "orcid": "https://orcid.org/0000-0001-7160-0036"
+     }
+    },
+    {
+     "author": {
+      "display_name": "David Carrasco",
+      "orcid": "https://orcid.org/0000-0002-0551-820X"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Alberto Rodriguez-Izquierdo",
+      "orcid": "https://orcid.org/0000-0003-4755-3086"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Gregorio Muñoz Organero",
+      "orcid": "https://orcid.org/0000-0003-1186-3517"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Tamer Uysal",
+      "orcid": "https://orcid.org/0000-0003-0171-0605"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Cengiz Özer",
+      "orcid": "https://orcid.org/0000-0002-9833-3975"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Kemal Kazan",
+      "orcid": "https://orcid.org/0000-0002-5169-8934"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Meilong Xu",
+      "orcid": "https://orcid.org/0000-0002-6780-210X"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Yunyue Wang",
+      "orcid": "https://orcid.org/0000-0002-2421-5087"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Shusheng Zhu",
+      "orcid": "https://orcid.org/0000-0003-0659-3794"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Jiang Lu",
+      "orcid": "https://orcid.org/0000-0001-6819-5607"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Maoxiang Zhao",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Lei Wang",
+      "orcid": "https://orcid.org/0000-0003-4427-0881"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Songtao Jiu",
+      "orcid": "https://orcid.org/0000-0001-7437-111X"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Ying Zhang",
+      "orcid": "https://orcid.org/0000-0001-9225-3985"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Lei Sun",
+      "orcid": "https://orcid.org/0000-0001-5216-0354"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Huanming Yang",
+      "orcid": "https://orcid.org/0000-0002-0858-3410"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Ehud Weiss",
+      "orcid": "https://orcid.org/0000-0002-9730-4726"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Shiping Wang",
+      "orcid": "https://orcid.org/0000-0003-2134-8391"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Youyong Zhu",
+      "orcid": "https://orcid.org/0000-0001-5878-482X"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Shaohua Li",
+      "orcid": "https://orcid.org/0000-0001-7707-206X"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Jun Sheng",
+      "orcid": "https://orcid.org/0000-0001-7226-5540"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Wei Chen",
+      "orcid": "https://orcid.org/0000-0002-6383-7540"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W2905278757",
+   "doi": "https://doi.org/10.1038/s41477-018-0329-0",
+   "title": "Sunflower pan-genome analysis shows that hybridization altered gene content and disease resistance",
+   "publication_year": 2018,
+   "type": "article",
+   "cited_by_count": 325,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1038/s41477-018-0329-0",
+    "source": {
+     "display_name": "Nature Plants"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Natalia Bercovich",
+      "orcid": "https://orcid.org/0000-0002-7703-2858"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Marco Todesco",
+      "orcid": "https://orcid.org/0000-0002-6227-4096"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Jennifer R. Mandel",
+      "orcid": "https://orcid.org/0000-0003-3539-2991"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Jens Odenheimer",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Emanuel Ziegler",
+      "orcid": "https://orcid.org/0000-0001-8330-7144"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Joon S. Lee",
+      "orcid": "https://orcid.org/0000-0001-6338-1590"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Gregory J. Baute",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Gregory L. Owens",
+      "orcid": "https://orcid.org/0000-0002-4019-5215"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Christopher J. Grassa",
+      "orcid": "https://orcid.org/0000-0002-2705-4872"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Daniel Ebert",
+      "orcid": "https://orcid.org/0000-0001-6199-4748"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Kate L. Ostevik",
+      "orcid": "https://orcid.org/0000-0002-2197-9284"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Brook T. Moyers",
+      "orcid": "https://orcid.org/0000-0003-0340-9488"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sarah B. Yakimowski",
+      "orcid": "https://orcid.org/0000-0002-2465-5314"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Rishi R. Masalia",
+      "orcid": "https://orcid.org/0000-0003-3661-690X"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Lexuan Gao",
+      "orcid": "https://orcid.org/0000-0001-8525-9326"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Irina Ćalić",
+      "orcid": "https://orcid.org/0000-0002-2346-6968"
+     }
+    },
+    {
+     "author": {
+      "display_name": "John Bowers",
+      "orcid": "https://orcid.org/0000-0001-5693-2796"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Nolan C. Kane",
+      "orcid": "https://orcid.org/0000-0001-9133-6543"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Dirk Z. H. Swanevelder",
+      "orcid": "https://orcid.org/0000-0002-8865-9154"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Timo Kubach",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Stéphane Muños",
+      "orcid": "https://orcid.org/0000-0003-0261-2759"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Nicolas Langlade",
+      "orcid": "https://orcid.org/0000-0002-5651-1446"
+     }
+    },
+    {
+     "author": {
+      "display_name": "John M. Burke",
+      "orcid": "https://orcid.org/0000-0002-1412-5539"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Loren H. Rieseberg",
+      "orcid": "https://orcid.org/0000-0002-2712-2417"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W2475605691",
+   "doi": "https://doi.org/10.1038/ng.3611",
+   "title": "Genomic analysis of 6,000-year-old cultivated grain illuminates the domestication history of barley",
+   "publication_year": 2016,
+   "type": "article",
+   "cited_by_count": 192,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1038/ng.3611",
+    "source": {
+     "display_name": "Nature Genetics"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Martin Mascher",
+      "orcid": "https://orcid.org/0000-0001-6373-6013"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Verena J. Schuenemann",
+      "orcid": "https://orcid.org/0000-0002-8593-3672"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Uri Davidovich",
+      "orcid": "https://orcid.org/0000-0001-5947-1534"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Nimrod Marom",
+      "orcid": "https://orcid.org/0000-0002-1057-154X"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Axel Himmelbach",
+      "orcid": "https://orcid.org/0000-0001-7338-0946"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Abraham B. Korol",
+      "orcid": "https://orcid.org/0000-0002-3401-7068"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Michal David",
+      "orcid": "https://orcid.org/0000-0001-8622-0298"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Ella Reiter",
+      "orcid": "https://orcid.org/0000-0001-7019-9383"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Simone Riehl",
+      "orcid": "https://orcid.org/0000-0002-1744-0032"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Mona Schreiber",
+      "orcid": "https://orcid.org/0000-0002-6771-6914"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Samuel H. Vohr",
+      "orcid": "https://orcid.org/0000-0002-4338-3756"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Richard Edward Green",
+      "orcid": "https://orcid.org/0000-0003-0516-5827"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Ian K. Dawson",
+      "orcid": "https://orcid.org/0000-0003-4245-6973"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Joanne Russell",
+      "orcid": "https://orcid.org/0000-0001-9708-7672"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Benjamin Kilian",
+      "orcid": "https://orcid.org/0000-0002-9145-6980"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Gary J. Muehlbauer",
+      "orcid": "https://orcid.org/0000-0001-9320-2629"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Robbie Waugh",
+      "orcid": "https://orcid.org/0000-0003-1045-3065"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Tzion Fahima",
+      "orcid": "https://orcid.org/0000-0001-5555-0040"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Johannes Krause",
+      "orcid": "https://orcid.org/0000-0001-9144-3920"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Ehud Weiss",
+      "orcid": "https://orcid.org/0000-0002-9730-4726"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Nils Stein",
+      "orcid": "https://orcid.org/0000-0003-3011-8731"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W2092775357",
+   "doi": "https://doi.org/10.1186/s12870-015-0493-6",
+   "title": "Identification of conserved drought-adaptive genes using a cross-species meta-analysis approach",
+   "publication_year": 2015,
+   "type": "review",
+   "cited_by_count": 137,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1186/s12870-015-0493-6",
+    "source": {
+     "display_name": "BMC Plant Biology"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Lidor Shaar‐Moshe",
+      "orcid": "https://orcid.org/0000-0002-4256-255X"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Zvi Peleg",
+      "orcid": "https://orcid.org/0000-0001-8063-1619"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W2113867707",
+   "doi": "https://doi.org/10.1111/mec.13150",
+   "title": "Genomic analysis of a migratory divide reveals candidate genes for migration and implicates selective sweeps in generating islands of differentiation",
+   "publication_year": 2015,
+   "type": "article",
+   "cited_by_count": 136,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1111/mec.13150",
+    "source": {
+     "display_name": "Molecular Ecology"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Kira E. Delmore",
+      "orcid": "https://orcid.org/0000-0003-4108-9729"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Nolan C. Kane",
+      "orcid": "https://orcid.org/0000-0001-9133-6543"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Richard H. Schuster",
+      "orcid": "https://orcid.org/0000-0003-3191-7869"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Rose L. Andrew",
+      "orcid": "https://orcid.org/0000-0003-0099-8336"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Francisco Câmara Ferreira",
+      "orcid": "https://orcid.org/0000-0002-1971-5466"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Roderic Guigó",
+      "orcid": "https://orcid.org/0000-0002-5738-4477"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Darren E. Irwin",
+      "orcid": "https://orcid.org/0000-0002-1050-5841"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W4360992873",
+   "doi": "https://doi.org/10.1073/pnas.2205783119",
+   "title": "The genomics of linkage drag in inbred lines of sunflower",
+   "publication_year": 2023,
+   "type": "article",
+   "cited_by_count": 72,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1073/pnas.2205783119",
+    "source": {
+     "display_name": "Proceedings of the National Academy of Sciences"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Kaichi Huang",
+      "orcid": "https://orcid.org/0000-0002-0378-5988"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Mojtaba Jahani",
+      "orcid": "https://orcid.org/0000-0003-1844-1464"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Jérôme Gouzy",
+      "orcid": "https://orcid.org/0000-0001-5695-4557"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Alexandra Legendre",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sébastien Carrère",
+      "orcid": "https://orcid.org/0000-0002-2348-0778"
+     }
+    },
+    {
+     "author": {
+      "display_name": "José M. Lázaro-Guevara",
+      "orcid": "https://orcid.org/0000-0003-0741-4225"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Eric González‐Segovia",
+      "orcid": "https://orcid.org/0000-0001-5598-0235"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Marco Todesco",
+      "orcid": "https://orcid.org/0000-0002-6227-4096"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Baptiste Mayjonade",
+      "orcid": "https://orcid.org/0000-0001-6720-6861"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Nathalie Rodde",
+      "orcid": "https://orcid.org/0000-0003-3361-4730"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Stéphane Cauet",
+      "orcid": "https://orcid.org/0000-0003-4985-8940"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Isabelle Dufau",
+      "orcid": "https://orcid.org/0000-0003-2020-7423"
+     }
+    },
+    {
+     "author": {
+      "display_name": "S. Evan Staton",
+      "orcid": "https://orcid.org/0000-0002-5681-6047"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Nicolas Pouilly",
+      "orcid": "https://orcid.org/0000-0002-6123-9272"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Marie‐Claude Boniface",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Camille Tapy",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Brigitte Mangin",
+      "orcid": "https://orcid.org/0000-0002-2837-6136"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Alexandra Duhnen",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Véronique Gautier",
+      "orcid": "https://orcid.org/0000-0002-9300-2763"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Charles Poncet",
+      "orcid": "https://orcid.org/0000-0003-3376-347X"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Cécile Donnadieu",
+      "orcid": "https://orcid.org/0000-0002-5164-3095"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Tali Mandel",
+      "orcid": "https://orcid.org/0009-0003-4145-6258"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    },
+    {
+     "author": {
+      "display_name": "John M. Burke",
+      "orcid": "https://orcid.org/0000-0002-1412-5539"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sonia Vautrin",
+      "orcid": "https://orcid.org/0000-0003-4446-1426"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Arnaud Bellec",
+      "orcid": "https://orcid.org/0000-0002-7608-9537"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Gregory L. Owens",
+      "orcid": "https://orcid.org/0000-0002-4019-5215"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Nicolas Langlade",
+      "orcid": "https://orcid.org/0000-0002-5651-1446"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Stéphane Muños",
+      "orcid": "https://orcid.org/0000-0003-0261-2759"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Loren H. Rieseberg",
+      "orcid": "https://orcid.org/0000-0002-2712-2417"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W4410866901",
+   "doi": "https://doi.org/10.1038/s41558-025-02333-x",
+   "title": "Prioritizing parents from global genebanks to breed climate-resilient crops",
+   "publication_year": 2025,
+   "type": "article",
+   "cited_by_count": 28,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1038/s41558-025-02333-x",
+    "source": {
+     "display_name": "Nature Climate Change"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Quinn Campbell",
+      "orcid": "https://orcid.org/0009-0008-5069-262X"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Nora P Castañeda Álvarez",
+      "orcid": "https://orcid.org/0000-0003-1827-4782"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Ryan Domingo",
+      "orcid": "https://orcid.org/0009-0008-4883-3446"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Eric von Wettberg",
+      "orcid": "https://orcid.org/0000-0002-2724-0317"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Bryan C. Runck",
+      "orcid": "https://orcid.org/0000-0002-7015-1539"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Hervé Nandkangré",
+      "orcid": "https://orcid.org/0009-0006-2450-8492"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Anna Halpin-McCormick",
+      "orcid": "https://orcid.org/0000-0002-9154-2504"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Nathan Fumia",
+      "orcid": "https://orcid.org/0000-0003-1933-1902"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Jeffrey Neyhart",
+      "orcid": "https://orcid.org/0000-0002-1991-5310"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Benjamin Kilian",
+      "orcid": "https://orcid.org/0000-0002-9145-6980"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Peterson Weru Wambugu",
+      "orcid": "https://orcid.org/0000-0003-4957-9386"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Desterio Ondieki Nyamongo",
+      "orcid": "https://orcid.org/0000-0003-0081-9545"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sidney C. Sitar",
+      "orcid": "https://orcid.org/0000-0002-9760-9319"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Addie Thompson",
+      "orcid": "https://orcid.org/0000-0002-4442-6578"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Loren H. Rieseberg",
+      "orcid": "https://orcid.org/0000-0002-2712-2417"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Michael A. Gore",
+      "orcid": "https://orcid.org/0000-0001-6896-8024"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Michael Benjamin Kantar",
+      "orcid": "https://orcid.org/0000-0001-5542-0975"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W4409488676",
+   "doi": "https://doi.org/10.1038/s42003-025-08045-4",
+   "title": "Environmental genomic selection to leverage polygenic local adaptation in barley landraces",
+   "publication_year": 2025,
+   "type": "article",
+   "cited_by_count": 21,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1038/s42003-025-08045-4",
+    "source": {
+     "display_name": "Communications Biology"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Anna Halpin-McCormick",
+      "orcid": "https://orcid.org/0000-0002-9154-2504"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Quinn Campbell",
+      "orcid": "https://orcid.org/0009-0008-5069-262X"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sónia Negrão",
+      "orcid": "https://orcid.org/0000-0001-8059-5240"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Peter Laurent Morrell",
+      "orcid": "https://orcid.org/0000-0001-6282-1582"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Jeffrey Neyhart",
+      "orcid": "https://orcid.org/0000-0002-1991-5310"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Michael Benjamin Kantar",
+      "orcid": "https://orcid.org/0000-0001-5542-0975"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W7134912669",
+   "doi": "https://doi.org/10.1093/molbev/msag051",
+   "title": "Intraspecific genome size variation is attributed to adaptive silencing of transposable elements in Hordeum species",
+   "publication_year": 2026,
+   "type": "article",
+   "cited_by_count": 6,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1093/molbev/msag051",
+    "source": {
+     "display_name": "Molecular Biology and Evolution"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Evgenii V. Potapenko",
+      "orcid": "https://orcid.org/0009-0008-4878-930X"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Bar Shermeister",
+      "orcid": "https://orcid.org/0009-0008-7307-1893"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Tali Mandel",
+      "orcid": "https://orcid.org/0009-0003-4145-6258"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W2100007848",
+   "doi": "https://doi.org/10.1111/j.1365-294x.2009.04106.x",
+   "title": "Strong correlation of wild barley (Hordeum spontaneum) population structure with temperature and precipitation variation",
+   "publication_year": 2009,
+   "type": "article",
+   "cited_by_count": 127,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1111/j.1365-294x.2009.04106.x",
+    "source": {
+     "display_name": "Molecular Ecology"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    },
+    {
+     "author": {
+      "display_name": "M. HÖFFKEN",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Elad Oren",
+      "orcid": "https://orcid.org/0000-0001-6821-4409"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Grit Haseneyer",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Nils Stein",
+      "orcid": "https://orcid.org/0000-0003-3011-8731"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Andreas Graner",
+      "orcid": "https://orcid.org/0000-0003-3246-6393"
+     }
+    },
+    {
+     "author": {
+      "display_name": "K. SCHMID",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Eyal Fridman",
+      "orcid": "https://orcid.org/0000-0003-1275-7791"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W7140101169",
+   "doi": "https://doi.org/10.1093/jxb/erag141",
+   "title": "Wild genes to the rescue: high-throughput genomics reveals the wild source of broomrape resistance in sunflower",
+   "publication_year": 2026,
+   "type": "article",
+   "cited_by_count": 3,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1093/jxb/erag141",
+    "source": {
+     "display_name": "Journal of Experimental Botany"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Dana Sisou",
+      "orcid": "https://orcid.org/0000-0002-3412-8817"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Hammam Ziadna",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Mika Eizenberg-Weiss",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Hanan Eizenberg",
+      "orcid": "https://orcid.org/0000-0003-0586-7482"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W7155388222",
+   "doi": "https://doi.org/10.1038/s41477-026-02283-y",
+   "title": "Ancient grains illuminate the mosaic origin of domesticated wheat",
+   "publication_year": 2026,
+   "type": "article",
+   "cited_by_count": 3,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1038/s41477-026-02283-y",
+    "source": {
+     "display_name": "Nature Plants"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Yael Lev-Mirom",
+      "orcid": "https://orcid.org/0009-0008-8139-3286"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Nimrod Ashkenazy",
+      "orcid": "https://orcid.org/0009-0001-1291-8842"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Valentyna Klymiuk",
+      "orcid": "https://orcid.org/0000-0001-9308-7886"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Jennifer Ens",
+      "orcid": "https://orcid.org/0000-0003-2663-1006"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Krysta Wiebe",
+      "orcid": "https://orcid.org/0000-0001-8411-2605"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Verena J. Schuenemann",
+      "orcid": "https://orcid.org/0000-0002-8593-3672"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Tamar Eilam",
+      "orcid": "https://orcid.org/0009-0002-1992-8899"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sharon Kulikovsky",
+      "orcid": "https://orcid.org/0009-0009-7580-4613"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Bar A. Lavi",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Torsten Günther",
+      "orcid": "https://orcid.org/0000-0001-9460-390X"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Tamar Krugman",
+      "orcid": "https://orcid.org/0000-0002-0339-8515"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Hanan Sela",
+      "orcid": "https://orcid.org/0000-0002-4218-4376"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Eitan Klein",
+      "orcid": "https://orcid.org/0000-0003-4085-2710"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Amir Ganor",
+      "orcid": "https://orcid.org/0000-0002-8854-1623"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Uri Davidovich",
+      "orcid": "https://orcid.org/0000-0001-5947-1534"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Roi Porat",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Erez Ben‐Yosef",
+      "orcid": "https://orcid.org/0000-0002-9483-3809"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Michal David",
+      "orcid": "https://orcid.org/0000-0001-8622-0298"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sivan Frankin",
+      "orcid": "https://orcid.org/0000-0003-2636-8340"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Roi Ben‐David",
+      "orcid": "https://orcid.org/0000-0003-2576-2063"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Emile Cavalet-Giorsa",
+      "orcid": "https://orcid.org/0000-0001-6619-5996"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Simon G. Krattinger",
+      "orcid": "https://orcid.org/0000-0001-6912-7411"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Abraham Korol",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Martin Mascher",
+      "orcid": "https://orcid.org/0000-0001-6373-6013"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Axel Himmelbach",
+      "orcid": "https://orcid.org/0000-0001-7338-0946"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Nils Stein",
+      "orcid": "https://orcid.org/0000-0003-3011-8731"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Johannes Krause",
+      "orcid": "https://orcid.org/0000-0001-9144-3920"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Assaf Distelfeld",
+      "orcid": "https://orcid.org/0000-0003-1777-3053"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Ehud Weiss",
+      "orcid": "https://orcid.org/0000-0002-9730-4726"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Tzion Fahima",
+      "orcid": "https://orcid.org/0000-0001-5555-0040"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Curtis Jerry Pozniak",
+      "orcid": "https://orcid.org/0000-0002-7536-3856"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W1515028586",
+   "doi": "https://doi.org/10.1186/s12870-015-0528-z",
+   "title": "RNA-Seq analysis identifies genes associated with differential reproductive success under drought-stress in accessions of wild barley Hordeum spontaneum",
+   "publication_year": 2015,
+   "type": "article",
+   "cited_by_count": 77,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1186/s12870-015-0528-z",
+    "source": {
+     "display_name": "BMC Plant Biology"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Abraham B. Korol",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Karl J. Schmid",
+      "orcid": "https://orcid.org/0000-0001-5129-895X"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W4406674656",
+   "doi": "https://doi.org/10.1093/molbev/msaf014",
+   "title": "Shared Selection and Genetic Architecture Drive Strikingly Repeatable Evolution in Long-Term Experimental Hybrid Populations",
+   "publication_year": 2025,
+   "type": "article",
+   "cited_by_count": 12,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1093/molbev/msaf014",
+    "source": {
+     "display_name": "Molecular Biology and Evolution"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Gregory L. Owens",
+      "orcid": "https://orcid.org/0000-0002-4019-5215"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Céline Caseys",
+      "orcid": "https://orcid.org/0000-0003-4187-9018"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Nora Mitchell",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Kenneth D. Whitney",
+      "orcid": "https://orcid.org/0000-0002-2523-5469"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Loren H. Rieseberg",
+      "orcid": "https://orcid.org/0000-0002-2712-2417"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W1907893932",
+   "doi": "https://doi.org/10.1111/j.1365-294x.2011.05434.x",
+   "title": "Islands and streams: clusters and gene flow in wild barley populations from the Levant",
+   "publication_year": 2012,
+   "type": "article",
+   "cited_by_count": 59,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1111/j.1365-294x.2011.05434.x",
+    "source": {
+     "display_name": "Molecular Ecology"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Torsten Günther",
+      "orcid": "https://orcid.org/0000-0001-9460-390X"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Andrew J. Flavell",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Eyal Fridman",
+      "orcid": "https://orcid.org/0000-0003-1275-7791"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Andreas Graner",
+      "orcid": "https://orcid.org/0000-0003-3246-6393"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Abraham Korol",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Karl J. Schmid",
+      "orcid": "https://orcid.org/0000-0001-5129-895X"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W3121695943",
+   "doi": "https://doi.org/10.3389/fpls.2021.626565",
+   "title": "Tapping Diversity From the Wild: From Sampling to Implementation",
+   "publication_year": 2021,
+   "type": "review",
+   "cited_by_count": 44,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.3389/fpls.2021.626565",
+    "source": {
+     "display_name": "Frontiers in Plant Science"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Michael Benjamin Kantar",
+      "orcid": "https://orcid.org/0000-0001-5542-0975"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W7126261502",
+   "doi": "https://doi.org/10.64898/2026.01.28.702265",
+   "title": "The transposable elements syndrome of wheat domestication",
+   "publication_year": 2026,
+   "type": "preprint",
+   "cited_by_count": 1,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.64898/2026.01.28.702265",
+    "source": {
+     "display_name": "bioRxiv (Cold Spring Harbor Laboratory)"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Guy Ben Zvi",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W2067937488",
+   "doi": "https://doi.org/10.1073/pnas.1321533111",
+   "title": "Genome differentiation of Drosophila melanogaster from a microclimate contrast in Evolution Canyon, Israel",
+   "publication_year": 2013,
+   "type": "article",
+   "cited_by_count": 44,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1073/pnas.1321533111",
+    "source": {
+     "display_name": "Proceedings of the National Academy of Sciences"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Eugenia Rashkovetsky",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Young Bun Kim",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Jung Hun Oh",
+      "orcid": "https://orcid.org/0000-0001-8791-2755"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Katarzyna Michalak",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Dmitry Weiner",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Abraham B. Korol",
+      "orcid": "https://orcid.org/0000-0002-3401-7068"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Eviatar Nevo",
+      "orcid": "https://orcid.org/0000-0002-4884-2499"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Pawel Michalak",
+      "orcid": "https://orcid.org/0000-0003-4890-8985"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W3196683356",
+   "doi": "https://doi.org/10.3390/plants10091810",
+   "title": "Biological and Transcriptomic Characterization of Pre-Haustorial Resistance to Sunflower Broomrape (Orobanche cumana W.) in Sunflowers (Helianthus annuus)",
+   "publication_year": 2021,
+   "type": "article",
+   "cited_by_count": 35,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.3390/plants10091810",
+    "source": {
+     "display_name": "Plants"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Dana Sisou",
+      "orcid": "https://orcid.org/0000-0002-3412-8817"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Yaakov Tadmor",
+      "orcid": "https://orcid.org/0000-0003-3311-2503"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Dina Plakhine",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Hammam Ziadna",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Hanan Eizenberg",
+      "orcid": "https://orcid.org/0000-0003-0586-7482"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W4213364861",
+   "doi": "https://doi.org/10.1016/j.pbi.2022.102195",
+   "title": "Are we there yet? Driving the road to evolutionary graph-pangenomics",
+   "publication_year": 2022,
+   "type": "review",
+   "cited_by_count": 32,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1016/j.pbi.2022.102195",
+    "source": {
+     "display_name": "Current Opinion in Plant Biology"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W2080435001",
+   "doi": "https://doi.org/10.1111/jeb.12043",
+   "title": "Phenotypic landscapes: phenological patterns in wild and cultivated barley",
+   "publication_year": 2012,
+   "type": "article",
+   "cited_by_count": 40,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1111/jeb.12043",
+    "source": {
+     "display_name": "Journal of Evolutionary Biology"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Eyal Bdolach",
+      "orcid": "https://orcid.org/0000-0001-5307-8432"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Shachaf Ein-Gedi",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "K. J. Schmid",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Abraham Korol",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Eyal Fridman",
+      "orcid": "https://orcid.org/0000-0003-1275-7791"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W2790653149",
+   "doi": "https://doi.org/10.1111/eva.12603",
+   "title": "Genomic sequence and copy number evolution during hybrid crop development in sunflowers",
+   "publication_year": 2018,
+   "type": "article",
+   "cited_by_count": 34,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1111/eva.12603",
+    "source": {
+     "display_name": "Evolutionary Applications"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Gregory L. Owens",
+      "orcid": "https://orcid.org/0000-0002-4019-5215"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Gregory J. Baute",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Loren H. Rieseberg",
+      "orcid": "https://orcid.org/0000-0002-2712-2417"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W4211138173",
+   "doi": "https://doi.org/10.1002/9781119072799.ch20",
+   "title": "WHAT WE STILL DON'T KNOW ABOUT INVASION GENETICS",
+   "publication_year": 2016,
+   "type": "book-chapter",
+   "cited_by_count": 33,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1002/9781119072799.ch20",
+    "source": {
+     "display_name": "Wiley eBooks"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Dan G. Bock",
+      "orcid": "https://orcid.org/0000-0001-7788-1705"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Céline Caseys",
+      "orcid": "https://orcid.org/0000-0003-4187-9018"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Roger D Cousens",
+      "orcid": "https://orcid.org/0000-0003-2192-0183"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Min A. Hahn",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sylvia M. Heredia",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Kathryn G. Turner",
+      "orcid": "https://orcid.org/0000-0001-8982-0301"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Kenneth D. Whitney",
+      "orcid": "https://orcid.org/0000-0002-2523-5469"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Loren H. Rieseberg",
+      "orcid": "https://orcid.org/0000-0002-2712-2417"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W3159418823",
+   "doi": "https://doi.org/10.1002/ppp3.10197",
+   "title": "Genomic evidence supports an independent history of Levantine and Eurasian grapevines",
+   "publication_year": 2021,
+   "type": "article",
+   "cited_by_count": 29,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1002/ppp3.10197",
+    "source": {
+     "display_name": "Plants People Planet"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Aviad Sivan",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Oshrit Rahimi",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Bar Lavi",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Mali Salmon‐Divon",
+      "orcid": "https://orcid.org/0000-0002-7272-0846"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Ehud Weiss",
+      "orcid": "https://orcid.org/0000-0002-9730-4726"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Elyashiv Drori",
+      "orcid": "https://orcid.org/0000-0003-3353-0465"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W2074325518",
+   "doi": "https://doi.org/10.1371/journal.pone.0021227",
+   "title": "Transcriptome Sequencing of the Blind Subterranean Mole Rat, Spalax galili: Utility and Potential for the Discovery of Novel Evolutionary Patterns",
+   "publication_year": 2011,
+   "type": "article",
+   "cited_by_count": 34,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1371/journal.pone.0021227",
+    "source": {
+     "display_name": "PLoS ONE"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Assaf Malik",
+      "orcid": "https://orcid.org/0000-0002-8272-1260"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Abraham B. Korol",
+      "orcid": "https://orcid.org/0000-0002-3401-7068"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Alvaro Gonzalo Hernandez",
+      "orcid": "https://orcid.org/0000-0002-6320-1550"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Jyothi Thimmapuram",
+      "orcid": "https://orcid.org/0000-0002-2437-5734"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Shahjahan Ali",
+      "orcid": "https://orcid.org/0000-0002-3785-489X"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Fabian Glaser",
+      "orcid": "https://orcid.org/0000-0001-8416-5416"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Arnon Paz",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Aaron Avivi",
+      "orcid": "https://orcid.org/0000-0002-8953-2059"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Mark R. Band",
+      "orcid": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W2335719645",
+   "doi": "https://doi.org/10.3389/fmicb.2016.00248",
+   "title": "Why Close a Bacterial Genome? The Plasmid of Alteromonas Macleodii HOT1A3 is a Vector for Inter-Specific Transfer of a Flexible Genomic Island",
+   "publication_year": 2016,
+   "type": "article",
+   "cited_by_count": 28,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.3389/fmicb.2016.00248",
+    "source": {
+     "display_name": "Frontiers in Microbiology"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Eduard Fadeev",
+      "orcid": "https://orcid.org/0000-0002-2289-2949"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Fabio De Pascale",
+      "orcid": "https://orcid.org/0000-0002-8390-1300"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Alessandro Vezzi",
+      "orcid": "https://orcid.org/0000-0002-8629-6644"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Dikla Aharonovich",
+      "orcid": "https://orcid.org/0000-0001-7945-9145"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Daniel Sher",
+      "orcid": "https://orcid.org/0000-0001-6164-5126"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W4378640262",
+   "doi": "https://doi.org/10.1002/bies.202200237",
+   "title": "Modeling the evolution of recombination plasticity: A prospective review",
+   "publication_year": 2023,
+   "type": "review",
+   "cited_by_count": 16,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1002/bies.202200237",
+    "source": {
+     "display_name": "BioEssays"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Sviatoslav Rybnikov",
+      "orcid": "https://orcid.org/0000-0002-9288-8777"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Zeev Frenkel",
+      "orcid": "https://orcid.org/0000-0003-0211-6966"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Daniel B. Weissman",
+      "orcid": "https://orcid.org/0000-0002-7799-1573"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Abraham B. Korol",
+      "orcid": "https://orcid.org/0000-0002-3401-7068"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W4414110442",
+   "doi": "https://doi.org/10.1007/s00122-025-04981-1",
+   "title": "On the origin of the late-flowering ppd-H1 allele in barley",
+   "publication_year": 2025,
+   "type": "article",
+   "cited_by_count": 5,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1007/s00122-025-04981-1",
+    "source": {
+     "display_name": "Theoretical and Applied Genetics"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Rajiv K. Sharma",
+      "orcid": "https://orcid.org/0000-0003-3488-8688"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Salar Shaaf",
+      "orcid": "https://orcid.org/0000-0002-0992-8273"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Kerstin Neumann",
+      "orcid": "https://orcid.org/0000-0001-7451-7086"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Peter Civáň",
+      "orcid": "https://orcid.org/0000-0002-0273-3801"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Yu Guo",
+      "orcid": "https://orcid.org/0000-0002-5424-5797"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Martin Mascher",
+      "orcid": "https://orcid.org/0000-0001-6373-6013"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Michal David",
+      "orcid": "https://orcid.org/0000-0001-8622-0298"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Adnan Al‐Yassin",
+      "orcid": "https://orcid.org/0000-0002-7723-0600"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Hakan Özkan",
+      "orcid": "https://orcid.org/0000-0003-3530-2626"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Tom K Blake",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Nora P Castañeda Álvarez",
+      "orcid": "https://orcid.org/0000-0003-1827-4782"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Stefania Grando",
+      "orcid": "https://orcid.org/0000-0002-0255-8433"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Salvatore Ceccarelli",
+      "orcid": "https://orcid.org/0000-0003-3063-9836"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Michaël Baum",
+      "orcid": "https://orcid.org/0000-0002-8248-6088"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Andreas Graner",
+      "orcid": "https://orcid.org/0000-0003-3246-6393"
+     }
+    },
+    {
+     "author": {
+      "display_name": "George Coupland",
+      "orcid": "https://orcid.org/0000-0001-6988-4172"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Klaus Pillen",
+      "orcid": "https://orcid.org/0000-0003-4646-6351"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Ehud Weiss",
+      "orcid": "https://orcid.org/0000-0002-9730-4726"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Ian Mackay",
+      "orcid": "https://orcid.org/0000-0002-1109-4730"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Wayne Powell",
+      "orcid": "https://orcid.org/0000-0002-5612-3398"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Benjamin Kilian",
+      "orcid": "https://orcid.org/0000-0002-9145-6980"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W4324146529",
+   "doi": "https://doi.org/10.3389/fpls.2023.1145371",
+   "title": "Genetic architecture of rust resistance in a wheat (Triticum turgidum) diversity panel",
+   "publication_year": 2023,
+   "type": "article",
+   "cited_by_count": 15,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.3389/fpls.2023.1145371",
+    "source": {
+     "display_name": "Frontiers in Plant Science"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Valentyna Klymiuk",
+      "orcid": "https://orcid.org/0000-0001-9308-7886"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Teketel A. Haile",
+      "orcid": "https://orcid.org/0000-0002-6212-9489"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Jennifer Ens",
+      "orcid": "https://orcid.org/0000-0003-2663-1006"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Krystalee Wiebe",
+      "orcid": "https://orcid.org/0000-0001-8411-2605"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Amidou N’Diaye",
+      "orcid": "https://orcid.org/0000-0001-7769-7801"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Andrii Fatiukha",
+      "orcid": "https://orcid.org/0000-0003-4586-5713"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Tamar Krugman",
+      "orcid": "https://orcid.org/0000-0002-0339-8515"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Roi Ben‐David",
+      "orcid": "https://orcid.org/0000-0003-2576-2063"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sylvie Cloutier",
+      "orcid": "https://orcid.org/0000-0001-9934-5540"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Curtis Jerry Pozniak",
+      "orcid": "https://orcid.org/0000-0002-7536-3856"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W2944512962",
+   "doi": "https://doi.org/10.1111/nph.15894",
+   "title": "Genetic and phenotypic analyses indicate that resistance to flooding stress is uncoupled from performance in cultivated sunflower",
+   "publication_year": 2019,
+   "type": "article",
+   "cited_by_count": 22,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1111/nph.15894",
+    "source": {
+     "display_name": "New Phytologist"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Lexuan Gao",
+      "orcid": "https://orcid.org/0000-0001-8525-9326"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Joon S. Lee",
+      "orcid": "https://orcid.org/0000-0001-6338-1590"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Brent S. Hulke",
+      "orcid": "https://orcid.org/0000-0001-5380-0827"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Yan Qu",
+      "orcid": "https://orcid.org/0000-0003-3419-7756"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Loren H. Rieseberg",
+      "orcid": "https://orcid.org/0000-0002-2712-2417"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W1946342265",
+   "doi": "https://doi.org/10.1186/s12864-015-1996-0",
+   "title": "Transcriptome profiling of wheat glumes in wild emmer, hulled landraces and modern cultivars",
+   "publication_year": 2015,
+   "type": "article",
+   "cited_by_count": 20,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1186/s12864-015-1996-0",
+    "source": {
+     "display_name": "BMC Genomics"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Hongda Zou",
+      "orcid": "https://orcid.org/0000-0002-3654-2528"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Raanan Tzarfati",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Tamar Krugman",
+      "orcid": "https://orcid.org/0000-0002-0339-8515"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Tzion Fahima",
+      "orcid": "https://orcid.org/0000-0001-5555-0040"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Shahal Abbo",
+      "orcid": "https://orcid.org/0000-0002-4510-7544"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Yehoshua Saranga",
+      "orcid": "https://orcid.org/0000-0002-1182-8730"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Abraham B. Korol",
+      "orcid": "https://orcid.org/0000-0002-3401-7068"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W4282004104",
+   "doi": "https://doi.org/10.3390/plants11111460",
+   "title": "Emmer Wheat Eco-Geographic and Genomic Congruence Shapes Phenotypic Performance under Mediterranean Climate",
+   "publication_year": 2022,
+   "type": "article",
+   "cited_by_count": 16,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.3390/plants11111460",
+    "source": {
+     "display_name": "Plants"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Aviya Fadida-Myers",
+      "orcid": "https://orcid.org/0000-0002-2557-265X"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Dana Fuerst",
+      "orcid": "https://orcid.org/0000-0003-3521-567X"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Aviv Tzuberi",
+      "orcid": "https://orcid.org/0009-0008-0304-5542"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Shailesh Yadav",
+      "orcid": "https://orcid.org/0000-0002-3060-5348"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Kamal Nashef",
+      "orcid": "https://orcid.org/0009-0000-3152-3320"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Rajib Roychowdhury",
+      "orcid": "https://orcid.org/0000-0001-8051-7285"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Carolina Sansaloni",
+      "orcid": "https://orcid.org/0000-0003-2675-4524"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Roi Ben‐David",
+      "orcid": "https://orcid.org/0000-0003-2576-2063"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W4393196359",
+   "doi": "https://doi.org/10.1002/ppp3.10505",
+   "title": "Genomic dissection of productivity, lodging, and morpho‐physiological traits in Eragrostis tef under contrasting water availabilities",
+   "publication_year": 2024,
+   "type": "article",
+   "cited_by_count": 9,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1002/ppp3.10505",
+    "source": {
+     "display_name": "Plants People Planet"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Muluken Demelie Alemu",
+      "orcid": "https://orcid.org/0000-0003-1656-0996"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Shiran Ben‐Zeev",
+      "orcid": "https://orcid.org/0000-0002-1133-5549"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Timo Hellwig",
+      "orcid": "https://orcid.org/0000-0003-4122-8936"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Vered Barak",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Gil Shoshani",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Assaf Chen",
+      "orcid": "https://orcid.org/0000-0002-5877-8232"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Stephane Razzon",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Ittai Herrmann",
+      "orcid": "https://orcid.org/0000-0003-1136-1883"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Alexandra Vorobyova",
+      "orcid": "https://orcid.org/0009-0005-6975-9722"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Yehoshua Saranga",
+      "orcid": "https://orcid.org/0000-0002-1182-8730"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W3038646051",
+   "doi": "https://doi.org/10.1101/2020.07.02.185488",
+   "title": "On the origin of photoperiod non-responsiveness in barley",
+   "publication_year": 2020,
+   "type": "preprint",
+   "cited_by_count": 16,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1101/2020.07.02.185488",
+    "source": {
+     "display_name": "bioRxiv (Cold Spring Harbor Laboratory)"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Rajiv K. Sharma",
+      "orcid": "https://orcid.org/0000-0003-3488-8688"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Salar Shaaf",
+      "orcid": "https://orcid.org/0000-0002-0992-8273"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Kerstin Neumann",
+      "orcid": "https://orcid.org/0000-0001-7451-7086"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Yu Go",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Martin Mascher",
+      "orcid": "https://orcid.org/0000-0001-6373-6013"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Michal David",
+      "orcid": "https://orcid.org/0000-0001-8622-0298"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Adnan Al‐Yassin",
+      "orcid": "https://orcid.org/0000-0002-7723-0600"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Hakan Özkan",
+      "orcid": "https://orcid.org/0000-0003-3530-2626"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Tom K Blake",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Nora P Castañeda Álvarez",
+      "orcid": "https://orcid.org/0000-0003-1827-4782"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Stefania Grando",
+      "orcid": "https://orcid.org/0000-0002-0255-8433"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Salvatore Ceccarelli",
+      "orcid": "https://orcid.org/0000-0003-3063-9836"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Michaël Baum",
+      "orcid": "https://orcid.org/0000-0002-8248-6088"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Andreas Graner",
+      "orcid": "https://orcid.org/0000-0003-3246-6393"
+     }
+    },
+    {
+     "author": {
+      "display_name": "George Coupland",
+      "orcid": "https://orcid.org/0000-0001-6988-4172"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Klaus Pillen",
+      "orcid": "https://orcid.org/0000-0003-4646-6351"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Ehud Weiss",
+      "orcid": "https://orcid.org/0000-0002-9730-4726"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Ian Mackay",
+      "orcid": "https://orcid.org/0000-0002-1109-4730"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Wayne Powell",
+      "orcid": "https://orcid.org/0000-0002-5612-3398"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Benjamin Kilian",
+      "orcid": "https://orcid.org/0000-0002-9145-6980"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W4210352441",
+   "doi": "https://doi.org/10.1111/mec.16380",
+   "title": "Wild sunflower goes viral: Citizen science and comparative genomics allow tracking the origin and establishment of invasive sunflower in the Levant",
+   "publication_year": 2022,
+   "type": "article",
+   "cited_by_count": 12,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1111/mec.16380",
+    "source": {
+     "display_name": "Molecular Ecology"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Dana Sisou",
+      "orcid": "https://orcid.org/0000-0002-3412-8817"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Tali Mandel",
+      "orcid": "https://orcid.org/0009-0003-4145-6258"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Marco Todesco",
+      "orcid": "https://orcid.org/0000-0002-6227-4096"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Maor Matzrafi",
+      "orcid": "https://orcid.org/0000-0002-4867-0850"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Hanan Eizenberg",
+      "orcid": "https://orcid.org/0000-0003-0586-7482"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W3160729942",
+   "doi": "https://doi.org/10.1002/ece3.7519",
+   "title": "Demographic and ecogeographic factors limit wild grapevine spread at the southern edge of its distribution range",
+   "publication_year": 2021,
+   "type": "article",
+   "cited_by_count": 9,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1002/ece3.7519",
+    "source": {
+     "display_name": "Ecology and Evolution"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Oshrit Rahimi",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Noa Ohana‐Levi",
+      "orcid": "https://orcid.org/0000-0002-6909-7934"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Hodaya Brauner",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "‪Nimrod Inbar‬",
+      "orcid": "https://orcid.org/0000-0003-0298-7817"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Elyashiv Drori",
+      "orcid": "https://orcid.org/0000-0003-3353-0465"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W4386416032",
+   "doi": "https://doi.org/10.3390/horticulturae9090998",
+   "title": "Wild Grapevine (Vitis vinifera L. subsp. sylvestris (C.C. Gmelin) Hegi)—Novel Species to the Israeli Flora",
+   "publication_year": 2023,
+   "type": "article",
+   "cited_by_count": 6,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.3390/horticulturae9090998",
+    "source": {
+     "display_name": "Horticulturae"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Oshrit Rahimi",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Jotham Ziffer‐Berger",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Ilana Shtein",
+      "orcid": "https://orcid.org/0000-0002-2281-3550"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Mafatlal M. Kher",
+      "orcid": "https://orcid.org/0000-0001-5600-0040"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Suembikya Frumin",
+      "orcid": "https://orcid.org/0000-0001-6792-4011"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Ehud Weiss",
+      "orcid": "https://orcid.org/0000-0002-9730-4726"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Elyashiv Drori",
+      "orcid": "https://orcid.org/0000-0003-3353-0465"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W3155241326",
+   "doi": "https://doi.org/10.1101/2021.04.15.439933",
+   "title": "Image processing and genome-wide association studies in sunflower identify loci associated with seed-coat characteristics",
+   "publication_year": 2021,
+   "type": "preprint",
+   "cited_by_count": 8,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1101/2021.04.15.439933",
+    "source": {
+     "display_name": "bioRxiv (Cold Spring Harbor Laboratory)"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Hod Hasson",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Mangesh Dudhe Y.",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Tali Mandel",
+      "orcid": "https://orcid.org/0009-0003-4145-6258"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Emily J. Warschefsky",
+      "orcid": "https://orcid.org/0000-0003-3894-6662"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Loren H. Rieseberg",
+      "orcid": "https://orcid.org/0000-0002-2712-2417"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W4281661382",
+   "doi": "https://doi.org/10.1101/2022.06.01.494275",
+   "title": "GWANN: Implementing deep learning in genome wide association studies",
+   "publication_year": 2022,
+   "type": "preprint",
+   "cited_by_count": 7,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1101/2022.06.01.494275",
+    "source": {
+     "display_name": "bioRxiv (Cold Spring Harbor Laboratory)"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Nimrod Ashkenazy",
+      "orcid": "https://orcid.org/0009-0001-1291-8842"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Martin Feder",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Ofer M. Shir",
+      "orcid": "https://orcid.org/0000-0002-8257-5160"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W4310461479",
+   "doi": "https://doi.org/10.1093/gbe/evac168",
+   "title": "Evolutionary Conservation and Transcriptome Analyses Attribute Perenniality and Flowering to Day-Length Responsive Genes in Bulbous Barley (Hordeum bulbosum)",
+   "publication_year": 2022,
+   "type": "article",
+   "cited_by_count": 6,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1093/gbe/evac168",
+    "source": {
+     "display_name": "Genome Biology and Evolution"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Dana Fuerst",
+      "orcid": "https://orcid.org/0000-0003-3521-567X"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Bar Shermeister",
+      "orcid": "https://orcid.org/0009-0008-7307-1893"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Tali Mandel",
+      "orcid": "https://orcid.org/0009-0003-4145-6258"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W3190165427",
+   "doi": "https://doi.org/10.1016/j.jtbi.2021.110849",
+   "title": "Fitness dependence preserves selection for recombination across diverse mixed mating strategies",
+   "publication_year": 2021,
+   "type": "article",
+   "cited_by_count": 6,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1016/j.jtbi.2021.110849",
+    "source": {
+     "display_name": "Journal of Theoretical Biology"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Sviatoslav Rybnikov",
+      "orcid": "https://orcid.org/0000-0002-9288-8777"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Daniel B. Weissman",
+      "orcid": "https://orcid.org/0000-0002-7799-1573"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Abraham B. Korol",
+      "orcid": "https://orcid.org/0000-0002-3401-7068"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W2279832148",
+   "doi": "https://doi.org/10.1079/9781845938512.0186",
+   "title": "Comparing genetic diversity within a crop and its wild progenitor: a case study for barley.",
+   "publication_year": 2011,
+   "type": "book-chapter",
+   "cited_by_count": 4,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1079/9781845938512.0186",
+    "source": {
+     "display_name": "CABI eBooks"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Benjamin Kilian",
+      "orcid": "https://orcid.org/0000-0002-9145-6980"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Hakan Özkan",
+      "orcid": "https://orcid.org/0000-0003-3530-2626"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Salar Shaaf",
+      "orcid": "https://orcid.org/0000-0002-0992-8273"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Raj Pasam",
+      "orcid": "https://orcid.org/0000-0003-0908-1882"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Rajiv K. Sharma",
+      "orcid": "https://orcid.org/0000-0003-3488-8688"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Kerstin Neumann",
+      "orcid": "https://orcid.org/0000-0001-7451-7086"
+     }
+    },
+    {
+     "author": {
+      "display_name": "W. Weissgerber",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Fedor A. Konovalov",
+      "orcid": "https://orcid.org/0000-0001-6414-436X"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Jens Keilwagen",
+      "orcid": "https://orcid.org/0000-0002-6792-7076"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Swetlana Friedel",
+      "orcid": "https://orcid.org/0000-0003-4493-3673"
+     }
+    },
+    {
+     "author": {
+      "display_name": "H. Knüpffer",
+      "orcid": "https://orcid.org/0000-0002-0525-9244"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Maria von Korff",
+      "orcid": "https://orcid.org/0000-0002-6816-586X"
+     }
+    },
+    {
+     "author": {
+      "display_name": "George Coupland",
+      "orcid": "https://orcid.org/0000-0001-6988-4172"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Andreas Graner",
+      "orcid": "https://orcid.org/0000-0003-3246-6393"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W4402122574",
+   "doi": "https://doi.org/10.1101/2024.09.02.610836",
+   "title": "Not so selfish: transposable elements fuel adaptation to climate change",
+   "publication_year": 2024,
+   "type": "preprint",
+   "cited_by_count": 3,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1101/2024.09.02.610836",
+    "source": {
+     "display_name": "bioRxiv (Cold Spring Harbor Laboratory)"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Evgenii V. Potapenko",
+      "orcid": "https://orcid.org/0009-0008-4878-930X"
+     }
+    },
+    {
+     "author": {
+      "display_name": "David Schwartz",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Tali Mandel",
+      "orcid": "https://orcid.org/0009-0003-4145-6258"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Nimrod Ashkenazy",
+      "orcid": "https://orcid.org/0009-0001-1291-8842"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Dana Fuerst",
+      "orcid": "https://orcid.org/0000-0003-3521-567X"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Guy Atsmon",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Abraham B. Korol",
+      "orcid": "https://orcid.org/0000-0002-3401-7068"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Michael Benjamin Kantar",
+      "orcid": "https://orcid.org/0000-0001-5542-0975"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Avi Bar‐Massada",
+      "orcid": "https://orcid.org/0000-0002-8331-0391"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W4387954315",
+   "doi": "https://doi.org/10.1086/728405",
+   "title": "A Numerical Model Supports the Evolutionary Advantage of Recombination Plasticity in Shifting Environments",
+   "publication_year": 2023,
+   "type": "article",
+   "cited_by_count": 3,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1086/728405",
+    "source": {
+     "display_name": "The American Naturalist"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Sviatoslav Rybnikov",
+      "orcid": "https://orcid.org/0000-0002-9288-8777"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Abraham B. Korol",
+      "orcid": "https://orcid.org/0000-0002-3401-7068"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W3048553132",
+   "doi": null,
+   "title": "Bioacoustics for detection of wood-boring insect pests.",
+   "publication_year": 2014,
+   "type": "article",
+   "cited_by_count": 1,
+   "primary_location": {
+    "landing_page_url": "https://www.cabidigitallibrary.org/doi/10.5555/20153085533",
+    "source": null
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "M. Brandstetter",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W3091737445",
+   "doi": "https://doi.org/10.1101/2020.09.29.318238",
+   "title": "Fitness dependence preserves selection for recombination across diverse mixed mating systems",
+   "publication_year": 2020,
+   "type": "preprint",
+   "cited_by_count": 1,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1101/2020.09.29.318238",
+    "source": {
+     "display_name": "bioRxiv (Cold Spring Harbor Laboratory)"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Sviatoslav Rybnikov",
+      "orcid": "https://orcid.org/0000-0002-9288-8777"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Daniel B. Weissman",
+      "orcid": "https://orcid.org/0000-0002-7799-1573"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Abraham B. Korol",
+      "orcid": "https://orcid.org/0000-0002-3401-7068"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W7135059087",
+   "doi": "https://doi.org/10.21203/rs.3.rs-8786947/v1",
+   "title": "Evolutionary graph pangenome of the order Poales from chloroplast genomes highlight phylogenetic inconsistencies",
+   "publication_year": 2026,
+   "type": "preprint",
+   "cited_by_count": 0,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.21203/rs.3.rs-8786947/v1",
+    "source": {
+     "display_name": "Research Square"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Rakan Haib",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W7162946812",
+   "doi": "https://doi.org/10.5281/zenodo.20475105",
+   "title": "Constructing an evolutionary graph pangenome for the order Poales from chloroplast genomes - dataset",
+   "publication_year": 2026,
+   "type": "dataset",
+   "cited_by_count": 0,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.5281/zenodo.20475105",
+    "source": {
+     "display_name": "Zenodo (CERN European Organization for Nuclear Research)"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Rakan Haib",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W7204928924",
+   "doi": "https://doi.org/10.1111/mec.70540",
+   "title": "Haplotype Blocks Are Associated With Rapid Local Adaptation to Environmental Shifts in Wild Barley",
+   "publication_year": 2026,
+   "type": "article",
+   "cited_by_count": 0,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1111/mec.70540",
+    "source": {
+     "display_name": "Molecular Ecology"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Evgenii V. Potapenko",
+      "orcid": "https://orcid.org/0009-0008-4878-930X"
+     }
+    },
+    {
+     "author": {
+      "display_name": "David Schwarts",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Tali Mandel",
+      "orcid": "https://orcid.org/0009-0003-4145-6258"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Nimrod Ashkenazy",
+      "orcid": "https://orcid.org/0009-0001-1291-8842"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Dana Fuerst",
+      "orcid": "https://orcid.org/0000-0003-3521-567X"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Guy Atsmon",
+      "orcid": "https://orcid.org/0000-0003-1673-4685"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sagi Snir",
+      "orcid": "https://orcid.org/0000-0001-5833-7659"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Abraham B. Korol",
+      "orcid": "https://orcid.org/0000-0002-3401-7068"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Michael Benjamin Kantar",
+      "orcid": "https://orcid.org/0000-0001-5542-0975"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Avi Bar‐Massada",
+      "orcid": "https://orcid.org/0000-0002-8331-0391"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W7223012249",
+   "doi": "https://doi.org/10.1186/s13059-026-04315-4",
+   "title": "MineGraph facilitates plastid and mitochondrial graph pangenome analysis in plants",
+   "publication_year": 2026,
+   "type": "article",
+   "cited_by_count": 0,
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1186/s13059-026-04315-4",
+    "source": {
+     "display_name": "Genome biology"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Rakan Haib",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W7223778119",
+   "doi": "https://doi.org/10.5061/dryad.g94676pg.1",
+   "title": "Data from: Islands and streams: clusters and gene flow in wild barley populations from the Levant",
+   "publication_year": 2011,
+   "type": "dataset",
+   "cited_by_count": 0,
+   "primary_location": {
+    "landing_page_url": "https://easy.dans.knaw.nl/ui/datasets/id/easy-dataset:118339",
+    "source": {
+     "display_name": "Data Archiving and Networked Services (DANS)"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Sariel Hübner",
+      "orcid": "https://orcid.org/0000-0003-3660-4634"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Torsten Günther",
+      "orcid": "https://orcid.org/0000-0001-9460-390X"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Andrew Flavell",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Eyal Fridman",
+      "orcid": "https://orcid.org/0000-0003-1275-7791"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Andreas Graner",
+      "orcid": "https://orcid.org/0000-0003-3246-6393"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Abraham Korol",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Karl Schmid",
+      "orcid": "https://orcid.org/0000-0001-5129-895X"
+     }
+    }
+   ]
+  }
+ ]
+}

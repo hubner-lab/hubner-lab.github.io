@@ -1,5 +1,5 @@
 ---
-// The Publications page: every paper of src/data/publications.json (the Scholar bot rewrites
+// The Publications page: every paper of src/data/publications.json (the publications job rewrites
 // that file), by year, the newest first. All papers are in the markup; the search box and the
 // filter need a script and are not shown without one (src/scripts/publications.ts). The year
 // strip is made of plain links and works either way.
@@ -33,7 +33,7 @@ const filters = [
   { value: 'article', label: 'Articles', count: sum.articles },
   { value: 'preprint', label: 'Preprints', count: sum.preprints },
 ];
-const scholar = `https://scholar.google.com/citations?user=${site.pi.scholar}`;
+const orcid = `https://orcid.org/${site.pi.orcid}`;
 ---
 
 <Base title="Publications" description={`Articles and preprints from the ${site.name}, with links to the papers.`}>
@@ -43,7 +43,7 @@ const scholar = `https://scholar.google.com/citations?user=${site.pi.scholar}`;
         {sum.count > 0 && (
           <>{papersOf(sum.count)}, {number(sum.citations)} citations, {sum.firstYear} to {sum.lastYear}. </>
         )}
-        Refreshed from <a href={scholar} target="_blank" rel="noopener noreferrer">Google Scholar</a>.
+        Kept up to date from <a href={orcid} target="_blank" rel="noopener noreferrer">ORCID</a> and <a href="https://openalex.org" target="_blank" rel="noopener noreferrer">OpenAlex</a>.
       </Fragment>
     </SectionHeader>
 

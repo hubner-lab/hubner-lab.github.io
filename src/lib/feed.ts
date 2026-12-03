@@ -10,8 +10,8 @@ import type { Paper } from './publications';
 
 /**
  * The key of a paper in the dates file: its title in lower case with everything but a-z and
- * 0-9 dropped. It must give what `_key` in scripts/scholar.py gives, because that script writes
- * the file; both are held to one list of examples (tests/scholar/fixtures/keys.json).
+ * 0-9 dropped. It must give what `_key` in scripts/publications.py gives, because that script writes
+ * the file; both are held to one list of examples (tests/publications/fixtures/keys.json).
  */
 export function seenKey(title: string): string {
   return title.toLowerCase().replace(/[^a-z0-9]/g, '');

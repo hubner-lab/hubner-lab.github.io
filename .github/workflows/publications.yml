@@ -1,0 +1,63 @@
+name: Update publications from ORCID and OpenAlex
+
+# Once a day, and by hand (scripts/publications.py). The list is refreshed from
+# the PI's ORCID record and from OpenAlex: citation counts, DOIs, and new
+# papers. A source that is down or refuses leaves every file as it is and the
+# run green with a warning; an answer the script does not understand makes the
+# run red and changes nothing.
+on:
+  schedule:
+    - cron: '41 3 * * *'   # 03:41 UTC, away from the full hour and from the members sync
+  workflow_dispatch:
+    inputs:
+      dry_run: { description: 'Report only, write nothing', type: boolean, default: false }
+      seed:    { description: 'The first run: add every new paper, without a first-seen date', type: boolean, default: false }
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    name: Fetch and commit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { contents: write }
+    # Shared with members-sync.yml, so the two bots never push to main at the
+    # same moment. A run that arrives while the other holds the group waits.
+    concurrency: { group: main-writer, cancel-in-progress: false }
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: main }
+      - name: Refresh the list
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          SEED: ${{ inputs.seed }}
+        run: |
+          args=()
+          [ "$DRY_RUN" = "true" ] && args+=(--dry-run)
+          [ "$SEED" = "true" ] && args+=(--seed)
+          python3 scripts/publications.py "${args[@]}"
+      - id: commit
+        if: ${{ inputs.dry_run != true }}
+        run: |
+          # The list, the papers that wait for an admin, and the day each paper was first seen.
+          git add -- src/data/publications.json src/data/publications-seen.json
+          [ -f src/data/publications-pending.json ] && git add -- src/data/publications-pending.json
+          if git diff --cached --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: update publications from ORCID and OpenAlex"
+          git push origin HEAD:main || { git pull --rebase origin main && git push origin HEAD:main; }
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+  # A push with GITHUB_TOKEN starts no workflow, so the deploy is called here.
+  # It deploys the tip of main, never a pinned commit: members-sync.yml also
+  # commits to main, and a pinned commit could publish a tree without it.
+  deploy:
+    needs: update
+    if: needs.update.outputs.changed == 'true'
+    permissions: { contents: read, pages: write, id-token: write }
+    uses: ./.github/workflows/deploy.yml
+    with: { ref: main }

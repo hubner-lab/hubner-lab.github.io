@@ -1,19 +1,23 @@
-// What the Publications page shows about a paper, worked out from the records that the Scholar
-// bot writes to src/data/publications.json. Pure functions with no imports: the page calls them
+// What the Publications page shows about a paper, worked out from the records that the
+// publications job writes to src/data/publications.json (scripts/publications.py). Pure functions with no imports: the page calls them
 // at build time, the page script calls the search ones in the browser, and the tests call them
 // in plain Node (tests/site/publications.test.mjs).
 
-/** One record of src/data/publications.json, as scripts/scholar.py writes it. */
+/** One record of src/data/publications.json, as scripts/publications.py writes it. */
 export interface PublicationRecord {
   year: number;
   title: string;
   /** "First Author and Second Author and Third Author". */
   authors: string;
-  /** Empty when Scholar gave none. */
+  /** Empty when the source gave none. */
   venue: string;
-  /** Empty when Scholar gave none. */
+  /** Empty when the source gave none. */
   url: string;
   citations: number;
+  /** The DOI, bare and in lower case ("10.1111/eva.12367"), once OpenAlex gave it. */
+  doi?: string;
+  /** The id of the work in OpenAlex ("W2287803853"), once the job matched the record. */
+  openalex?: string;
 }
 
 // ---------------------------------------------------------------------------------- names
@@ -184,11 +188,15 @@ export interface PaperLink {
   doi: string | null;
 }
 
+const STORED_DOI = /^10\.\d{4,9}\/[^\s"<>]+$/;
+
 /**
- * Where "Read paper" leads: the DOI's own address when the stored link holds a DOI, else the
- * stored link. Null when the record has no link, or one that is not a web address.
+ * Where "Read paper" leads: the DOI's own address when the record stores a DOI or its link
+ * holds one (the stored DOI wins), else the stored link. Null when the record has neither a
+ * DOI nor a link that is a web address.
  */
-export function paperLink(url: string): PaperLink | null {
+export function paperLink(url: string, storedDoi = ''): PaperLink | null {
+  if (STORED_DOI.test(storedDoi)) return { href: `https://doi.org/${storedDoi}`, doi: storedDoi };
   const stored = url.trim();
   if (!stored) return null;
   const doi = doiFromUrl(stored);
@@ -248,7 +256,7 @@ export function toPaper(record: PublicationRecord, isLab: (name: string) => bool
     authors: foldAuthors(splitAuthors(record.authors), isLab),
     venue: record.venue.replace(/\s+/g, ' ').trim(),
     citations: Math.max(0, Math.trunc(record.citations) || 0),
-    link: paperLink(record.url),
+    link: paperLink(record.url, record.doi),
     type: isPreprint(record) ? 'preprint' : 'article',
   };
 }

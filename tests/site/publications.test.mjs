@@ -197,6 +197,25 @@ test('doiFromUrl: no DOI is better than a wrong one', () => {
   for (const url of none) assert.equal(doiFromUrl(url), null, url);
 });
 
+test('paperLink: a DOI the record stores wins over the link, and stands in for a missing link', () => {
+  // the publications job stores the DOI OpenAlex gave (scripts/publications.py)
+  assert.deepEqual(paperLink('https://academic.oup.com/mbe/article-pdf/doi/10.1093/molbev/msag051/67287342/msag051.pdf', '10.1093/molbev/msag051'),
+    { href: 'https://doi.org/10.1093/molbev/msag051', doi: '10.1093/molbev/msag051' });
+  assert.deepEqual(paperLink('https://www.nature.com/articles/nature22380', '10.1038/nature22380'), { href: 'https://doi.org/10.1038/nature22380', doi: '10.1038/nature22380' });
+  assert.deepEqual(paperLink('', '10.1111/eva.12367'), { href: 'https://doi.org/10.1111/eva.12367', doi: '10.1111/eva.12367' });
+  // something stored that is no DOI is not trusted: the link decides, as before
+  for (const bad of ['', 'not a doi', '10.1/x y', 'https://doi.org/10.1111/eva.12367', '10.1111/"x']) {
+    assert.deepEqual(paperLink('https://www.nature.com/articles/nature22380', bad), { href: 'https://www.nature.com/articles/nature22380', doi: null }, bad);
+  }
+  assert.equal(toPaper({ year: 2020, title: 'T', authors: 'A B', venue: 'V', url: '', citations: 1, doi: '10.1000/x', openalex: 'W1' }, () => false).link.href, 'https://doi.org/10.1000/x');
+});
+
+test('nameKey: the examples the publications job shares (tests/publications/fixtures/names.json)', () => {
+  const pairs = JSON.parse(readFileSync(here('../publications/fixtures/names.json'), 'utf8'));
+  assert.ok(pairs.length >= 15, 'tests/publications/fixtures/names.json lost its examples');
+  for (const [name, key] of pairs) assert.equal(nameKey(name), key, JSON.stringify(name));
+});
+
 test('paperLink: the DOI address, else the stored link, else nothing', () => {
   assert.deepEqual(paperLink('https://onlinelibrary.wiley.com/doi/abs/10.1111/mec.16380'),
     { href: 'https://doi.org/10.1111/mec.16380', doi: '10.1111/mec.16380' });
@@ -440,7 +459,7 @@ test('page: the header and the filter give the totals of the data', () => {
   const html = built();
   const sum = totals(papers);
   const lead = unescape((/<p class="lead"[^>]*>([\s\S]*?)<\/p>/.exec(html)?.[1] ?? '').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
-  assert.equal(lead, `${sum.count} papers, ${sum.citations.toLocaleString('en-US')} citations, ${sum.firstYear} to ${sum.lastYear}. Refreshed from Google Scholar.`);
+  assert.equal(lead, `${sum.count} papers, ${sum.citations.toLocaleString('en-US')} citations, ${sum.firstYear} to ${sum.lastYear}. Kept up to date from ORCID and OpenAlex.`);
   const chips = openTags(html, 'label').filter((m) => /\bfilter\b/.test(attr(m[0], 'class') ?? ''))
     .map((m) => element(html, m).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim());
   assert.deepEqual(chips, [`All ${sum.count}`, `Articles ${sum.articles}`, `Preprints ${sum.preprints}`]);
