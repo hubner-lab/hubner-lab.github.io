@@ -38,20 +38,22 @@ the build.
 | `src/components/` | the parts of the pages; `ui/` holds the shared small ones (button, card, chip, section header, icon, portrait, post text) |
 | `src/layouts/Base.astro` | the frame of every page: head, navigation, footer, and the one script every page runs |
 | `src/styles/global.css` | the design tokens (colours of both themes, type sizes, corners) and the base rules; `fonts.css` beside it declares the two typefaces |
-| `src/lib/` | the logic, as plain functions with tests: publications, the news list, the team order, the cards |
+| `src/lib/` | the logic, as plain functions with tests: publications, the news list, the text of a news post typed in the portal, the team order, the cards |
 | `src/content/news/`, `src/content/team/` | news posts and people, one Markdown file each (`src/content.config.ts` states their fields) |
 | `src/data/` | `publications.json` and `publications-seen.json`, both written by the Scholar job |
 | `src/assets/` | pictures the build resizes and compresses: the hero poster, the research pictures, the contact map, people's photos |
 | `src/members/`, `firebase/` | the members portal (`/members`) and its security rules |
 | `public/` | files served as they are: the hero video, the social image, `robots.txt`, the icons |
-| `scripts/` | the jobs and the tools: `scholar.py`, `backfill_seen.py`, `members_sync.py`, `contact-map.mjs`, `social-image.mjs` |
-| `tests/` | `site/` (the built pages), `team/`, `portal/`, `rules/`, `scholar/`, `sync/` |
+| `scripts/` | the jobs and the tools: `scholar.py`, `backfill_seen.py`, `members_sync.py` with its parts `portal_rest.py` and `sync_news.py`, `contact-map.mjs`, `social-image.mjs` |
+| `tests/` | `site/` (the built pages), `team/`, `portal/`, `rules/`, `scholar/`, `sync/`, `shared/` (lists of documents that more than one test reads) |
 | `.github/workflows/` | `deploy.yml` (release), `ci.yml` (build check on other branches), `scholar.yml`, `members-sync.yml` |
 | `design/` | sources that the build does not read: the design picker and the social image |
 
 ## Where the content comes from
 
-- **News**: the files in `src/content/news/`.
+- **News**: the files in `src/content/news/`. They are written by hand as Markdown, or copied from
+  the members portal by the same job that copies the people (`scripts/sync_news.py`); such a file
+  holds its text as a string, which the page reads with `src/lib/richtext.ts`, not as Markdown.
 - **Publications**: `src/data/publications.json`, which the job "Update publications from Google
   Scholar" rewrites every four hours (`scripts/scholar.py`). The same job records in
   `src/data/publications-seen.json` the day it first saw each paper; a paper with such a day

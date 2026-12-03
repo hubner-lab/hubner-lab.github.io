@@ -1,14 +1,15 @@
 name: Sync team cards from the members portal
 
-# Every hour, and by hand (see docs/members-sync.md). A scheduled run has no
-# inputs: it writes, and it never accepts a shrink.
+# Copies what the members portal published into the repository: team cards and
+# news posts. Every hour, and by hand (see docs/members-sync.md). A scheduled
+# run has no inputs: it writes, and it never accepts a shrink.
 on:
   schedule:
     - cron: '17 * * * *'
   workflow_dispatch:
     inputs:
       dry_run:      { description: 'Report only, write nothing', type: boolean, default: false }
-      allow_shrink: { description: 'Accept removal of more than 2 cards, or of the last one', type: boolean, default: false }
+      allow_shrink: { description: 'Accept removal of more than 2 cards or news posts, or of the last one', type: boolean, default: false }
       check:        { description: 'Build and test even when nothing changed', type: boolean, default: false }
 
 permissions:
@@ -23,6 +24,7 @@ jobs:
     outputs:
       changed: ${{ steps.commit.outputs.changed }}
       skipped: ${{ steps.sync.outputs.skipped }}
+      refused: ${{ steps.sync.outputs.refused }}
     steps:
       - uses: actions/checkout@v7
         with: { ref: main }
@@ -34,14 +36,20 @@ jobs:
           args=()
           [ "$DRY_RUN" = "true" ] && args+=(--dry-run)
           [ "$ALLOW_SHRINK" = "true" ] && args+=(--allow-shrink)
-          python3 scripts/members_sync.py "${args[@]}"
+          python3 scripts/members_sync.py "${args[@]}" || {
+            code=$?
+            # A guard refused one kind (cards or news) and the other was carried
+            # out in full: go on and commit it; the last job turns the run red.
+            # Any other failure (Firestore unreachable, a crash) stops here.
+            grep -qx 'refused=[1-9][0-9]*' "$GITHUB_OUTPUT" || exit "$code"
+          }
       - id: stage
         if: ${{ inputs.dry_run != true }}
         run: |
           # git add stops on a path that matches nothing, and src/assets/team
           # does not exist until the first card with a photo has been synced.
-          mkdir -p src/content/team src/assets/team
-          git add --all -- src/content/team src/assets/team
+          mkdir -p src/content/team src/assets/team src/content/news
+          git add --all -- src/content/team src/assets/team src/content/news
           if git diff --cached --quiet; then echo "staged=false" >> "$GITHUB_OUTPUT"; else echo "staged=true" >> "$GITHUB_OUTPUT"; fi
 
       # The check before the commit: what the portal sent must build and pass
@@ -67,7 +75,7 @@ jobs:
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore: sync team cards from members portal"
+          git commit -m "chore: sync from members portal"
           git push origin HEAD:main || { git pull --rebase origin main && git push origin HEAD:main; }
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
@@ -78,11 +86,18 @@ jobs:
     uses: ./.github/workflows/deploy.yml
     with: { ref: main }
 
+  # The sync job stays green when one document was skipped or one kind was
+  # refused, so that the rest is committed and deployed; this job makes the run
+  # red, so that it gets looked at.
   flag-skipped:
     needs: [sync, deploy]
-    if: ${{ always() && needs.sync.result == 'success' && needs.sync.outputs.skipped != '' && needs.sync.outputs.skipped != '0' }}
+    if: ${{ always() && needs.sync.result == 'success' && ((needs.sync.outputs.skipped != '' && needs.sync.outputs.skipped != '0') || (needs.sync.outputs.refused != '' && needs.sync.outputs.refused != '0')) }}
     runs-on: ubuntu-latest
+    env:
+      SKIPPED: ${{ needs.sync.outputs.skipped }}
+      REFUSED: ${{ needs.sync.outputs.refused }}
     steps:
       - run: |
-          echo "::error::${{ needs.sync.outputs.skipped }} card(s) skipped as invalid; see the sync job summary"
+          [ "${SKIPPED:-0}" = "0" ] || echo "::error::$SKIPPED document(s) skipped as invalid; see the sync job summary"
+          [ "${REFUSED:-0}" = "0" ] || echo "::error::$REFUSED kind(s) of document refused by a guard, nothing of that kind was written; see the sync job summary"
           exit 1

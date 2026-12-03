@@ -1,47 +1,46 @@
 #!/usr/bin/env python3
 """
-Copy approved member cards from the Firestore `published` collection into the
-repo: src/content/team/<slug>.md and src/assets/team/<slug>.jpg.
+Copy what the members portal published from Firestore into the repo: approved
+member cards (`published`) become src/content/team/<slug>.md and
+src/assets/team/<slug>.jpg; news posts (`news_published`) become
+src/content/news/<slug>.md (scripts/sync_news.py).
 
 Run by .github/workflows/members-sync.yml (every hour, and by hand). The site itself
 never reads Firebase; this job is the only bridge, so git stays the published
 truth. Python standard library only. See docs/members-sync.md.
 
-Exit codes: 0 = done (or portal not configured), 1 = refused or unreachable.
-Cards that fail validation are skipped one by one (exit 0, `skipped=<n>` written
-to $GITHUB_OUTPUT) so one bad card never blocks the others.
+Every collection is fetched and every kind is planned in memory before the
+first write. Exit codes: 0 = done (or portal not configured), 1 = unreachable,
+or a kind was refused by a guard (that kind writes nothing; the others proceed).
+Documents that fail validation are skipped one by one (exit 0, `skipped=<n>`
+written to $GITHUB_OUTPUT) so one bad document never blocks the others;
+`refused=<n>` counts the kinds a guard refused.
 """
 
 import argparse
-import base64
-import binascii
 import hashlib
 import json
-import os
 import re
 import sys
-import time
-import unicodedata
-import urllib.error
-import urllib.parse
-import urllib.request
 from datetime import date
 from pathlib import Path
 
-DEFAULT_BASE_URL = "https://firestore.googleapis.com"
-PAGE_SIZE = 300
-MAX_PAGES = 100
-TRIES = 3
-RETRY_DELAY = 2  # seconds, multiplied by the attempt number
-TIMEOUT = 30  # seconds per request
+# The parts of the job sit beside this file; a test loads it by its path.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import sync_news  # noqa: E402
+from portal_rest import (  # noqa: E402,F401  (re-exported: the tests and the docs name them here)
+    DEFAULT_BASE_URL, HEX16_RE, MAX_PAGES, PAGE_SIZE, RETRY_DELAY, TIMEOUT, TRIES, USER_AGENT,
+    FetchError, FixtureSource, HttpSource, Invalid, NotFound, Plan,
+    _clean_text, annotate, decode_fields, decode_value, doc_id, frontmatter_value, js, set_output, tidy, write_atomic,
+)
+
 MAX_REMOVALS = 2  # more than this in one run needs --allow-shrink
-USER_AGENT = "hubner-lab-members-sync"
 
 SLUG_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 SLUG_MAX = 48
 UID_RE = re.compile(r"^[A-Za-z0-9_-]{1,128}$")
 PROJECT_RE = re.compile(r"^[a-z][a-z0-9-]{3,62}$")
-HEX16_RE = re.compile(r"^[0-9a-f]{16}$")
 
 # The positions a card may hold. `alumni` is a position like the others.
 GROUPS = ("pi", "postdoc", "phd", "msc", "undergrad", "staff", "visitor", "alumni")
@@ -72,189 +71,6 @@ KEY_ORDER = (
     "name", "role", "group", "bio", "interests", "email", "orcid", "scholar",
     "github", "yearJoined", "photo", "order", "uid", "rev",
 )
-
-
-class Invalid(Exception):
-    """A document that does not satisfy the card contract."""
-
-
-class FetchError(Exception):
-    """Network or HTTP failure after all tries."""
-
-
-class NotFound(FetchError):
-    """HTTP 404: the document does not exist."""
-
-
-def annotate(level, message):
-    """Emit a GitHub Actions annotation so every path of the job is visible in
-    the run, and append the same line to the job summary."""
-    print(f"::{level}::{message}")
-    summary = os.environ.get("GITHUB_STEP_SUMMARY")
-    if summary:
-        with open(summary, "a", encoding="utf-8") as fh:
-            fh.write(f"- **{level}** — {message}\n")
-
-
-def set_output(name, value):
-    path = os.environ.get("GITHUB_OUTPUT")
-    if path:
-        with open(path, "a", encoding="utf-8") as fh:
-            fh.write(f"{name}={value}\n")
-
-
-# --------------------------------------------------------------------------
-# Firestore REST access
-# --------------------------------------------------------------------------
-
-
-class HttpSource:
-    def __init__(self, base_url, project_id):
-        self.docs_url = f"{base_url.rstrip('/')}/v1/projects/{project_id}/databases/(default)/documents"
-
-    def _get(self, url):
-        last = None
-        for attempt in range(1, TRIES + 1):
-            try:
-                req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
-                with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
-                    return json.loads(resp.read().decode("utf-8"))
-            except urllib.error.HTTPError as e:
-                if e.code == 404:
-                    raise NotFound(f"HTTP 404 for {url}") from e
-                last = f"HTTP {e.code}"
-                if 400 <= e.code < 500 and e.code != 429:
-                    break  # a client error will not fix itself
-            except (urllib.error.URLError, OSError, ValueError) as e:
-                last = f"{type(e).__name__}: {e}"
-            if attempt < TRIES:
-                time.sleep(RETRY_DELAY * attempt)
-        raise FetchError(f"{last} for {url}")
-
-    def list_published(self):
-        docs, token, seen = [], None, set()
-        for _ in range(MAX_PAGES):
-            url = f"{self.docs_url}/published?pageSize={PAGE_SIZE}"
-            if token:
-                url += "&pageToken=" + urllib.parse.quote(token, safe="")
-            page = self._get(url)
-            docs.extend(page.get("documents", []))
-            token = page.get("nextPageToken")
-            if not token:
-                return docs
-            if token in seen:
-                raise FetchError("pagination did not advance")
-            seen.add(token)
-        raise FetchError(f"more than {MAX_PAGES} pages of published cards")
-
-    def get_photo(self, uid):
-        return self._get(f"{self.docs_url}/published_photos/{urllib.parse.quote(uid, safe='')}")
-
-
-class FixtureSource:
-    """Saved REST responses: published.json, published.<pageToken>.json,
-    published_photos.<uid>.json."""
-
-    def __init__(self, directory):
-        self.dir = Path(directory)
-
-    def _load(self, name):
-        path = self.dir / name
-        if not path.is_file():
-            raise NotFound(f"fixture {name} not found")
-        return json.loads(path.read_text(encoding="utf-8"))
-
-    def list_published(self):
-        docs, token, seen = [], None, set()
-        while True:
-            name = "published.json" if token is None else f"published.{token}.json"
-            try:
-                page = self._load(name)
-            except NotFound as e:
-                raise FetchError(str(e)) from e
-            docs.extend(page.get("documents", []))
-            token = page.get("nextPageToken")
-            if not token:
-                return docs
-            if token in seen:
-                raise FetchError("pagination did not advance")
-            seen.add(token)
-
-    def get_photo(self, uid):
-        return self._load(f"published_photos.{uid}.json")
-
-
-# --------------------------------------------------------------------------
-# Decoding and validation
-# --------------------------------------------------------------------------
-
-
-def decode_value(v):
-    """Unwrap one Firestore REST value."""
-    if not isinstance(v, dict) or len(v) != 1:
-        raise Invalid("malformed Firestore value")
-    ((kind, val),) = v.items()
-    if kind == "stringValue":
-        if not isinstance(val, str):
-            raise Invalid("malformed stringValue")
-        return val
-    if kind == "booleanValue":
-        if type(val) is not bool:
-            raise Invalid("malformed booleanValue")
-        return val
-    if kind == "integerValue":
-        if not isinstance(val, str) or not re.fullmatch(r"-?[0-9]{1,19}", val):
-            raise Invalid("malformed integerValue")
-        return int(val)
-    if kind == "doubleValue":
-        if type(val) not in (int, float):
-            raise Invalid("malformed doubleValue")
-        return float(val)
-    if kind == "nullValue":
-        return None
-    if kind in ("timestampValue", "referenceValue"):
-        if not isinstance(val, str):
-            raise Invalid(f"malformed {kind}")
-        return val
-    if kind == "bytesValue":
-        if not isinstance(val, str):
-            raise Invalid("malformed bytesValue")
-        try:
-            return base64.b64decode(val, validate=True)
-        except (binascii.Error, ValueError) as e:
-            raise Invalid("bytesValue is not base64") from e
-    if kind == "mapValue":
-        return decode_fields(val)
-    if kind == "arrayValue":
-        if not isinstance(val, dict):
-            raise Invalid("malformed arrayValue")
-        return [decode_value(x) for x in val.get("values", [])]
-    if kind == "geoPointValue":
-        return val
-    raise Invalid(f"unknown value type {kind}")
-
-
-def decode_fields(container):
-    fields = container.get("fields") if isinstance(container, dict) else None
-    if fields is None:
-        return {}
-    if not isinstance(fields, dict):
-        raise Invalid("malformed fields")
-    return {k: decode_value(v) for k, v in fields.items()}
-
-
-def doc_id(doc):
-    name = doc.get("name") if isinstance(doc, dict) else None
-    if not isinstance(name, str) or "/" not in name:
-        raise Invalid("document has no name")
-    return name.rsplit("/", 1)[-1]
-
-
-def _clean_text(key, s):
-    for ch in s:
-        cat = unicodedata.category(ch)
-        if (cat in ("Cc", "Cs") and ch not in "\n\t") or ch in "\ufffe\uffff\ufeff":
-            raise Invalid(f"{key} contains a control character")
 
 
 def validate_card(uid, fields, max_year):
@@ -363,12 +179,6 @@ def validate_photo(doc, photo_rev):
 # --------------------------------------------------------------------------
 
 
-def js(value):
-    """JSON text that is also a valid YAML flow scalar."""
-    text = json.dumps(value, ensure_ascii=False)
-    return text.replace("\u0085", "\\u0085").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
-
-
 def render_card(card, has_photo):
     values = {
         "name": card["name"],
@@ -396,27 +206,9 @@ def render_card(card, has_photo):
     return "\n".join(lines) + "\n"
 
 
-_FM_RE = re.compile(r"\A---\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n|\Z)", re.S)
-_UID_LINE = re.compile(r"^uid:[ \t]*(.+?)[ \t]*$", re.M)
-
-
 def frontmatter_uid(text):
     """The `uid` of a synced file, or None for a hand-written one."""
-    m = _FM_RE.match(text)
-    if not m:
-        return None
-    um = _UID_LINE.search(m.group(1))
-    if not um:
-        return None
-    raw = um.group(1)
-    if raw.startswith('"'):
-        try:
-            val = json.loads(raw)
-        except ValueError:
-            return None
-    else:
-        val = raw.strip("'\"")
-    return val if isinstance(val, str) and val else None
+    return frontmatter_value(text, "uid")
 
 
 class Tree:
@@ -460,30 +252,21 @@ class Tree:
         return hashlib.sha256(path.read_bytes()).hexdigest()[:16]
 
 
-def write_atomic(path, data):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(path.name + ".tmp")
-    try:
-        tmp.write_bytes(data)
-        os.replace(tmp, path)
-    finally:
-        if tmp.exists():
-            tmp.unlink()
-
-
 # --------------------------------------------------------------------------
 # The sync
 # --------------------------------------------------------------------------
 
 
-def run(source, tree, allow_shrink, dry_run, today_year):
-    docs = source.list_published()
+def plan_cards(docs, source, tree, allow_shrink, today_year):
+    """The plan for the two team folders, from the listed `published` documents.
+    Fetches the photos that differ from the repo; writes nothing."""
+    plan = Plan("card")
+    skipped = plan.skipped  # (uid, reason)
 
     # 1. Decode and validate every document in memory.
     published_ids = set()
     claims = {}  # slug -> [uid] over every document that names a well-formed slug
     cards = {}
-    skipped = []  # (uid, reason)
     for doc in docs:
         try:
             uid = doc_id(doc)
@@ -513,17 +296,17 @@ def run(source, tree, allow_shrink, dry_run, today_year):
     existing = tree.scan()  # [(slug, uid|None)]
     synced = [(slug, uid) for slug, uid in existing if uid]
 
-    # 3. Guards, all before the first write.
+    # 3. Guards, before anything is planned.
     # An empty collection is what a wrong project or an emptied database looks
     # like, so it never empties the roster by itself. It is also what the take
     # down of the last card looks like: only an explicit --allow-shrink accepts it.
     if not published_ids and synced and not allow_shrink:
-        annotate("error", f"Firestore returned 0 published cards while {len(synced)} synced file(s) exist; refusing to delete them (rerun with --allow-shrink if the last card was taken down on purpose)")
-        return 1
+        plan.refused = f"Firestore returned 0 published cards while {len(synced)} synced file(s) exist; refusing to delete them (rerun with --allow-shrink if the last card was taken down on purpose)"
+        return plan
     removals = [(slug, uid) for slug, uid in synced if uid not in published_ids]
     if len(removals) > MAX_REMOVALS and not allow_shrink:
-        annotate("error", f"{len(removals)} synced cards would be removed (limit {MAX_REMOVALS}); rerun with --allow-shrink if this is intended")
-        return 1
+        plan.refused = f"{len(removals)} synced cards would be removed (limit {MAX_REMOVALS}); rerun with --allow-shrink if this is intended"
+        return plan
 
     # 4. Photos: fetch only what differs from the file in the repo.
     photos = {}  # uid -> bytes
@@ -532,7 +315,7 @@ def run(source, tree, allow_shrink, dry_run, today_year):
         if not card["photoRev"] or tree.photo_rev(card["slug"]) == card["photoRev"]:
             continue
         try:
-            photos[uid] = validate_photo(source.get_photo(uid), card["photoRev"])
+            photos[uid] = validate_photo(source.get(f"published_photos/{uid}"), card["photoRev"])
         except NotFound:
             del cards[uid]
             skipped.append((uid, "photoRev is set but the photo document does not exist"))
@@ -593,26 +376,39 @@ def run(source, tree, allow_shrink, dry_run, today_year):
             deletes.append(("delete", f"src/content/team/{slug}.md", lambda p=tree.md(slug): p.unlink()))
         if slug not in photo_targets and tree.jpg(slug).is_file():
             deletes.append(("delete", f"src/assets/team/{slug}.jpg", lambda p=tree.jpg(slug): p.unlink()))
-    ops = deletes + photo_ops + ops
-    removed = len(removals)
+    plan.ops = deletes + photo_ops + ops
 
-    # 7. Report, then write.
-    verb = {"write": "would write" if dry_run else "wrote", "delete": "would delete" if dry_run else "deleted"}
-    for uid, reason in skipped:
-        annotate("warning", f"Skipped card {uid}: {reason}")
-    if not dry_run:
-        for kind, label, fn in ops:
-            fn()
-    for kind, label, fn in ops:
-        print(f"{verb[kind]} {label}")
-
-    prefix = "Dry run — nothing written. " if dry_run else ""
-    if ops:
-        annotate("notice", f"{prefix}Fetched {len(docs)} published card(s): {added} added, {updated} updated, {removed} removed, {unchanged} unchanged")
+    if plan.ops:
+        plan.notice = f"Fetched {len(docs)} published card(s): {added} added, {updated} updated, {len(removals)} removed, {unchanged} unchanged"
     else:
-        annotate("notice", f"{prefix}Fetched {len(docs)} published card(s), no changes")
-    set_output("skipped", len(skipped))
-    return 0
+        plan.notice = f"Fetched {len(docs)} published card(s), no changes"
+    return plan
+
+
+def finish(plans, dry_run):
+    """Report every plan and carry it out. A refused plan writes nothing and
+    makes the run red; the others proceed."""
+    verb = {"write": "would write" if dry_run else "wrote", "delete": "would delete" if dry_run else "deleted"}
+    prefix = "Dry run — nothing written. " if dry_run else ""
+    code = 0
+    for plan in plans:
+        for ident, reason in plan.skipped:
+            annotate("warning", f"Skipped {plan.noun} {ident}: {reason}")
+        if plan.refused:
+            annotate("error", plan.refused)
+            code = 1
+            continue
+        if not dry_run:
+            for kind, label, fn in plan.ops:
+                fn()
+        for kind, label, fn in plan.ops:
+            print(f"{verb[kind]} {label}")
+        annotate("notice", prefix + plan.notice)
+    set_output("skipped", sum(len(plan.skipped) for plan in plans))
+    # Written last: with this line in the outputs the workflow knows that every
+    # plan that was not refused has been carried out in full.
+    set_output("refused", sum(1 for plan in plans if plan.refused))
+    return code
 
 
 def load_project_id(config):
@@ -631,7 +427,7 @@ def main(argv=None):
     ap.add_argument("--dry-run", action="store_true", help="report what would change, write nothing")
     ap.add_argument("--fixture", metavar="DIR", help="read saved REST responses from DIR instead of the network")
     ap.add_argument("--base-url", default=DEFAULT_BASE_URL, help="replace the Firestore host (e.g. the emulator)")
-    ap.add_argument("--allow-shrink", action="store_true", help=f"accept the removal of more than {MAX_REMOVALS} cards, or of the last one")
+    ap.add_argument("--allow-shrink", action="store_true", help=f"accept the removal of more than {MAX_REMOVALS} cards or news posts, or of the last one")
     ap.add_argument("--repo", default=str(Path(__file__).resolve().parent.parent), help="repo root (default: the repo this script sits in)")
     args = ap.parse_args(argv)
 
@@ -648,11 +444,19 @@ def main(argv=None):
         else:
             if not re.match(r"^https?://", args.base_url):
                 raise FetchError("--base-url must start with http:// or https://")
-            source = HttpSource(args.base_url, project_id)
-        return run(source, Tree(repo), args.allow_shrink, args.dry_run, date.today().year + 1)
+            source = HttpSource(args.base_url, project_id, retry_delay=RETRY_DELAY)
+        # Fetch every collection, then plan every kind, all before the first write:
+        # a failed request ends the run with nothing changed.
+        card_docs = source.list("published")
+        # A set of saved responses covers the kinds it holds; the network has them all.
+        news_docs = source.list("news_published") if source.has("news_published") else None
+        plans = [plan_cards(card_docs, source, Tree(repo), args.allow_shrink, date.today().year + 1)]
+        if news_docs is not None:
+            plans.append(sync_news.plan(news_docs, sync_news.NewsTree(repo), args.allow_shrink))
     except FetchError as e:
         annotate("error", f"Members sync failed: {e}")
         return 1
+    return finish(plans, args.dry_run)
 
 
 if __name__ == "__main__":

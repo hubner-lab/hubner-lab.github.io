@@ -1,8 +1,10 @@
 # Members sync
 
-`scripts/members_sync.py`, run by `.github/workflows/members-sync.yml`, copies approved member cards from Firestore into the repo. The site never reads Firebase at runtime: git stays the published truth.
+`scripts/members_sync.py`, run by `.github/workflows/members-sync.yml`, copies what the members portal published from Firestore into the repo: approved member cards, and news posts. The site never reads Firebase at runtime: git stays the published truth.
 
-## What it does
+The job is three files in `scripts/`: `portal_rest.py` (reading Firestore over REST, decoding, writing files; shared), `members_sync.py` (the entry point and the cards) and `sync_news.py` (the news posts). One run fetches every collection first, then plans every kind in memory, then writes: a request that fails ends the run with nothing changed. A kind that a guard refuses writes nothing and makes the run red; the other kind is carried out, committed and deployed.
+
+## What it does with cards
 
 1. Reads the world-readable `published` collection over the Firestore REST API (no credentials; the project id comes from `src/data/firebase-config.json`).
 2. Re-validates every card against the card contract: types, limits, the list of positions, slug `^[a-z0-9]+(-[a-z0-9]+)*$` (at most 48 characters), year range. The contract is 11 fields: `name` (1-80), `role` (0-80, a job title of the person's own, empty for most), `group` (the position: `pi`, `postdoc`, `phd`, `msc`, `undergrad`, `staff`, `visitor` or `alumni`), `bio`, `interests`, `email`, `orcid`, `scholar`, `github`, `yearJoined`, `photoRev`. A photo must be a JPEG, square, 256-1024 px, at most 262144 bytes, and hash to its `photoRev`.
@@ -12,37 +14,48 @@
 
 Ownership: a file with a `uid` in its front matter was written by the sync. It is rewritten when its card changes and deleted (with its photo) when the card is no longer published. A file without `uid` is hand-written and is never deleted; a published card with the same slug takes it over.
 
+## What it does with news posts
+
+1. Reads the world-readable `news_published` collection (the published copy of a post; the working copies in `news`, drafts included, are readable by admins only and the job never asks for them).
+2. Re-validates every post: `title` (one line, 1-120), `date` (`YYYY-MM-DD`, a real day of the calendar, 2000-2099), `summary` (one line, 0-300), `tags` (one line, 0-160, comma-separated), `body` (1-20000, not only white space), `v` equal to 1, `rev` (16 hex), and `slug` `<day>-<words>` (`^[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9]+(-[a-z0-9]+)*$`, at most 80 characters). No control characters anywhere. The list of documents it accepts and refuses is `tests/shared/news-documents.json`.
+3. Writes `src/content/news/<slug>.md`: front matter only, in the order `title`, `date`, `tags`, `summary`, `text`, `post`, `rev`, each value as one line of JSON, and no body. `text` is the text of the post, `post` the id of its document. There is never a `slug` key: Astro would take it as the id of the entry, and the address of a post is the name of its file.
+4. The page of such a post does not pass its text through Markdown. `src/lib/richtext.ts` reads it into paragraphs, lists, bold, italics and links, and `src/components/ui/RichText.astro` writes them; everything else stays the characters that were typed. So a tag, a script or a picture typed into a post is shown as text, and no text can stop the build. A link may lead to `https:`, `http:`, `mailto:` or a path of this site.
+
+Ownership: a file with `post` in its front matter was written by the sync. It is rewritten when its document changes and deleted when the post is no longer published. A file without `post` is hand-written Markdown and is never deleted; a published post with the same slug takes it over. Only files directly in `src/content/news/` with a slug for a name are looked at.
+
 ## Running it by hand
 
 GitHub: Actions, "Sync team cards from the members portal", Run workflow. Inputs:
 
 - `dry_run`: report what would change, write and commit nothing.
-- `allow_shrink`: accept the removal of more than two cards in one run, or of the last card.
+- `allow_shrink`: accept the removal of more than two cards in one run, or of the last card; the same for news posts. It holds for both kinds in that run.
 
 Locally (from the repo root):
 
 - `python3 scripts/members_sync.py --dry-run` reports only.
-- `--fixture DIR` reads saved REST responses instead of the network (`tests/sync/fixtures/`).
+- `--fixture DIR` reads saved REST responses instead of the network (`tests/sync/fixtures/`). A folder of saved responses covers the kinds it holds a first page of (`published.json`, `news_published.json`); the cards are always read.
 - `--base-url http://127.0.0.1:8180` aims it at the Firestore emulator (the port is in `firebase.json`). The project id still comes from `src/data/firebase-config.json`: for the emulator put `{ "projectId": "demo-members" }` there for the run and bring the real file back with `git restore src/data/firebase-config.json`. Never commit the temporary one.
-- `--allow-shrink` accepts more than two removals, and an empty `published` collection. `--repo DIR` targets another tree (the tests use a temporary one).
+- `--allow-shrink` accepts more than two removals, and an empty `published` or `news_published` collection. `--repo DIR` targets another tree (the tests use a temporary one).
 
-Tests: `python3 -m unittest discover -s tests/sync -v`.
+Tests: `python3 -m unittest discover -s tests/sync -v` (the cards in `test_members_sync.py`, the news in `test_news_sync.py`), and `node --test tests/site/richtext.test.mjs` for the text of a post.
 
 ## Annotations
 
 Every path ends in an annotation in the run log and the job summary.
 
 - `notice: members portal not configured`: `src/data/firebase-config.json` does not exist. Nothing was done; exit 0. The file is in the repository since go-live (2026-11-24), so this notice now means it was removed.
-- `notice: Fetched N published card(s): ...` or `..., no changes`: a normal run. With `Dry run` in front, nothing was written.
-- `warning: Skipped card <uid>: <reason>`: that card failed validation (or shares a slug, or its photo failed). Its previous file stays; the other cards are processed. The run ends with a red `flag-skipped` job so it gets looked at.
-- `error: Members sync failed: ...`: Firestore or the network failed after three tries; exit 1.
-- `error: Firestore returned 0 published cards while N synced file(s) exist`: refused; exit 1. Only `allow_shrink` accepts it.
-- `error: N synced cards would be removed (limit 2)`: refused; exit 1. Only `allow_shrink` accepts it.
+- `notice: Fetched N published card(s): ...` or `..., no changes`: a normal run. With `Dry run` in front, nothing was written. `notice: Fetched N published news post(s): ...` is the same line for the news.
+- `warning: Skipped card <uid>: <reason>`: that card failed validation (or shares a slug, or its photo failed). Its previous file stays; the other cards are processed. The run ends with a red `flag-skipped` job so it gets looked at. `warning: Skipped news post <id>: <reason>` is the same for one post.
+- `error: Members sync failed: ...`: Firestore or the network failed after three tries; exit 1, nothing written, of either kind.
+- `error: Firestore returned 0 published cards while N synced file(s) exist`: the cards are refused; exit 1. Only `allow_shrink` accepts it. The same line with `news posts` refuses the news.
+- `error: N synced cards would be removed (limit 2)`: the cards are refused; exit 1. Only `allow_shrink` accepts it. The same line with `news posts` refuses the news.
+
+A refused kind writes nothing. The other kind is carried out: the job commits and deploys it, and the `flag-skipped` job then turns the run red ("kind(s) of document refused by a guard").
 
 ## When a run is red
 
 - **Skipped card.** Read the reason in the warning. Usual causes: a field over its limit, a photo that is not square or does not match `photoRev`, two members with one slug. The member fixes the card and an admin approves it again; the next run picks it up. Nothing needs reverting, the old file was kept.
-- **Refused shrink.** Check `published` in the Firebase console. If the cards were unpublished on purpose, rerun with `allow_shrink`. If not, restore them there. Zero cards with files present means the last card was taken down, the collection was emptied, or the project id is wrong: the job never empties the Team page by itself, so it stays red every hour until someone looks. If the last card was taken down on purpose, rerun once with `allow_shrink`; do not use it before looking.
+- **Refused shrink.** Check `published` (for news: `news_published`) in the Firebase console. If the cards were unpublished on purpose, rerun with `allow_shrink`. If not, restore them there. Zero cards with files present means the last card was taken down, the collection was emptied, or the project id is wrong: the job never empties the Team page by itself, so it stays red every hour until someone looks. If the last card was taken down on purpose, rerun once with `allow_shrink`; do not use it before looking.
 - **Unreachable Firestore.** A Google outage or a wrong `projectId`. Rerun later; nothing was written. A 4xx is not retried.
 - **Push rejected.** The job rebases and pushes once more. If that fails, rerun. The concurrency group `main-writer`, shared with the Scholar job, keeps the two bots from pushing at the same moment; a person pushing in the same second can still cause it.
 
