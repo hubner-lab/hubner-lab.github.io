@@ -3,7 +3,8 @@
 Copy what the members portal published from Firestore into the repo: approved
 member cards (`published`) become src/content/team/<slug>.md and
 src/assets/team/<slug>.jpg; news posts (`news_published`) become
-src/content/news/<slug>.md (scripts/sync_news.py).
+src/content/news/<slug>.md (scripts/sync_news.py); the shared facts
+(`site/facts`) become src/data/site/facts.json (scripts/sync_site.py).
 
 Run by .github/workflows/members-sync.yml (every hour, and by hand). The site itself
 never reads Firebase; this job is the only bridge, so git stays the published
@@ -29,6 +30,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import sync_news  # noqa: E402
+import sync_site  # noqa: E402
 from portal_rest import (  # noqa: E402,F401  (re-exported: the tests and the docs name them here)
     DEFAULT_BASE_URL, HEX16_RE, MAX_PAGES, PAGE_SIZE, RETRY_DELAY, TIMEOUT, TRIES, USER_AGENT,
     FetchError, FixtureSource, HttpSource, Invalid, NotFound, Plan,
@@ -403,7 +405,8 @@ def finish(plans, dry_run):
                 fn()
         for kind, label, fn in plan.ops:
             print(f"{verb[kind]} {label}")
-        annotate("notice", prefix + plan.notice)
+        if plan.notice:
+            annotate("notice", prefix + plan.notice)
     set_output("skipped", sum(len(plan.skipped) for plan in plans))
     # Written last: with this line in the outputs the workflow knows that every
     # plan that was not refused has been carried out in full.
@@ -450,9 +453,17 @@ def main(argv=None):
         card_docs = source.list("published")
         # A set of saved responses covers the kinds it holds; the network has them all.
         news_docs = source.list("news_published") if source.has("news_published") else None
+        # A site document that was never saved does not exist: that is no failure.
+        site_docs = {}
+        for name in sync_site.KINDS:
+            try:
+                site_docs[name] = source.get(f"site/{name}")
+            except NotFound:
+                site_docs[name] = None
         plans = [plan_cards(card_docs, source, Tree(repo), args.allow_shrink, date.today().year + 1)]
         if news_docs is not None:
             plans.append(sync_news.plan(news_docs, sync_news.NewsTree(repo), args.allow_shrink))
+        plans.append(sync_site.plan(site_docs, repo))
     except FetchError as e:
         annotate("error", f"Members sync failed: {e}")
         return 1

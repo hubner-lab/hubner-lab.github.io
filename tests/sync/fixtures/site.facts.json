@@ -1,0 +1,127 @@
+{
+  "name": "projects/demo-members/databases/(default)/documents/site/facts",
+  "fields": {
+    "name": {
+      "stringValue": "Hübner Lab"
+    },
+    "title": {
+      "stringValue": "Hübner Lab | Evolutionary and landscape genomics"
+    },
+    "description": {
+      "stringValue": "Hübner Lab: evolutionary and landscape genomics at Tel-Hai College and Migal."
+    },
+    "nav": {
+      "arrayValue": {
+        "values": [
+          {
+            "stringValue": "Research"
+          },
+          {
+            "stringValue": "Team"
+          },
+          {
+            "stringValue": "Publications"
+          },
+          {
+            "stringValue": "News"
+          },
+          {
+            "stringValue": "Contact"
+          }
+        ]
+      }
+    },
+    "piName": {
+      "stringValue": "Sariel Hübner"
+    },
+    "piTitle": {
+      "stringValue": "Associate Professor"
+    },
+    "piEmail": {
+      "stringValue": "pi@example.org"
+    },
+    "address": {
+      "arrayValue": {
+        "values": [
+          {
+            "stringValue": "Migal – Galilee Research Institute"
+          },
+          {
+            "stringValue": "2 Hamaarag St."
+          },
+          {
+            "stringValue": "Kiryat Shmona 1101600"
+          },
+          {
+            "stringValue": "Israel"
+          }
+        ]
+      }
+    },
+    "city": {
+      "stringValue": "Kiryat Shmona, Israel"
+    },
+    "affiliations": {
+      "arrayValue": {
+        "values": [
+          {
+            "mapValue": {
+              "fields": {
+                "name": {
+                  "stringValue": "Tel-Hai College"
+                },
+                "short": {
+                  "stringValue": ""
+                },
+                "url": {
+                  "stringValue": "https://www.tel-hai.ac.il"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "name": {
+                  "stringValue": "Migal – Galilee Research Institute"
+                },
+                "short": {
+                  "stringValue": "Migal"
+                },
+                "url": {
+                  "stringValue": "https://www.migal.org.il"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "funders": {
+      "arrayValue": {}
+    },
+    "joinEnabled": {
+      "booleanValue": false
+    },
+    "joinTitle": {
+      "stringValue": "Join the lab"
+    },
+    "joinText": {
+      "stringValue": "We welcome enquiries from students and postdocs."
+    },
+    "labAuthors": {
+      "stringValue": ""
+    },
+    "v": {
+      "integerValue": "1"
+    },
+    "rev": {
+      "stringValue": "552ed00de72c3c5f"
+    },
+    "updatedAt": {
+      "timestampValue": "2026-12-01T10:00:00Z"
+    }
+  },
+  "createTime": "2026-12-01T10:00:00Z",
+  "updateTime": "2026-12-01T10:00:00Z"
+}

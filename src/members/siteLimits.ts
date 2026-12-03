@@ -5,6 +5,7 @@
 // through refusedNews() below.
 // Pure functions. The imports carry their extension so that plain Node can load this file.
 import { isDay } from '../lib/feed.ts';
+import { count, hasControl, tidy } from '../lib/plaintext.ts';
 import { slugify } from './limits.ts';
 
 /** The five fields of a news post, in contract order. */
@@ -26,16 +27,7 @@ export const isNewsSlug = (s: unknown): s is string =>
 
 const REV_RE = /^[0-9a-f]{16}$/;
 
-// A control character (other than a new line and a tab), half of a surrogate pair, or one of
-// the three characters no text holds. Built from numbers, so this file holds none of them.
-const range = (from: number, to: number) => `\\u{${from.toString(16)}}-\\u{${to.toString(16)}}`;
-const CONTROL = new RegExp(`[${range(0, 8)}${range(11, 31)}${range(127, 159)}${range(0xfeff, 0xfeff)}${range(0xfffe, 0xffff)}]|\\p{Cs}`, 'u');
-
-/** Characters as the sync job counts them: a letter outside the basic plane is one, not two. */
-const count = (s: string) => [...s].length;
-
-/** One line as it is stored: composed characters, every run of white space one space, none at the ends. */
-export const tidy = (s: string) => s.normalize('NFC').replace(/\s+/g, ' ').trim();
+export { tidy };
 
 /** "a,  b ,,a" -> "a, b": the tags as one line, each once. */
 export const normalizeTags = (text: string) => [...new Set(text.split(',').map(tidy).filter(Boolean))].join(', ');
@@ -73,7 +65,7 @@ export function validateNews(v: NewsValues, opts: { publish: boolean }): NewsErr
   if (tooLong('body')) e.body = `At most ${NEWS_MAX.body} characters.`;
   else if (opts.publish && v.body.trim() === '') e.body = 'Write the text of the post before publishing it.';
   for (const k of NEWS_KEYS) {
-    if (!e[k] && CONTROL.test(v[k])) e[k] = 'This holds a character that cannot be shown. Delete it and type the text again.';
+    if (!e[k] && hasControl(v[k])) e[k] = 'This holds a character that cannot be shown. Delete it and type the text again.';
   }
   return e;
 }
@@ -91,7 +83,7 @@ export function refusedNews(doc: Record<string, unknown>): string | null {
     if (typeof val !== 'string') return `${key} is not a string`;
     if (count(val) > NEWS_MAX[key] || (key === 'title' && count(val) < 1)) return `${key} length outside its limits`;
     if (/[\n\r\t]/.test(val)) return `${key} is more than one line`;
-    if (CONTROL.test(val)) return `${key} contains a control character`;
+    if (hasControl(val)) return `${key} contains a control character`;
   }
   if (tidy(doc.title as string) === '') return 'title is empty';
   if (!isNewsDay(doc.date)) return 'date is not a day of the calendar the site accepts';
@@ -99,7 +91,7 @@ export function refusedNews(doc: Record<string, unknown>): string | null {
   if (typeof body !== 'string') return 'body is not a string';
   if (count(body) < 1 || count(body) > NEWS_MAX.body) return 'body length outside its limits';
   const text = normalizeBody(body);
-  if (CONTROL.test(text)) return 'body contains a control character';
+  if (hasControl(text)) return 'body contains a control character';
   if (text.trim() === '') return 'body is empty';
   return null;
 }

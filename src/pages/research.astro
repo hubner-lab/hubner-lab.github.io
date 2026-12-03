@@ -18,6 +18,7 @@ import SectionHeader from '../components/ui/SectionHeader.astro';
 import speciation from '../assets/research/speciation.png';
 import adaptation from '../assets/research/adaptation.png';
 import domestication from '../assets/research/domestication.png';
+import { site } from '../site.config';
 
 /** The species the lab works with: the common name, and the Latin name where the lab gives one. */
 const systems: { name: string; latin?: string }[] = [
@@ -31,7 +32,7 @@ const systems: { name: string; latin?: string }[] = [
 ];
 ---
 
-<Base title="Research" description="Research areas of the Hübner Lab: speciation, adaptation, and domestication genomics.">
+<Base title="Research" description={`Research areas of the ${site.name}: speciation, adaptation, and domestication genomics.`}>
   <section class="intro">
     {/* The animation fades into the page below it. It is decoration: the visitor's pointer
         and a screen reader pass through it, and without a script, which draws it, it takes no

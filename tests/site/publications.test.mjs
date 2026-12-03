@@ -13,7 +13,7 @@ import {
   authorPieces, authorsText, citationsLabel, doiFromUrl, foldAuthors, foldLine, foldText, groupByYear, isPreprint,
   labMatcher, matchesTerms, nameKey, paperLink, searchFold, searchTerms, splitAuthors, toPaper, totals, yearCounts,
 } from '../../src/lib/publications.ts';
-import { site } from '../../src/site.config.ts';
+import { defaults, site } from '../../src/site.config.ts';
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 
@@ -305,7 +305,10 @@ test('data: every record becomes a paper with a year, a title and at least one a
 test('data: the PI is recognised under every spelling the records use', () => {
   // The surname of the PI, accents off. An author with that surname who is not matched means a
   // new spelling: add it to `pi.spellings` in src/site.config.ts.
-  const surname = nameKey(site.pi.name).split(' ').pop();
+  // The name is the repository's own (`defaults`), which the spellings belong to: the name an
+  // admin types in the Site tab is shown on the pages, and a name typed there must never make
+  // this test, and with it the update job, fail.
+  const surname = nameKey(defaults.pi.name).split(' ').pop();
   const missed = new Set();
   let bold = 0;
   for (const p of papers) {

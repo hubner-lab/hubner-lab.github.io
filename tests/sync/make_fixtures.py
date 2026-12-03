@@ -2,7 +2,8 @@
 
 `python3 tests/sync/make_fixtures.py` regenerates tests/sync/fixtures/ (the
 committed base set: four cards over two pages, two with photos, one of them
-still in the old 16-field shape; and three news posts over two pages). The
+still in the old 16-field shape; three news posts over two pages; and the
+shared facts). The
 tests import `build()` and `build_news()` and write their own variants into
 temporary directories.
 """
@@ -44,6 +45,10 @@ def enc(value):
         return {"integerValue": str(value)}
     if isinstance(value, bytes):
         return {"bytesValue": base64.b64encode(value).decode()}
+    if isinstance(value, list):
+        return {"arrayValue": {"values": [enc(v) for v in value]} if value else {}}
+    if isinstance(value, dict):
+        return {"mapValue": {"fields": {k: enc(v) for k, v in value.items()}}}
     return {"stringValue": value}
 
 
@@ -180,8 +185,56 @@ def build_news(directory, specs=None, pages=None):
         (directory / name).write_text(json.dumps(body, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
+# ---------------------------------------------------------------------------
+# Site documents: `site/facts`
+# ---------------------------------------------------------------------------
+
+
+def base_facts():
+    """The content of site/facts as the form writes it (without v, rev and the time)."""
+    return {
+        "name": "Hübner Lab",
+        "title": "Hübner Lab | Evolutionary and landscape genomics",
+        "description": "Hübner Lab: evolutionary and landscape genomics at Tel-Hai College and Migal.",
+        "nav": ["Research", "Team", "Publications", "News", "Contact"],
+        "piName": "Sariel Hübner", "piTitle": "Associate Professor", "piEmail": "pi@example.org",
+        "address": ["Migal – Galilee Research Institute", "2 Hamaarag St.", "Kiryat Shmona 1101600", "Israel"],
+        "city": "Kiryat Shmona, Israel",
+        "affiliations": [
+            {"name": "Tel-Hai College", "short": "", "url": "https://www.tel-hai.ac.il"},
+            {"name": "Migal – Galilee Research Institute", "short": "Migal", "url": "https://www.migal.org.il"},
+        ],
+        "funders": [],
+        "joinEnabled": False, "joinTitle": "Join the lab", "joinText": "We welcome enquiries from students and postdocs.",
+        "labAuthors": "",
+    }
+
+
+def site_doc(name, content, **over):
+    """The saved response for the document site/<name>. `over` replaces any field,
+    `v` and `rev` included; a key given as None is left out."""
+    fields = {**content, "v": 1, "rev": rev_of(content), **over}
+    encoded = {k: enc(v) for k, v in fields.items() if v is not None}
+    encoded["updatedAt"] = {"timestampValue": "2026-12-01T10:00:00Z"}
+    return {"name": f"{DOCS}/site/{name}", "fields": encoded,
+            "createTime": "2026-12-01T10:00:00Z", "updateTime": "2026-12-01T10:00:00Z"}
+
+
+def build_site(directory, **docs):
+    """Write site.<name>.json for every document given (`facts=...`); a name given
+    as None, or not given, has no file: the document does not exist."""
+    directory = Path(directory)
+    directory.mkdir(parents=True, exist_ok=True)
+    for old in directory.glob("site.*.json"):
+        old.unlink()
+    for name, doc in docs.items():
+        if doc is not None:
+            (directory / f"site.{name}.json").write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
 if __name__ == "__main__":
     out = Path(__file__).resolve().parent / "fixtures"
     build(out)
     build_news(out)
+    build_site(out, facts=site_doc("facts", base_facts()))
     print(f"wrote {len(list(out.glob('*.json')))} fixture files to {out}", file=sys.stderr)

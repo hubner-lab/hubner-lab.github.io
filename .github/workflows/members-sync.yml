@@ -1,7 +1,7 @@
 name: Sync team cards from the members portal
 
-# Copies what the members portal published into the repository: team cards and
-# news posts. Every hour, and by hand (see docs/members-sync.md). A scheduled
+# Copies what the members portal published into the repository: team cards,
+# news posts and the shared facts. Every hour, and by hand (see docs/members-sync.md). A scheduled
 # run has no inputs: it writes, and it never accepts a shrink.
 on:
   schedule:
@@ -48,8 +48,8 @@ jobs:
         run: |
           # git add stops on a path that matches nothing, and src/assets/team
           # does not exist until the first card with a photo has been synced.
-          mkdir -p src/content/team src/assets/team src/content/news
-          git add --all -- src/content/team src/assets/team src/content/news
+          mkdir -p src/content/team src/assets/team src/content/news src/data/site
+          git add --all -- src/content/team src/assets/team src/content/news src/data/site
           if git diff --cached --quiet; then echo "staged=false" >> "$GITHUB_OUTPUT"; else echo "staged=true" >> "$GITHUB_OUTPUT"; fi
 
       # The check before the commit: what the portal sent must build and pass

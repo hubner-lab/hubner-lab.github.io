@@ -9,6 +9,7 @@ import TeamCard from '../components/TeamCard.astro';
 import SectionHeader from '../components/ui/SectionHeader.astro';
 import { getCollection } from 'astro:content';
 import { buildTeam } from '../lib/team';
+import { site } from '../site.config';
 
 const { pis, current, alumni } = buildTeam(await getCollection('team'));
 const groups = [
@@ -17,7 +18,7 @@ const groups = [
 ].filter((group) => group.people.length > 0);
 ---
 
-<Base title="Team" description="Meet the Hübner Lab team at Tel-Hai College and Migal.">
+<Base title="Team" description={`Meet the ${site.name} team at Tel-Hai College and Migal.`}>
   <div class="wrap">
     <SectionHeader
       as="h1"

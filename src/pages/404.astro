@@ -6,7 +6,7 @@ import Button from '../components/ui/Button.astro';
 import { site } from '../site.config';
 ---
 
-<Base title="Page not found" description="This address has no page on the Hübner Lab website." notFound>
+<Base title="Page not found" description={`This address has no page on the ${site.name} website.`} notFound>
   <div class="wrap not-found">
     <SectionHeader
       as="h1"

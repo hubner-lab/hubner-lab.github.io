@@ -36,7 +36,7 @@ const filters = [
 const scholar = `https://scholar.google.com/citations?user=${site.pi.scholar}`;
 ---
 
-<Base title="Publications" description="Articles and preprints from the Hübner Lab, with links to the papers.">
+<Base title="Publications" description={`Articles and preprints from the ${site.name}, with links to the papers.`}>
   <div class="wrap">
     <SectionHeader as="h1" eyebrow="Publications" title="Publications" class="head reveal">
       <Fragment slot="lead">

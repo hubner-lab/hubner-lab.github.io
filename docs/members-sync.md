@@ -1,8 +1,8 @@
 # Members sync
 
-`scripts/members_sync.py`, run by `.github/workflows/members-sync.yml`, copies what the members portal published from Firestore into the repo: approved member cards, and news posts. The site never reads Firebase at runtime: git stays the published truth.
+`scripts/members_sync.py`, run by `.github/workflows/members-sync.yml`, copies what the members portal published from Firestore into the repo: approved member cards, news posts, and the facts the pages share. The site never reads Firebase at runtime: git stays the published truth.
 
-The job is three files in `scripts/`: `portal_rest.py` (reading Firestore over REST, decoding, writing files; shared), `members_sync.py` (the entry point and the cards) and `sync_news.py` (the news posts). One run fetches every collection first, then plans every kind in memory, then writes: a request that fails ends the run with nothing changed. A kind that a guard refuses writes nothing and makes the run red; the other kind is carried out, committed and deployed.
+The job is four files in `scripts/`: `portal_rest.py` (reading Firestore over REST, decoding, writing files; shared), `members_sync.py` (the entry point and the cards), `sync_news.py` (the news posts) and `sync_site.py` (the shared facts). One run fetches every collection first, then plans every kind in memory, then writes: a request that fails ends the run with nothing changed. A kind that a guard refuses writes nothing and makes the run red; the other kind is carried out, committed and deployed.
 
 ## What it does with cards
 
@@ -23,6 +23,15 @@ Ownership: a file with a `uid` in its front matter was written by the sync. It i
 
 Ownership: a file with `post` in its front matter was written by the sync. It is rewritten when its document changes and deleted when the post is no longer published. A file without `post` is hand-written Markdown and is never deleted; a published post with the same slug takes it over. Only files directly in `src/content/news/` with a slug for a name are looked at.
 
+## What it does with the shared facts
+
+1. Reads the one document `site/facts` (world-readable; an admin saves it in the Site tab, "Shared facts"). A document that was never saved does not exist: nothing happens then.
+2. Re-validates it with the limits of the form (`src/lib/sitecontent.ts`, `FACTS_MAX`): the name of the lab (40), the title of the home page (70, and it must contain the name), the description (200), five menu labels (20 each), the PI's name and academic title (60 each) and email, 1-6 address lines (80 each), town and country (60), 1-4 institutes and 0-8 funders (a name of 80, a short name of 40, a link that is an `http(s)` address with a host name), the "Join us" switch with its heading (60) and text (300), and up to 40 names of lab authors on one comma-separated line. The list of documents it accepts and refuses is `tests/shared/facts-documents.json`.
+3. Writes `src/data/site/facts.json`: the fifteen facts, tidied, with `v` and `rev`, keys sorted, no time of any kind, so the same document always gives the same bytes.
+4. The site reads that file when it is built: `src/site.config.ts` lays it over the repository's own values field by field (`withFacts`). A field that does not pass its check keeps the repository's value; the menu keeps its addresses and takes only the labels. A missing or unreadable file changes nothing.
+
+The file belongs to the job as a whole. It is never deleted, also when the document is gone: to go back to the repository's values, delete the file by hand in a commit and the document in the Firebase console. A document that fails its check leaves the file as it was and ends the run with a red `flag-skipped` job (`warning: Skipped site document site/facts: <reason>`).
+
 ## Running it by hand
 
 GitHub: Actions, "Sync team cards from the members portal", Run workflow. Inputs:
@@ -33,11 +42,11 @@ GitHub: Actions, "Sync team cards from the members portal", Run workflow. Inputs
 Locally (from the repo root):
 
 - `python3 scripts/members_sync.py --dry-run` reports only.
-- `--fixture DIR` reads saved REST responses instead of the network (`tests/sync/fixtures/`). A folder of saved responses covers the kinds it holds a first page of (`published.json`, `news_published.json`); the cards are always read.
+- `--fixture DIR` reads saved REST responses instead of the network (`tests/sync/fixtures/`). A folder of saved responses covers the kinds it holds a first page of (`published.json`, `news_published.json`); the cards are always read, and a site document is read when its file is there (`site.facts.json`).
 - `--base-url http://127.0.0.1:8180` aims it at the Firestore emulator (the port is in `firebase.json`). The project id still comes from `src/data/firebase-config.json`: for the emulator put `{ "projectId": "demo-members" }` there for the run and bring the real file back with `git restore src/data/firebase-config.json`. Never commit the temporary one.
 - `--allow-shrink` accepts more than two removals, and an empty `published` or `news_published` collection. `--repo DIR` targets another tree (the tests use a temporary one).
 
-Tests: `python3 -m unittest discover -s tests/sync -v` (the cards in `test_members_sync.py`, the news in `test_news_sync.py`), and `node --test tests/site/richtext.test.mjs` for the text of a post.
+Tests: `python3 -m unittest discover -s tests/sync -v` (the cards in `test_members_sync.py`, the news in `test_news_sync.py`, the facts in `test_site_sync.py`), `node --test tests/site/richtext.test.mjs` for the text of a post, and `node --test tests/site/sitecontent.test.mjs` for how the site reads the facts file.
 
 ## Annotations
 

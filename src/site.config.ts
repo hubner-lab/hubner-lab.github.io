@@ -1,5 +1,16 @@
 // The facts the pages share, in one place: names, links, the address, the switches.
-// Plain data with no imports, so the tests can read it in Node as well as the pages in Astro.
+//
+// `defaults` below is what the repository holds. An admin can change most of it in the Site tab
+// of /members ("Shared facts"): the sync job writes what was saved to src/data/site/facts.json,
+// and `site`, which every page reads, is `defaults` with that file laid over it, field by field
+// (src/lib/sitecontent.ts). Without the file, or for a field of it that does not pass its check,
+// the value below stands. What the form does not hold stays here alone: the address of the site,
+// the time zone, the addresses of the menu, the PI's Scholar id and spellings, the map, the
+// theme colours and the social image.
+// The two imports carry their extension and read no Astro module, so the tests and the scripts
+// load this file in plain Node as well as the pages do in Astro.
+import { readGenerated } from './lib/generated.ts';
+import { withFacts } from './lib/sitecontent.ts';
 
 export interface NavLink {
   href: string;
@@ -68,7 +79,8 @@ export interface SiteConfig {
   socialImage: { path: string; width: number; height: number; alt: string };
 }
 
-export const site: SiteConfig = {
+/** What the repository holds: the value of every fact until the form says otherwise. */
+export const defaults: SiteConfig = {
   name: 'Hübner Lab',
   title: 'Hübner Lab | Evolutionary and landscape genomics',
   description: 'Hübner Lab — evolutionary and landscape genomics at Tel-Hai College and Migal.',
@@ -130,3 +142,6 @@ export const site: SiteConfig = {
     alt: 'Hübner Lab: evolutionary and landscape genomics',
   },
 };
+
+/** The facts the pages show: the defaults, with what an admin saved in the Site tab laid over them. */
+export const site: SiteConfig = withFacts(defaults, readGenerated('facts'));

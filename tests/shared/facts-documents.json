@@ -1,0 +1,981 @@
+{
+  "note": "Documents of site/facts that the sync job accepts and refuses (tests/sync/test_site_sync.py), and that the site's own check (checkFacts in src/lib/sitecontent.ts, tests/site/sitecontent.test.mjs) must judge the same way. A case is the base document with the keys of `set` replaced and the keys of `drop` removed. A value {\"repeat\": [unit, n]} stands for the unit written n times.",
+  "base": {
+    "name": "H\u00fcbner Lab",
+    "title": "H\u00fcbner Lab | Evolutionary and landscape genomics",
+    "description": "H\u00fcbner Lab: evolutionary and landscape genomics at Tel-Hai College and Migal.",
+    "nav": [
+      "Research",
+      "Team",
+      "Publications",
+      "News",
+      "Contact"
+    ],
+    "piName": "Sariel H\u00fcbner",
+    "piTitle": "Associate Professor",
+    "piEmail": "pi@example.org",
+    "address": [
+      "Migal \u2013 Galilee Research Institute",
+      "2 Hamaarag St.",
+      "Kiryat Shmona 1101600",
+      "Israel"
+    ],
+    "city": "Kiryat Shmona, Israel",
+    "affiliations": [
+      {
+        "name": "Tel-Hai College",
+        "short": "",
+        "url": "https://www.tel-hai.ac.il"
+      },
+      {
+        "name": "Migal \u2013 Galilee Research Institute",
+        "short": "Migal",
+        "url": "https://www.migal.org.il/"
+      }
+    ],
+    "funders": [],
+    "joinEnabled": false,
+    "joinTitle": "Join the lab",
+    "joinText": "We welcome enquiries from students and postdocs.",
+    "labAuthors": "",
+    "v": 1,
+    "rev": "0123456789abcdef"
+  },
+  "accepted": [
+    {
+      "name": "the base document",
+      "set": {}
+    },
+    {
+      "name": "a name of 40 characters, repeated in the title",
+      "set": {
+        "name": {
+          "repeat": [
+            "n",
+            40
+          ]
+        },
+        "title": {
+          "repeat": [
+            "n",
+            40
+          ]
+        }
+      }
+    },
+    {
+      "name": "a title of 70 characters",
+      "set": {
+        "title": {
+          "repeat": [
+            "H\u00fcbner Lab ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+            1
+          ]
+        }
+      }
+    },
+    {
+      "name": "a description of 200 characters",
+      "set": {
+        "description": {
+          "repeat": [
+            "d",
+            200
+          ]
+        }
+      }
+    },
+    {
+      "name": "menu labels of 20 characters",
+      "set": {
+        "nav": [
+          {
+            "repeat": [
+              "a",
+              20
+            ]
+          },
+          "Team",
+          "Papers",
+          "News",
+          "Contact us"
+        ]
+      }
+    },
+    {
+      "name": "menu labels in another language",
+      "set": {
+        "nav": [
+          "\u05de\u05d7\u05e7\u05e8",
+          "\u05e6\u05d5\u05d5\u05ea",
+          "\u05e4\u05e8\u05e1\u05d5\u05de\u05d9\u05dd",
+          "\u05d7\u05d3\u05e9\u05d5\u05ea",
+          "\u05e7\u05e9\u05e8"
+        ]
+      }
+    },
+    {
+      "name": "an address of one line",
+      "set": {
+        "address": [
+          "Kiryat Shmona"
+        ]
+      }
+    },
+    {
+      "name": "an address of six lines of 80 characters",
+      "set": {
+        "address": [
+          {
+            "repeat": [
+              "a",
+              80
+            ]
+          },
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ]
+      }
+    },
+    {
+      "name": "one institute without a short name or a link",
+      "set": {
+        "affiliations": [
+          {
+            "name": "Tel-Hai College",
+            "short": "",
+            "url": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "four institutes",
+      "set": {
+        "affiliations": [
+          {
+            "name": "A",
+            "short": "",
+            "url": "https://www.tel-hai.ac.il"
+          },
+          {
+            "name": "B",
+            "short": "",
+            "url": "https://www.tel-hai.ac.il"
+          },
+          {
+            "name": "C",
+            "short": "",
+            "url": "https://www.tel-hai.ac.il"
+          },
+          {
+            "name": "D",
+            "short": "",
+            "url": "https://www.tel-hai.ac.il"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an institute without the optional keys",
+      "set": {
+        "affiliations": [
+          {
+            "name": "Tel-Hai College"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a link with a port and a path",
+      "set": {
+        "affiliations": [
+          {
+            "name": "Tel-Hai College",
+            "short": "",
+            "url": "http://sub.example.org:8080/a/b?c=d&e=f#g"
+          }
+        ]
+      }
+    },
+    {
+      "name": "eight funders",
+      "set": {
+        "funders": [
+          {
+            "name": "Funder 0",
+            "short": "",
+            "url": "https://example.org/"
+          },
+          {
+            "name": "Funder 1",
+            "short": "",
+            "url": "https://example.org/"
+          },
+          {
+            "name": "Funder 2",
+            "short": "",
+            "url": "https://example.org/"
+          },
+          {
+            "name": "Funder 3",
+            "short": "",
+            "url": "https://example.org/"
+          },
+          {
+            "name": "Funder 4",
+            "short": "",
+            "url": "https://example.org/"
+          },
+          {
+            "name": "Funder 5",
+            "short": "",
+            "url": "https://example.org/"
+          },
+          {
+            "name": "Funder 6",
+            "short": "",
+            "url": "https://example.org/"
+          },
+          {
+            "name": "Funder 7",
+            "short": "",
+            "url": "https://example.org/"
+          }
+        ]
+      }
+    },
+    {
+      "name": "the band switched on",
+      "set": {
+        "joinEnabled": true
+      }
+    },
+    {
+      "name": "a band text of 300 characters",
+      "set": {
+        "joinText": {
+          "repeat": [
+            "j",
+            300
+          ]
+        }
+      }
+    },
+    {
+      "name": "forty names of lab authors",
+      "set": {
+        "labAuthors": {
+          "repeat": [
+            "Name Number0, Name Number1, Name Number2, Name Number3, Name Number4, Name Number5, Name Number6, Name Number7, Name Number8, Name Number9, Name Number10, Name Number11, Name Number12, Name Number13, Name Number14, Name Number15, Name Number16, Name Number17, Name Number18, Name Number19, Name Number20, Name Number21, Name Number22, Name Number23, Name Number24, Name Number25, Name Number26, Name Number27, Name Number28, Name Number29, Name Number30, Name Number31, Name Number32, Name Number33, Name Number34, Name Number35, Name Number36, Name Number37, Name Number38, Name Number39",
+            1
+          ]
+        }
+      }
+    },
+    {
+      "name": "lab authors with empty places between the commas",
+      "set": {
+        "labAuthors": " Jane Doe ,, John Roe , "
+      }
+    },
+    {
+      "name": "an email with dots, a plus and a long domain",
+      "set": {
+        "piEmail": "first.last+lab@mail.tel-hai.ac.il"
+      }
+    },
+    {
+      "name": "a line with markup in it",
+      "set": {
+        "joinText": "<script>alert(1)</script> & \"quotes\" 'single' {braces}"
+      }
+    },
+    {
+      "name": "a line with space around it and inside it",
+      "set": {
+        "city": "  Kiryat   Shmona,  Israel  "
+      }
+    }
+  ],
+  "refused": [
+    {
+      "name": "no name",
+      "set": {
+        "name": ""
+      }
+    },
+    {
+      "name": "a name of spaces",
+      "set": {
+        "name": "   "
+      }
+    },
+    {
+      "name": "a name of 41 characters",
+      "set": {
+        "name": {
+          "repeat": [
+            "n",
+            41
+          ]
+        },
+        "title": {
+          "repeat": [
+            "n",
+            41
+          ]
+        }
+      }
+    },
+    {
+      "name": "a name of two lines",
+      "set": {
+        "name": "H\u00fcbner\nLab"
+      }
+    },
+    {
+      "name": "a name that is a number",
+      "set": {
+        "name": 7
+      }
+    },
+    {
+      "name": "a missing name",
+      "set": {},
+      "drop": [
+        "name"
+      ]
+    },
+    {
+      "name": "a title of 71 characters",
+      "set": {
+        "title": {
+          "repeat": [
+            "H\u00fcbner Lab tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+            1
+          ]
+        }
+      }
+    },
+    {
+      "name": "a title without the name of the lab",
+      "set": {
+        "title": "Evolutionary and landscape genomics"
+      }
+    },
+    {
+      "name": "a title with the name spelled another way",
+      "set": {
+        "title": "Hubner Lab | Genomics"
+      }
+    },
+    {
+      "name": "no description",
+      "set": {
+        "description": ""
+      }
+    },
+    {
+      "name": "a description of 201 characters",
+      "set": {
+        "description": {
+          "repeat": [
+            "d",
+            201
+          ]
+        }
+      }
+    },
+    {
+      "name": "a description with a control character",
+      "set": {
+        "description": "bell\u0007"
+      }
+    },
+    {
+      "name": "four menu labels",
+      "set": {
+        "nav": [
+          "Research",
+          "Team",
+          "Publications",
+          "News"
+        ]
+      }
+    },
+    {
+      "name": "six menu labels",
+      "set": {
+        "nav": [
+          "Research",
+          "Team",
+          "Publications",
+          "News",
+          "Contact",
+          "More"
+        ]
+      }
+    },
+    {
+      "name": "an empty menu label",
+      "set": {
+        "nav": [
+          "Research",
+          "",
+          "Publications",
+          "News",
+          "Contact"
+        ]
+      }
+    },
+    {
+      "name": "a menu label of 21 characters",
+      "set": {
+        "nav": [
+          {
+            "repeat": [
+              "a",
+              21
+            ]
+          },
+          "Team",
+          "Publications",
+          "News",
+          "Contact"
+        ]
+      }
+    },
+    {
+      "name": "a menu label that is a link object",
+      "set": {
+        "nav": [
+          {
+            "href": "/x/",
+            "label": "X"
+          },
+          "Team",
+          "Publications",
+          "News",
+          "Contact"
+        ]
+      }
+    },
+    {
+      "name": "the menu as one string",
+      "set": {
+        "nav": "Research, Team, Publications, News, Contact"
+      }
+    },
+    {
+      "name": "no name of the PI",
+      "set": {
+        "piName": ""
+      }
+    },
+    {
+      "name": "a PI name of 61 characters",
+      "set": {
+        "piName": {
+          "repeat": [
+            "p",
+            61
+          ]
+        }
+      }
+    },
+    {
+      "name": "an academic title of 61 characters",
+      "set": {
+        "piTitle": {
+          "repeat": [
+            "p",
+            61
+          ]
+        }
+      }
+    },
+    {
+      "name": "an email without a domain",
+      "set": {
+        "piEmail": "pi@example"
+      }
+    },
+    {
+      "name": "an email with a space",
+      "set": {
+        "piEmail": "pi @example.org"
+      }
+    },
+    {
+      "name": "an email with a name in front",
+      "set": {
+        "piEmail": "PI <pi@example.org>"
+      }
+    },
+    {
+      "name": "an empty email",
+      "set": {
+        "piEmail": ""
+      }
+    },
+    {
+      "name": "an empty address",
+      "set": {
+        "address": []
+      }
+    },
+    {
+      "name": "an address of seven lines",
+      "set": {
+        "address": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ]
+      }
+    },
+    {
+      "name": "an address with an empty line",
+      "set": {
+        "address": [
+          "Migal",
+          "",
+          "Israel"
+        ]
+      }
+    },
+    {
+      "name": "an address line of 81 characters",
+      "set": {
+        "address": [
+          {
+            "repeat": [
+              "a",
+              81
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "the address as one string",
+      "set": {
+        "address": "Migal, Kiryat Shmona"
+      }
+    },
+    {
+      "name": "no city",
+      "set": {
+        "city": ""
+      }
+    },
+    {
+      "name": "a city of 61 characters",
+      "set": {
+        "city": {
+          "repeat": [
+            "c",
+            61
+          ]
+        }
+      }
+    },
+    {
+      "name": "no institute",
+      "set": {
+        "affiliations": []
+      }
+    },
+    {
+      "name": "five institutes",
+      "set": {
+        "affiliations": [
+          {
+            "name": "A",
+            "short": "",
+            "url": "https://www.tel-hai.ac.il"
+          },
+          {
+            "name": "B",
+            "short": "",
+            "url": "https://www.tel-hai.ac.il"
+          },
+          {
+            "name": "C",
+            "short": "",
+            "url": "https://www.tel-hai.ac.il"
+          },
+          {
+            "name": "D",
+            "short": "",
+            "url": "https://www.tel-hai.ac.il"
+          },
+          {
+            "name": "E",
+            "short": "",
+            "url": "https://www.tel-hai.ac.il"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an institute without a name",
+      "set": {
+        "affiliations": [
+          {
+            "name": "",
+            "short": "",
+            "url": "https://www.tel-hai.ac.il"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an institute name of 81 characters",
+      "set": {
+        "affiliations": [
+          {
+            "name": {
+              "repeat": [
+                "a",
+                81
+              ]
+            },
+            "short": "",
+            "url": "https://www.tel-hai.ac.il"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a short name of 41 characters",
+      "set": {
+        "affiliations": [
+          {
+            "name": "A",
+            "short": {
+              "repeat": [
+                "s",
+                41
+              ]
+            },
+            "url": "https://www.tel-hai.ac.il"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an institute that is a string",
+      "set": {
+        "affiliations": [
+          "Tel-Hai College"
+        ]
+      }
+    },
+    {
+      "name": "a link that is a script",
+      "set": {
+        "affiliations": [
+          {
+            "name": "Tel-Hai College",
+            "short": "",
+            "url": "javascript:alert(1)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a link without a protocol",
+      "set": {
+        "affiliations": [
+          {
+            "name": "Tel-Hai College",
+            "short": "",
+            "url": "www.tel-hai.ac.il"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a link without a top-level domain",
+      "set": {
+        "affiliations": [
+          {
+            "name": "Tel-Hai College",
+            "short": "",
+            "url": "https://localhost/"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a link with a user name",
+      "set": {
+        "affiliations": [
+          {
+            "name": "Tel-Hai College",
+            "short": "",
+            "url": "https://user@example.org/"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a link with a space",
+      "set": {
+        "affiliations": [
+          {
+            "name": "Tel-Hai College",
+            "short": "",
+            "url": "https://example.org/a b"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a link with a quote",
+      "set": {
+        "affiliations": [
+          {
+            "name": "Tel-Hai College",
+            "short": "",
+            "url": "https://example.org/\"onmouseover=\"x"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a link with a backslash",
+      "set": {
+        "affiliations": [
+          {
+            "name": "Tel-Hai College",
+            "short": "",
+            "url": "https://example.org\\@evil.example/"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a link of more than 200 characters",
+      "set": {
+        "affiliations": [
+          {
+            "name": "Tel-Hai College",
+            "short": "",
+            "url": {
+              "repeat": [
+                "https://example.org/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                1
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "a protocol-relative link",
+      "set": {
+        "funders": [
+          {
+            "name": "Tel-Hai College",
+            "short": "",
+            "url": "//example.org/"
+          }
+        ]
+      }
+    },
+    {
+      "name": "nine funders",
+      "set": {
+        "funders": [
+          {
+            "name": "Funder 0",
+            "short": "",
+            "url": "https://www.tel-hai.ac.il"
+          },
+          {
+            "name": "Funder 1",
+            "short": "",
+            "url": "https://www.tel-hai.ac.il"
+          },
+          {
+            "name": "Funder 2",
+            "short": "",
+            "url": "https://www.tel-hai.ac.il"
+          },
+          {
+            "name": "Funder 3",
+            "short": "",
+            "url": "https://www.tel-hai.ac.il"
+          },
+          {
+            "name": "Funder 4",
+            "short": "",
+            "url": "https://www.tel-hai.ac.il"
+          },
+          {
+            "name": "Funder 5",
+            "short": "",
+            "url": "https://www.tel-hai.ac.il"
+          },
+          {
+            "name": "Funder 6",
+            "short": "",
+            "url": "https://www.tel-hai.ac.il"
+          },
+          {
+            "name": "Funder 7",
+            "short": "",
+            "url": "https://www.tel-hai.ac.il"
+          },
+          {
+            "name": "Funder 8",
+            "short": "",
+            "url": "https://www.tel-hai.ac.il"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a funder without a name",
+      "set": {
+        "funders": [
+          {
+            "name": "",
+            "short": "",
+            "url": "https://www.tel-hai.ac.il"
+          }
+        ]
+      }
+    },
+    {
+      "name": "the switch as text",
+      "set": {
+        "joinEnabled": "true"
+      }
+    },
+    {
+      "name": "a missing switch",
+      "set": {},
+      "drop": [
+        "joinEnabled"
+      ]
+    },
+    {
+      "name": "no band heading",
+      "set": {
+        "joinTitle": ""
+      }
+    },
+    {
+      "name": "a band heading of 61 characters",
+      "set": {
+        "joinTitle": {
+          "repeat": [
+            "j",
+            61
+          ]
+        }
+      }
+    },
+    {
+      "name": "a band text of 301 characters",
+      "set": {
+        "joinText": {
+          "repeat": [
+            "j",
+            301
+          ]
+        }
+      }
+    },
+    {
+      "name": "a band text of two lines",
+      "set": {
+        "joinText": "one\ntwo"
+      }
+    },
+    {
+      "name": "forty-one names of lab authors",
+      "set": {
+        "labAuthors": {
+          "repeat": [
+            "Name Number0, Name Number1, Name Number2, Name Number3, Name Number4, Name Number5, Name Number6, Name Number7, Name Number8, Name Number9, Name Number10, Name Number11, Name Number12, Name Number13, Name Number14, Name Number15, Name Number16, Name Number17, Name Number18, Name Number19, Name Number20, Name Number21, Name Number22, Name Number23, Name Number24, Name Number25, Name Number26, Name Number27, Name Number28, Name Number29, Name Number30, Name Number31, Name Number32, Name Number33, Name Number34, Name Number35, Name Number36, Name Number37, Name Number38, Name Number39, Name Number40",
+            1
+          ]
+        }
+      }
+    },
+    {
+      "name": "a lab author name of 81 characters",
+      "set": {
+        "labAuthors": {
+          "repeat": [
+            "a",
+            81
+          ]
+        }
+      }
+    },
+    {
+      "name": "lab authors of more than 1500 characters",
+      "set": {
+        "labAuthors": {
+          "repeat": [
+            "a, ",
+            501
+          ]
+        }
+      }
+    },
+    {
+      "name": "lab authors as a list",
+      "set": {
+        "labAuthors": [
+          "Jane Doe"
+        ]
+      }
+    },
+    {
+      "name": "lab authors of two lines",
+      "set": {
+        "labAuthors": "Jane Doe\nJohn Roe"
+      }
+    },
+    {
+      "name": "version 2",
+      "set": {
+        "v": 2
+      }
+    },
+    {
+      "name": "a missing version",
+      "set": {},
+      "drop": [
+        "v"
+      ]
+    },
+    {
+      "name": "a rev that is not hex",
+      "set": {
+        "rev": "0123456789abcdeg"
+      }
+    },
+    {
+      "name": "a missing rev",
+      "set": {},
+      "drop": [
+        "rev"
+      ]
+    }
+  ]
+}
