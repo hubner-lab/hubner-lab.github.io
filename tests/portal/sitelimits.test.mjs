@@ -15,7 +15,7 @@ import {
   normalizeBody, normalizeTags, refusedNews, tidy, validateNews,
 } from '../../src/members/siteLimits.ts';
 
-import { FACTS_KEYS, FACTS_MAX, NAV_COUNT } from '../../src/lib/sitecontent.ts';
+import { FACTS_KEYS, FACTS_MAX, NAV_COUNT, TEXTS_KEYS, TEXTS_MAX } from '../../src/lib/sitecontent.ts';
 
 const source = (rel) => readFileSync(new URL(`../../${rel}`, import.meta.url), 'utf8');
 const ch = (code) => String.fromCharCode(code);
@@ -108,6 +108,38 @@ test('the limits of the shared facts are the same in the form, the rules and the
   const inJob = /^ORG_URL_RE = re\.compile\(r\"\"\"(.+)\"\"\"\)$/m.exec(sync);
   assert.ok(inForm && inJob, 'ORG_URL_RE is not written as this test expects');
   assert.equal(inForm[1], inJob[1], 'the pattern of a link differs between sitecontent.ts and sync_site.py');
+});
+
+test('the limits of the page texts are the same in the form, the rules and the sync job', () => {
+  const rules = source('firebase/firestore.rules');
+  const sync = source('scripts/sync_site.py');
+  const form = source('src/lib/sitecontent.ts');
+
+  const block = /^TEXTS_MAX = \{([^}]+)\}$/m.exec(sync);
+  assert.ok(block, 'sync_site.py has no TEXTS_MAX');
+  assert.deepEqual(Object.fromEntries([...block[1].matchAll(/"(\w+)": (\d+)/g)].map((m) => [m[1], Number(m[2])])), { ...TEXTS_MAX });
+  const keysInSync = /^TEXTS_KEYS = \(([^)]+)\)$/m.exec(sync);
+  assert.deepEqual([...keysInSync[1].matchAll(/"(\w+)"/g)].map((m) => m[1]), [...TEXTS_KEYS]);
+
+  const start = rules.indexOf('function validTexts(d)');
+  const body = rules.slice(start, rules.indexOf('}', rules.indexOf('d.systems.size() <=', start)));
+  for (const key of ['heroTitle', 'heroTag', 'missionTitle', 'missionText', 'researchTitle', 'researchLead']) {
+    const found = new RegExp(`one\\(d\\.${key}, '\\[\\^\\\\\\\\n\\\\\\\\r\\\\\\\\t\\]\\{1,(\\d+)\\}'\\)`).exec(body);
+    assert.ok(found, `firestore.rules: validTexts does not hold ${key} as this test expects`);
+    assert.equal(Number(found[1]), TEXTS_MAX[key], key);
+  }
+  assert.ok(body.includes(`d.questions.size() == ${TEXTS_MAX.questions}`), 'firestore.rules: the number of questions differs');
+  assert.ok(body.includes(`d.systems.size() >= ${TEXTS_MAX.systemsMin} && d.systems.size() <= ${TEXTS_MAX.systems}`), 'firestore.rules: the number of study systems differs');
+  const keysInRules = /function textsKeys\(\) \{\s*return \[([^\]]+)\];/.exec(rules);
+  assert.deepEqual(keysInRules[1].split(',').map((k) => k.trim().replace(/'/g, '')), [...TEXTS_KEYS, 'v', 'rev', 'updatedAt']);
+
+  // A Latin name and its mark: one pattern in the form, the job, and the test of the built page.
+  const latin = '[A-Z][a-z]+ [a-z]+';
+  assert.ok(form.includes(`const LATIN_RE = /^${latin}$/;`), 'sitecontent.ts: LATIN_RE differs');
+  assert.ok(sync.includes(`LATIN_RE = re.compile(r"^${latin}$")`), 'sync_site.py: LATIN_RE differs');
+  assert.ok(form.includes(`const MARK_RE = /\\*(${latin})\\*/g;`), 'sitecontent.ts: MARK_RE differs');
+  assert.ok(sync.includes(`MARK_RE = re.compile(r"\\*(${latin})\\*")`), 'sync_site.py: MARK_RE differs');
+  assert.ok(source('tests/site/research.test.mjs').includes(`const BINOMIAL = /^${latin}$/;`), 'research.test.mjs: BINOMIAL differs');
 });
 
 // ------------------------------------------------------------------------------ 2. the shared list

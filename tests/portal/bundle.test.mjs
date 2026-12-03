@@ -146,7 +146,7 @@ test_config: {
 
 test_site_json: {
   const site = JSON.parse(readFileSync(path.join(dist, 'members/site.json'), 'utf8'));
-  assert.deepEqual(Object.keys(site).sort(), ['facts', 'news', 'v'], '/members/site.json: other keys than v, news and facts');
+  assert.deepEqual(Object.keys(site).sort(), ['facts', 'news', 'texts', 'v'], '/members/site.json: other keys than v, news, facts and texts');
   assert.equal(site.v, 1);
   const { slugs, handwritten, synced } = site.news;
   assert.deepEqual(Object.keys(site.news).sort(), ['handwritten', 'slugs', 'synced'], '/members/site.json: news has other keys');
@@ -183,6 +183,15 @@ test_site_json: {
   // what the form calls live is what a page shows: the name in the bar of the home page, the PI's address on Contact
   assert.ok(html('index.html').includes(`>${site.facts.live.name}<`), 'the home page does not show the name site.json calls live');
   assert.ok(html('contact/index.html').includes(`mailto:${site.facts.live.piEmail}`), 'the Contact page does not show the email site.json calls live');
+
+  // The same for the texts of the home and Research pages.
+  assert.deepEqual(Object.keys(site.texts).sort(), ['live', 'rev'], '/members/site.json: texts has other keys');
+  assert.deepEqual(Object.keys(site.texts.live).sort(), ['heroTag', 'heroTitle', 'missionText', 'missionTitle', 'questions', 'researchLead', 'researchTitle', 'systems'], '/members/site.json: texts.live is not the eight texts');
+  const textsFile = new URL('../../src/data/site/texts.json', import.meta.url);
+  assert.equal(site.texts.rev, existsSync(textsFile) ? JSON.parse(readFileSync(textsFile, 'utf8')).rev : '', '/members/site.json: texts.rev is not the rev of the texts file');
+  const escaped = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  assert.ok(html('index.html').includes(`>${escaped(site.texts.live.heroTitle)}</h1>`), 'the home page does not show the title site.json calls live');
+  assert.ok(html('research/index.html').includes(`>${escaped(site.texts.live.researchTitle)}</h1>`), 'the Research page does not show the title site.json calls live');
 
   const m = html('members/index.html');
   assert.match(m, /id="m-tab-site"[^>]*>Site</, '/members has no Site tab');

@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import { readGenerated } from '../../lib/generated';
 import { factsOf } from '../../lib/sitecontent';
 import { site } from '../../site.config';
+import { texts as pageTexts } from '../../site.texts';
 
 // What the built site says about itself, for the Site tab of /members:
 //   news.slugs        every address under /news/ that a file holds, so a new post takes a free one;
@@ -14,8 +15,9 @@ import { site } from '../../site.config';
 //                     ones laid over them), in the shape of the document the form saves;
 //   facts.rev         the `rev` of the facts file the sync job wrote, or "" when there is none:
 //                     equal to the `rev` of the saved document once the site shows it.
-// Nothing here is new information: the same posts and facts are on the public pages and in the
-// public repo. Later forms of the tab add their own keys beside these.
+//   texts.live, texts.rev   the same for the texts of the home and Research pages.
+// Nothing here is new information: the same posts, facts and texts are on the public pages and
+// in the public repo. Later forms of the tab add their own keys beside these.
 export const GET: APIRoute = async () => {
   const posts = await getCollection('news');
   const day = (date: Date) => date.toISOString().slice(0, 10);
@@ -38,7 +40,9 @@ export const GET: APIRoute = async () => {
   };
   const file = readGenerated('facts') as { rev?: unknown } | null;
   const facts = { live: factsOf(site), rev: typeof file?.rev === 'string' ? file.rev : '' };
-  return new Response(JSON.stringify({ v: 1, news, facts }), {
+  const textsFile = readGenerated('texts') as { rev?: unknown } | null;
+  const texts = { live: pageTexts, rev: typeof textsFile?.rev === 'string' ? textsFile.rev : '' };
+  return new Response(JSON.stringify({ v: 1, news, facts, texts }), {
     headers: { 'Content-Type': 'application/json' },
   });
 };

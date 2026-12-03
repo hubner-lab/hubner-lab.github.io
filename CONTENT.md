@@ -196,6 +196,11 @@ tests fail until the picture matches.
 
 ## Research and home page texts
 
+These texts are edited in a form now: sign in at `/members` as an admin, open the "Site" tab,
+"Page texts" (`docs/members-admin.md`, "The Site tab: page texts"). The texts the repository
+holds, which the form starts from, are in `src/site.texts.ts`; the page files below hold the
+layout, the pictures and the headings that are not texts of the form.
+
 - **Research page**: the text of the three themes is in `src/pages/research.astro`; their pictures
   are the three files in `src/assets/research/` (replace a file to change a picture).
 - **Study systems**: the list `systems` at the top of `src/pages/research.astro`. A species is one

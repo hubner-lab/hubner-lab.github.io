@@ -125,6 +125,16 @@ The second section of the "Site" tab holds what the pages share: the name of the
 - What a change does not move: the moving dot strip of the home page, the picture a shared link shows and the map of the Contact page are drawn pictures and keep the old name until the site's owner draws them again; a few sentences (the lead of the Team page, the descriptions of the pages for search engines) name the institutes in their own words.
 - The admin list is not part of the form: it stays in the Firebase console ("Who is an admin").
 
+## The Site tab: page texts
+
+The third section of the "Site" tab holds the texts of two pages. Home page: the title over the wheat field, the tagline under it, the mission heading and its paragraph. Research page: the title and the lead, the three questions (a title, a text, and the species shown as small labels), and the study systems (a common name and, where the lab gives one, a Latin name).
+
+- Like the shared facts it has no draft: the form starts from what was saved last, "What a save changes on the site" lists every difference, and **Save and publish** makes it public within the hour.
+- Italics on these pages mean the Latin name of a species, and nothing else. A name is in italics when it is a species of a question, the Latin name of a study system, or marked in a text with stars (`*Hordeum spontaneum*`). It is then set in italics wherever it stands, also where it is not marked. The box "How the texts are set" shows the result as you type.
+- A Latin name is two words: the genus with a capital and the species (`Triticum dicoccoides`). A subspecies or an author cannot be part of it.
+- A heading, the title of a question and a common name are written without italics, so they cannot contain a name that is in italics elsewhere; the form says which one.
+- Every text is one paragraph. The three questions keep their pictures by place: the first card shows the tree, the second the seedling, the third the ears of wheat. The number of questions is three; the study systems are three to twelve, in the order of the form.
+
 ## A member without a Google account
 
 The portal signs in with Google only (since December 2026; the email-and-password form was removed, and the Email/Password provider is switched off in the Firebase console). Any address can be made a Google account without Gmail, at <https://accounts.google.com/signup> ("Use your existing email"). For a person who will not sign in at all, keep a record: see "People without an account".
@@ -137,7 +147,7 @@ The details are in `docs/members-sync.md`, "When a run is red". In short:
 - **"0 published cards while N synced file(s) exist"**: the job never empties the Team page by itself. If the last portal card was taken down on purpose, run the job by hand with `allow_shrink` ticked. If not, look at the `published` collection in the Firebase console before doing anything.
 - **"N synced cards would be removed (limit 2)"**: the same question on a larger scale. Tick `allow_shrink` only when the removals are intended. A record replaced by the member's own card counts as a removal here, although the person stays on the page.
 - **"Members sync failed"**: Firestore could not be reached. Nothing was written; run it again later.
-- **"Skipped site document site/facts"**: the saved facts failed the job's check (the warning says which field). The site keeps the facts it had; save the form again with the field corrected.
+- **"Skipped site document site/facts"** (or `site/texts`): the saved facts or page texts failed the job's check (the warning says which field). The site keeps what it had; save the form again with the field corrected.
 - The same three messages exist for news posts ("Skipped news post", "0 published news posts while N synced file(s) exist", "N synced news posts would be removed"). A refusal of the news does not hold back the cards, and the other way round: the rest is published, and the run is red so that somebody looks.
 
 A red run never damages the live site: the previous deployment stays in place.

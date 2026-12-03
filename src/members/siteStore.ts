@@ -7,7 +7,7 @@
 import {
   Timestamp, collection, doc, getDoc, getDocs, runTransaction, serverTimestamp, setDoc, writeBatch, type Firestore, type Transaction,
 } from 'firebase/firestore/lite';
-import { checkFacts, FACTS_KEYS, normalizeFacts, type Facts } from '../lib/sitecontent';
+import { checkFacts, checkTexts, FACTS_KEYS, normalizeFacts, normalizeTexts, TEXTS_KEYS, type Facts, type Texts } from '../lib/sitecontent';
 import { contentRev, type Doc } from './adminCards';
 import { isNewsSlug, NEWS_KEYS, type NewsValues } from './siteLimits';
 
@@ -37,6 +37,8 @@ export interface SiteInfo {
   };
   /** The shared facts the site shows now, and the `rev` of the file they came from ("" for none). */
   facts: { live: Facts; rev: string } | null;
+  /** The texts of the home and Research pages the site shows now, and the `rev` of their file. */
+  texts: { live: Texts; rev: string } | null;
 }
 
 /** The post was changed or deleted by somebody else after this page read it. */
@@ -71,7 +73,15 @@ export async function loadSiteInfo(url: string): Promise<SiteInfo | null> {
   try {
     const r = await fetch(url, { cache: 'no-store' });
     if (!r.ok) return null;
-    const data = (await r.json()) as { news?: { slugs?: unknown; handwritten?: unknown; synced?: unknown }; facts?: { live?: unknown; rev?: unknown } };
+    const data = (await r.json()) as {
+      news?: { slugs?: unknown; handwritten?: unknown; synced?: unknown };
+      facts?: { live?: unknown; rev?: unknown };
+      texts?: { live?: unknown; rev?: unknown };
+    };
+    const liveTexts = data?.texts?.live;
+    const texts = typeof liveTexts === 'object' && liveTexts !== null && Object.keys(checkTexts(liveTexts as Record<string, unknown>)).length === 0
+      ? { live: normalizeTexts(liveTexts as Texts), rev: typeof data.texts?.rev === 'string' ? data.texts.rev : '' }
+      : null;
     // The live facts are the site's own: taken only when they are a document the form could save.
     const live = data?.facts?.live;
     const facts = typeof live === 'object' && live !== null && Object.keys(checkFacts(live as Record<string, unknown>)).length === 0
@@ -88,6 +98,7 @@ export async function loadSiteInfo(url: string): Promise<SiteInfo | null> {
         synced: Object.fromEntries(Object.entries(news.synced as Record<string, unknown>).filter(([, v]) => typeof v === 'string')) as Record<string, string>,
       },
       facts,
+      texts,
     };
   } catch {
     return null;
@@ -206,5 +217,24 @@ export async function saveFacts(db: Firestore, facts: Facts): Promise<string> {
   const content = Object.fromEntries(FACTS_KEYS.map((k) => [k, facts[k]])) as Doc;
   const rev = await contentRev(content);
   await setDoc(doc(db, 'site/facts'), { ...content, v: 1, rev, updatedAt: serverTimestamp() });
+  return rev;
+}
+
+// ---------------------------------------------------------------- the page texts
+
+/** The saved page texts with their `rev`, or null when nothing was saved yet or it is no document the form knows. */
+export async function loadTexts(db: Firestore): Promise<{ texts: Texts; rev: string } | null> {
+  const snap = await getDoc(doc(db, 'site/texts'));
+  if (!snap.exists()) return null;
+  const data = snap.data() as Doc;
+  if (data.v !== 1 || Object.keys(checkTexts(data)).length > 0) return null;
+  return { texts: normalizeTexts(data as unknown as Texts), rev: typeof data.rev === 'string' ? data.rev : '' };
+}
+
+/** Save the page texts: public at once, on the site after the next run of the update job. */
+export async function saveTexts(db: Firestore, texts: Texts): Promise<string> {
+  const content = Object.fromEntries(TEXTS_KEYS.map((k) => [k, texts[k]])) as Doc;
+  const rev = await contentRev(content);
+  await setDoc(doc(db, 'site/texts'), { ...content, v: 1, rev, updatedAt: serverTimestamp() });
   return rev;
 }

@@ -40,7 +40,7 @@ the build.
 | `src/styles/global.css` | the design tokens (colours of both themes, type sizes, corners) and the base rules; `fonts.css` beside it declares the two typefaces |
 | `src/lib/` | the logic, as plain functions with tests: publications, the news list, the text of a news post typed in the portal, the team order, the cards |
 | `src/content/news/`, `src/content/team/` | news posts and people, one Markdown file each (`src/content.config.ts` states their fields) |
-| `src/data/` | `publications.json` and `publications-seen.json`, both written by the Scholar job; `site/facts.json`, written by the members sync once an admin saved the shared facts |
+| `src/data/` | `publications.json` and `publications-seen.json`, both written by the Scholar job; `site/facts.json` and `site/texts.json`, written by the members sync once an admin saved the shared facts or the page texts |
 | `src/assets/` | pictures the build resizes and compresses: the hero poster, the research pictures, the contact map, people's photos |
 | `src/members/`, `firebase/` | the members portal (`/members`) and its security rules |
 | `public/` | files served as they are: the hero video, the social image, `robots.txt`, the icons |
@@ -65,6 +65,10 @@ the build.
   "Join us" band): `src/site.config.ts` holds the repository's values, and an admin changes them
   in the "Site" tab of `/members`; what was saved arrives as `src/data/site/facts.json` and is
   laid over the file's values field by field (`src/lib/sitecontent.ts`).
+- **The texts of the home page and of the Research page**: `src/site.texts.ts` holds the
+  repository's texts, and an admin changes them in the "Site" tab; what was saved arrives as
+  `src/data/site/texts.json`. A Latin name is the only thing in italics there, and it is in
+  italics everywhere or nowhere (`pieces()` in `src/lib/richtext.ts`).
 - **Everything else**: `src/site.config.ts` and the page files.
 
 One list (`src/lib/feed.ts`) feeds the "Latest" rows of the home page, the News page and

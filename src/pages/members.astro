@@ -285,6 +285,10 @@ const currentYear = new Date().getFullYear();
   .m-orgrow > .m-link { padding-bottom: .6rem; justify-self: start; }
   .m-check { display: flex; align-items: center; gap: .6rem; font-size: var(--text-small); font-weight: 500; color: var(--color-ink); }
   .m-check input { width: 1.1rem; height: 1.1rem; accent-color: var(--color-accent); }
+  /* Site tab: the page texts. A study system is a row of two fields; the preview sets each text as the pages do. */
+  @media (min-width: 48rem) { .m-sysrow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; } }
+  .m-textpreview { display: flex; flex-direction: column; gap: .6rem; font-size: var(--text-small); color: var(--color-ink); overflow-wrap: anywhere; }
+  .m-pvline .m-req { text-transform: uppercase; letter-spacing: .06em; }
   .m-changes { padding: 1rem; border: 1px solid color-mix(in srgb, var(--color-accent) 35%, transparent); border-radius: .75rem; background: var(--color-surface); }
   #m-file, .m-file { max-width: 100%; }
   .m-file { font-size: var(--text-small); }
