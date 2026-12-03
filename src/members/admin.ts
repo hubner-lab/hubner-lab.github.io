@@ -16,36 +16,17 @@ import {
   type Handwritten,
 } from './managed';
 import { createCropper, fetchPhoto, type PhotoResult } from './photo';
+import { button, h } from './dom';
 
-const SYNC_WORKFLOW = 'https://github.com/hubner-lab/hubner-lab.github.io/actions/workflows/members-sync.yml';
-const WAIT_WARN_MS = 90 * 60 * 1000;
+/** The page of the update job on GitHub, and how long a change may wait for the site before a tab warns. */
+export const SYNC_WORKFLOW = 'https://github.com/hubner-lab/hubner-lab.github.io/actions/workflows/members-sync.yml';
+export const WAIT_WARN_MS = 90 * 60 * 1000;
 
 const LABELS: Record<string, string> = {
   name: 'Name', role: 'Job title', group: 'Position', bio: 'Short text', interests: 'Interests',
   email: 'Email', orcid: 'ORCID', scholar: 'Scholar', github: 'GitHub', yearJoined: 'Year joined',
   photoRev: 'Photo', order: 'Pinned order',
 };
-
-type Attrs = Record<string, string | boolean | undefined>;
-function h<K extends keyof HTMLElementTagNameMap>(
-  tag: K, attrs: Attrs = {}, ...kids: Array<Node | string | null | false>
-): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (v === undefined || v === false) continue;
-    if (k === 'class') e.className = String(v);
-    else if (v === true) e.setAttribute(k, '');
-    else e.setAttribute(k, v);
-  }
-  for (const kid of kids) if (kid) e.append(kid);
-  return e;
-}
-
-function button(label: string, cls: string, fn: () => void) {
-  const b = h('button', { type: 'button', class: cls }, label);
-  b.addEventListener('click', fn);
-  return b;
-}
 
 const show = (v: unknown) => (v === null || v === undefined || v === '' ? '(empty)' : String(v));
 /** The title the Team page prints for a card or an entry: the job title, else the name of the position. */

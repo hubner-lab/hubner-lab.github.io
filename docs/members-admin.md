@@ -100,6 +100,21 @@ Approving a card does not change the site by itself. The job "Sync team cards fr
 - After a change, a browser may show the old page for up to ten minutes (GitHub Pages lets it keep a copy that long): reload with Ctrl+Shift+R.
 - The member's page says "Approved and live" once the site has the card.
 
+## The Site tab: news
+
+An admin has a third tab, "Site". Its first section is the news of the lab (more sections follow: shared facts, page texts, publications).
+
+- **New post** opens the form: title, day, summary (the line under the title in the lists and in the feed), tags, and the text. The preview beside the form shows the text as the site will set it.
+- The text is plain writing with a few marks: an empty line starts a new paragraph, a new line inside a paragraph is a line break, a line that starts with `- ` or `1. ` is a list item, `**bold**`, `*italics*`, a link as `[words](https://…)` or just the address (also `mailto:` and a path of this site such as `/team/`). Anything else, a tag or a picture included, is shown as the characters that were typed. A backslash before `*` or `[` writes that character itself. Pictures are not possible.
+- **Save draft** keeps the post for the admins only. **Save and publish** makes it public: the site shows it after its next update, within the hour. The address of a post (`/news/<day>-<title>/`) is set at the first publish and never changes, also when the title or the day changes later.
+- A published post can be edited and saved without publishing: the list then says "Changes not published", and the site keeps the published version until "Save and publish".
+- **Unpublish** takes the post off the site and keeps it in the portal; publishing it again uses the same address. **Delete** removes it for good.
+- The list says where a post stands: "Draft", "Published" (with "on the site" or "waiting for the site"), "Changes not published", "Unpublished". A post that has waited more than 90 minutes for the site raises the same warning as a card.
+- **Written by hand** lists the posts that are still files in the repository. "Move into the portal" turns one into a published post under the same address, so it can be edited in the form from then on; nothing changes for a reader.
+- The update job never removes the last post it wrote by itself (an empty list is also what a wrong project looks like). After unpublishing or deleting the only published post, run the job once by hand with `allow_shrink` ticked.
+
+The limits of a post: title 120 characters, summary 300, tags 160, text 20000, a day between 2000 and 2099.
+
 ## A member without a Google account
 
 The portal signs in with Google only (since December 2026; the email-and-password form was removed, and the Email/Password provider is switched off in the Firebase console). Any address can be made a Google account without Gmail, at <https://accounts.google.com/signup> ("Use your existing email"). For a person who will not sign in at all, keep a record: see "People without an account".
@@ -112,11 +127,12 @@ The details are in `docs/members-sync.md`, "When a run is red". In short:
 - **"0 published cards while N synced file(s) exist"**: the job never empties the Team page by itself. If the last portal card was taken down on purpose, run the job by hand with `allow_shrink` ticked. If not, look at the `published` collection in the Firebase console before doing anything.
 - **"N synced cards would be removed (limit 2)"**: the same question on a larger scale. Tick `allow_shrink` only when the removals are intended. A record replaced by the member's own card counts as a removal here, although the person stays on the page.
 - **"Members sync failed"**: Firestore could not be reached. Nothing was written; run it again later.
+- The same three messages exist for news posts ("Skipped news post", "0 published news posts while N synced file(s) exist", "N synced news posts would be removed"). A refusal of the news does not hold back the cards, and the other way round: the rest is published, and the run is red so that somebody looks.
 
 A red run never damages the live site: the previous deployment stays in place.
 
 ## What is stored where
 
-- Firebase (Spark plan, free): the working copies of the cards and photos, the published copies, and the admin list. If the free daily quota is used up, only the portal and the sync pause; the public site is not affected.
+- Firebase (Spark plan, free): the working copies of the cards and photos, the published copies, the news posts (a working copy the admins see, and a public copy while the post is published), and the admin list. If the free daily quota is used up, only the portal and the sync pause; the public site is not affected.
 - This repository: every published card as a file, and the photos. An approved card is public and stays in the repository's public history even after it is taken down.
 - The security rules are in `firebase/firestore.rules`. The copy in the Firebase console (Firestore, Rules) is the one that is enforced: after changing the file, run its tests and paste it there again. The tests need the Firebase CLI and Java 21: `pnpm --dir tests/rules install`, then `firebase emulators:exec --only firestore --project demo-members "node --test tests/rules"`.

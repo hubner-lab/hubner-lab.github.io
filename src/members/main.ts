@@ -15,7 +15,8 @@ import {
   ownTitle, validate, type CardValues, type LinkField,
 } from './limits';
 import { createCropper, type Cropper, type PhotoResult } from './photo';
-import { mountAdmin } from './admin';
+import { mountAdmin, SYNC_WORKFLOW, WAIT_WARN_MS } from './admin';
+import { mountSite } from './site';
 import { isAdminSession } from './adminCards';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -239,6 +240,7 @@ function markDirty() {
 
 const SYNC_URL = `${import.meta.env.BASE_URL}members/synced.json`.replace('//', '/');
 const HANDWRITTEN_URL = `${import.meta.env.BASE_URL}members/handwritten.json`.replace('//', '/');
+const SITE_URL = `${import.meta.env.BASE_URL}members/site.json`.replace('//', '/');
 
 async function renderStatus() {
   const box = $('m-status');
@@ -294,21 +296,33 @@ async function loadMember(user: User) {
 
 let adminFor: string | null = null;
 let adminApi: ReturnType<typeof mountAdmin> | null = null;
-/** Input that is not stored yet: in the member's own form, or in a form of the admin tab. */
-const unsavedInput = () => dirty || adminApi?.hasUnsaved() === true;
+let siteApi: ReturnType<typeof mountSite> | null = null;
+/** Input that is not stored yet: in the member's own form, or in a form of the two admin tabs. */
+const unsavedInput = () => dirty || adminApi?.hasUnsaved() === true || siteApi?.hasUnsaved() === true;
 
-function selectTab(tab: 'card' | 'admin') {
+/** The Site tab holds drafts only admins may read: nothing of it stays in the page for the next person. */
+function dropSite() {
+  siteApi = null;
+  $('m-site').replaceChildren();
+}
+
+function selectTab(tab: 'card' | 'admin' | 'site') {
   $('m-member').toggleAttribute('hidden', tab !== 'card');
   $('m-admin').toggleAttribute('hidden', tab !== 'admin');
+  $('m-site').toggleAttribute('hidden', tab !== 'site');
   $('m-tab-card').setAttribute('aria-selected', String(tab === 'card'));
   $('m-tab-admin').setAttribute('aria-selected', String(tab === 'admin'));
+  $('m-tab-site').setAttribute('aria-selected', String(tab === 'site'));
   if (tab === 'admin') void adminApi?.refresh();
+  // Coming back to the tab reloads its lists, unless a form there holds what was typed.
+  if (tab === 'site' && siteApi?.hasUnsaved() !== true) void siteApi?.refresh();
 }
 
 async function setupAdmin(user: User) {
   if (adminFor === user.uid) return;
   adminFor = null;
   adminApi = null;
+  dropSite();
   $('m-tabs').setAttribute('hidden', '');
   selectTab('card');
   // A successful getDoc of config/access is how the page learns it faces an admin.
@@ -316,6 +330,10 @@ async function setupAdmin(user: User) {
   adminFor = user.uid;
   adminApi = mountAdmin($('m-admin'), {
     db: backend!.db, syncedUrl: SYNC_URL, handwrittenUrl: HANDWRITTEN_URL, onError: showError, describe: messageFor,
+  });
+  siteApi = mountSite($('m-site'), {
+    db: backend!.db, siteUrl: SITE_URL, syncWorkflow: SYNC_WORKFLOW, waitWarnMs: WAIT_WARN_MS, onError: showError, describe: messageFor,
+    prose: $('m-prose')?.firstElementChild ?? null,
   });
   $('m-tabs').removeAttribute('hidden');
 }
@@ -396,6 +414,7 @@ function wire(be: { auth: Auth; db: Firestore }) {
 
   $('m-tab-card').addEventListener('click', () => selectTab('card'));
   $('m-tab-admin').addEventListener('click', () => selectTab('admin'));
+  $('m-tab-site').addEventListener('click', () => selectTab('site'));
   $('m-savedraft').addEventListener('click', () => save('draft'));
   $('m-submit').addEventListener('click', () => save('pending'));
 
@@ -466,6 +485,7 @@ function wire(be: { auth: Auth; db: Firestore }) {
       published = null;
       adminFor = null;
       adminApi = null;
+      dropSite();
       $('m-tabs').setAttribute('hidden', '');
       show('signin');
       return;

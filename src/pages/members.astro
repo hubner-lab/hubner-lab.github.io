@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import TeamCard from '../components/TeamCard.astro';
 import SectionHeader from '../components/ui/SectionHeader.astro';
+import Prose from '../components/ui/Prose.astro';
 import { GROUPS, LINK_INPUT_MAX, MAX } from '../members/limits';
 
 // Same test the script makes: a missing src/data/firebase-config.json must not break the build.
@@ -70,9 +71,14 @@ const currentYear = new Date().getFullYear();
       <div id="m-tabs" class="flex gap-2 mb-6" role="tablist" hidden>
         <button type="button" role="tab" id="m-tab-card" class="m-tab" aria-selected="true">My card</button>
         <button type="button" role="tab" id="m-tab-admin" class="m-tab" aria-selected="false">Admin queue</button>
+        <button type="button" role="tab" id="m-tab-site" class="m-tab" aria-selected="false">Site</button>
       </div>
 
       <div id="m-admin" hidden></div>
+      <div id="m-site" hidden></div>
+      <!-- An empty element with the look of a post's text: the Site tab copies it for the preview
+           of a news post, so the preview is set by the same rules as the page of the post. -->
+      <div id="m-prose" hidden><Prose /></div>
 
       <div id="m-member">
       <div id="m-status" class="m-note" role="status"></div>
@@ -260,6 +266,14 @@ const currentYear = new Date().getFullYear();
     background: color-mix(in srgb, var(--color-leaf) 22%, transparent); }
   .m-more { border-top: 1px solid color-mix(in srgb, var(--color-muted) 25%, transparent); padding-top: .85rem; }
   .m-more > summary { cursor: pointer; font-size: var(--text-small); font-weight: 500; color: var(--color-ink); }
+  /* Site tab: the form of a news post beside its preview; under it on a narrow window */
+  .m-newsrow { max-width: 68rem; }
+  .m-newsform { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  @media (min-width: 64rem) { .m-newsform { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  .m-newsfields { display: flex; flex-direction: column; gap: .9rem; min-width: 0; }
+  .m-newspreview { min-width: 0; align-self: start; padding: 1rem; border: 1px dashed color-mix(in srgb, var(--color-muted) 40%, transparent); border-radius: .75rem; }
+  .m-text { min-height: 16rem; line-height: 1.5; }
+  .m-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; }
   #m-file, .m-file { max-width: 100%; }
   .m-file { font-size: var(--text-small); }
   #m-canvas, .m-canvas { width: 100%; max-width: 20rem; aspect-ratio: 1; border-radius: .5rem; cursor: grab; touch-action: none;

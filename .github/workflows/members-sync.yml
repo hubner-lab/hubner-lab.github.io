@@ -66,7 +66,7 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
           pnpm build
-          node --test "tests/site/*.test.mjs" tests/team/model.test.mjs tests/team/photos.test.mjs tests/portal/limits.test.mjs tests/portal/managed.test.mjs tests/portal/preview.test.mjs
+          node --test "tests/site/*.test.mjs" tests/team/model.test.mjs tests/team/photos.test.mjs tests/portal/limits.test.mjs tests/portal/managed.test.mjs tests/portal/preview.test.mjs tests/portal/sitelimits.test.mjs
           node tests/team/roster.test.mjs
           node tests/portal/bundle.test.mjs
 

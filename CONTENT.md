@@ -8,7 +8,12 @@ No code knowledge required — everything is plain text files.
 
 ## Adding a news post
 
-Create a file in `src/content/news/` named `YYYY-MM-DD-short-title.md`.
+The usual way is the form: sign in at `/members` as an admin, open the "Site" tab and press
+"New post" (`docs/members-admin.md`, "The Site tab: news"). No file and no GitHub account are
+needed, and the post is on the site within the hour.
+
+A post can still be written by hand as a file, which is the only way to a post with headings,
+pictures or tables. Create a file in `src/content/news/` named `YYYY-MM-DD-short-title.md`.
 
 **Example:** `src/content/news/2026-09-01-new-paper-barley.md`
 
