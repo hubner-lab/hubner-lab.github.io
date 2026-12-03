@@ -1,13 +1,22 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
+// News post contract. A post written by hand is a Markdown file: its text is the body of the file.
+// A post published in the members portal is written by the sync job (scripts/sync_news.py) as
+// front matter only: `post` is the id of its document, `rev` the hash of its content, and `text`
+// its text, which the page sets with src/lib/richtext.ts and never as Markdown. The address of a
+// post is the name of its file; a `slug` key would replace it, so the schema refuses one (and
+// any other key it does not name).
 const news = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/news' }),
-  schema: z.object({
+  schema: z.strictObject({
     title: z.string(),
     date: z.coerce.date(),
     tags: z.array(z.string()).optional(),
     summary: z.string().optional(),
+    text: z.string().optional(),
+    post: z.string().optional(),
+    rev: z.string().optional(),
   }),
 });
 

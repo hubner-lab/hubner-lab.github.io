@@ -446,7 +446,7 @@ test('feed: every page tells a feed reader where the feed is', () => {
 });
 
 test('names and titles are written as text, and the old news card is gone', () => {
-  const sources = ['src/components/LatestRow.astro', 'src/components/ui/Prose.astro', 'src/pages/index.astro', 'src/pages/news/index.astro', 'src/pages/news/[...slug].astro'];
+  const sources = ['src/components/LatestRow.astro', 'src/components/ui/Prose.astro', 'src/components/ui/RichText.astro', 'src/pages/index.astro', 'src/pages/news/index.astro', 'src/pages/news/[...slug].astro'];
   for (const f of sources) {
     assert.ok(!/set:html/.test(readFileSync(here(`../../${f}`), 'utf8')), `${f} writes a string as markup (set:html)`);
   }

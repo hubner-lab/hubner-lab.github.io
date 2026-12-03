@@ -1,13 +1,17 @@
 ---
 // A news post: one reading column with the way back to the list, the title, the day, the tags,
-// and the text of the post, set by Prose.
+// and the text of the post, set by Prose. A post written by hand is Markdown. A post published
+// in the members portal (`post` in its front matter) carries its text as a string, which is read
+// by src/lib/richtext.ts and never passes through Markdown.
 import Base from '../../layouts/Base.astro';
 import SectionHeader from '../../components/ui/SectionHeader.astro';
 import Prose from '../../components/ui/Prose.astro';
+import RichText from '../../components/ui/RichText.astro';
 import Tag from '../../components/ui/Tag.astro';
 import Icon from '../../components/ui/Icon.astro';
 import { getCollection, render } from 'astro:content';
 import { formatDay } from '../../lib/feed';
+import { parseBlocks } from '../../lib/richtext';
 
 export async function getStaticPaths() {
   const posts = await getCollection('news');
@@ -18,7 +22,8 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
-const { Content } = await render(post);
+const typed = post.data.post !== undefined ? parseBlocks(post.data.text ?? '') : null;
+const { Content } = typed ? { Content: null } : await render(post);
 const day = post.data.date.toISOString().slice(0, 10);
 const tags = post.data.tags ?? [];
 ---
@@ -35,7 +40,7 @@ const tags = post.data.tags ?? [];
         </p>
       </SectionHeader>
 
-      <Prose class="reveal" style="--i: 1" data-post-body><Content /></Prose>
+      <Prose class="reveal" style="--i: 1" data-post-body>{typed ? <RichText blocks={typed} /> : Content && <Content />}</Prose>
     </div>
   </article>
 </Base>
