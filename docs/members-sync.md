@@ -48,6 +48,12 @@ Every path ends in an annotation in the run log and the job summary.
 
 ## Scheduling
 
-The workflow has no `schedule` yet: until then a card reaches the site only through a manual run. After the first manual run on the real project is green, add `schedule: - cron: '17 * * * *'` (hourly) under `on:`.
+The workflow runs every hour (`schedule: - cron: '17 * * * *'`, since 2026-12-03) and by hand ("Run workflow"). GitHub starts a scheduled run late when it is busy, and pauses the schedule of a repository that had no activity for 60 days: the Actions page then shows a notice with a button to switch it back on.
+
+A scheduled run has no inputs: it writes, and it never passes `--allow-shrink`.
+
+## The check before the commit
+
+When the sync changed a file, the job installs the dependencies, builds the site and runs the Node tests of the README's command block on the result. Only a green check is committed and deployed; a red one leaves `main` and the site as they were, and the run is red. The input `check` of a manual run forces the check even when nothing changed (to see that it still passes on GitHub's machine).
 
 The two matching edits are in place since 2026-11-15: the Scholar job shares the concurrency group `main-writer`, and both bots deploy the tip of `main` (`ref: main`), never a pinned commit, so neither can publish a tree that lacks the other's commit.

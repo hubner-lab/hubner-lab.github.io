@@ -3,7 +3,7 @@
 Copy approved member cards from the Firestore `published` collection into the
 repo: src/content/team/<slug>.md and src/assets/team/<slug>.jpg.
 
-Run by .github/workflows/members-sync.yml (by hand for now). The site itself
+Run by .github/workflows/members-sync.yml (every hour, and by hand). The site itself
 never reads Firebase; this job is the only bridge, so git stays the published
 truth. Python standard library only. See docs/members-sync.md.
 

@@ -50,12 +50,13 @@ that day.
 
 Team members write their own cards in the members portal: <https://hubner-lab.github.io/members>.
 
-1. The member signs in (Google, or an email and password account that an admin created), fills in
-   the card, adds a photo and presses **Submit for approval**.
+1. The member signs in with Google, fills in the card, adds a photo and presses
+   **Submit for approval**.
 2. An admin opens the **Admin queue** tab on the same page and approves the card
    (`docs/members-admin.md`).
 3. The job "Sync team cards from the members portal" copies the approved card into this repository
-   and the site rebuilds. **Publish now** in the admin queue starts that job at once.
+   and the site rebuilds. It runs by itself every hour; **Publish now** in the admin queue opens
+   the job on GitHub for a run at once.
 
 A file in `src/content/team/` with a `uid:` line belongs to the portal. Do not edit it by hand: the
 next sync overwrites the edit. Change the card in the portal instead. The same holds for the photos

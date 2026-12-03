@@ -347,9 +347,9 @@ export function mountAdmin(root: HTMLElement, ctx: AdminContext) {
     return h(
       'div', { class: 'mb-6' },
       h('p', { class: 'm-small' },
-        'Approved cards and published records reach the Team page when the site next updates. ',
+        'Approved cards and published records reach the Team page by themselves within the hour. ',
         h('a', { class: 'm-link', href: SYNC_WORKFLOW, target: '_blank', rel: 'noopener noreferrer' }, 'Publish now'),
-        ' opens the update job on GitHub; press "Run workflow" there.'),
+        ' opens the update job on GitHub; press "Run workflow" there to skip the wait.'),
       late.length > 0 && h('div', { class: 'm-note m-error mt-4', role: 'alert' },
         h('strong', {}, `${late.length} approved ${late.length > 1 ? 'cards or records have' : 'card or record has'} waited more than 90 minutes for the site.`),
         h('span', {}, 'The update job may have failed. Open it with "Publish now" and check the last run.')),

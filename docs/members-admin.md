@@ -5,7 +5,7 @@ For the two admins of the lab website. A member writes their own card at `/membe
 ## Who is an admin
 
 - The Firestore document `config/access`, field `admins`: an array of sign-in addresses, all lowercase. It can be edited only in the Firebase console; the portal has no screen for it.
-- You are treated as an admin when your signed-in address is verified and is in that list. A Google sign-in is verified. An email-and-password account is not, so admins sign in with Google.
+- You are treated as an admin when your signed-in address is verified and is in that list. Google is the only sign-in, and a Google sign-in is verified.
 - The admin addresses are kept out of this repository on purpose. Do not write them into a file, a commit message or an issue.
 - "Publish now" needs write access to the GitHub repository for both admins.
 
@@ -27,7 +27,7 @@ Open `https://hubner-lab.github.io/members`, sign in, and choose the tab "Admin 
 
 In the queue, pending cards come first, then the most recently changed. Open a row to see:
 
-- The account behind the card: its address, the sign-in provider and whether the address is verified. This is the only check on who wrote the card, so read it before approving. "NOT verified" means an email-and-password account whose address was never confirmed.
+- The account behind the card: its address, the sign-in provider and whether the address is verified. This is the only check on who wrote the card, so read it before approving. "NOT verified" should not appear any more: it marked an email-and-password account, and that sign-in was removed in December 2026.
 - What would change: every field against the copy that is live, or the whole card when nothing is published yet.
 - The photo.
 
@@ -93,18 +93,16 @@ The slug is the card's file name in the repository (`src/content/team/<slug>.md`
 
 Approving a card does not change the site by itself. The job "Sync team cards from the members portal" copies approved cards into the repository and deploys the site.
 
-- "Publish now" in the queue opens that job on GitHub; press "Run workflow" there. A minute or two later the card is live.
-- Until the hourly schedule is switched on (see "Scheduling" in `docs/members-sync.md`), this manual run is the only way a card reaches the site.
-- With the schedule on, a card appears within the hour by itself. If an approved card has waited more than 90 minutes, the queue shows a warning: open the job and look at its last run.
+- The job runs by itself every hour, at about 17 minutes past (GitHub may start it some minutes late). An approved card appears within the hour.
+- "Publish now" in the queue opens that job on GitHub; press "Run workflow" there to skip the wait. A minute or two later the card is live. This needs write access to the repository.
+- Before it commits, the job builds the site and runs the site's tests on what it fetched. If that fails it commits nothing and the run is red: the site stays as it was.
+- If an approved card has waited more than 90 minutes, the queue shows a warning: open the job and look at its last run.
+- After a change, a browser may show the old page for up to ten minutes (GitHub Pages lets it keep a copy that long): reload with Ctrl+Shift+R.
 - The member's page says "Approved and live" once the site has the card.
 
 ## A member without a Google account
 
-1. Firebase console, Authentication, Sign-in method: enable "Email/Password" (once).
-2. Authentication, Users, "Add user": the member's address and a first password. Tell them both in person.
-3. The member signs in with the email and password form at `/members`. There is no sign-up and no password reset on the page; set a new password in the console when one is forgotten.
-
-Such an account shows "NOT verified" in the queue. That is expected for a member and can never make an admin.
+The portal signs in with Google only (since December 2026; the email-and-password form was removed, and the Email/Password provider is switched off in the Firebase console). Any address can be made a Google account without Gmail, at <https://accounts.google.com/signup> ("Use your existing email"). For a person who will not sign in at all, keep a record: see "People without an account".
 
 ## When the sync job is red
 
