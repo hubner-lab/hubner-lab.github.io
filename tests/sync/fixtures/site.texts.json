@@ -1,0 +1,154 @@
+{
+  "name": "projects/demo-members/databases/(default)/documents/site/texts",
+  "fields": {
+    "heroTitle": {
+      "stringValue": "Evolutionary and landscape genomics"
+    },
+    "heroTag": {
+      "stringValue": "Decoding the genomic basis of plant adaptation, speciation, and domestication."
+    },
+    "missionTitle": {
+      "stringValue": "Understanding how plants adapt and diversify across landscapes"
+    },
+    "missionText": {
+      "stringValue": "Our research integrates population genomics, landscape ecology, and quantitative genetics."
+    },
+    "researchTitle": {
+      "stringValue": "The genomics of plant evolution"
+    },
+    "researchLead": {
+      "stringValue": "We study how selection, drift, gene flow, and the environment shape genetic variation."
+    },
+    "questions": {
+      "arrayValue": {
+        "values": [
+          {
+            "mapValue": {
+              "fields": {
+                "title": {
+                  "stringValue": "Speciation"
+                },
+                "text": {
+                  "stringValue": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*."
+                },
+                "species": {
+                  "arrayValue": {
+                    "values": [
+                      {
+                        "stringValue": "Hordeum spontaneum"
+                      },
+                      {
+                        "stringValue": "Helianthus annuus"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "title": {
+                  "stringValue": "Adaptation"
+                },
+                "text": {
+                  "stringValue": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*."
+                },
+                "species": {
+                  "arrayValue": {
+                    "values": [
+                      {
+                        "stringValue": "Hordeum spontaneum"
+                      },
+                      {
+                        "stringValue": "Helianthus annuus"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "title": {
+                  "stringValue": "Domestication"
+                },
+                "text": {
+                  "stringValue": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*."
+                },
+                "species": {
+                  "arrayValue": {
+                    "values": [
+                      {
+                        "stringValue": "Hordeum spontaneum"
+                      },
+                      {
+                        "stringValue": "Helianthus annuus"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "systems": {
+      "arrayValue": {
+        "values": [
+          {
+            "mapValue": {
+              "fields": {
+                "name": {
+                  "stringValue": "Wild barley"
+                },
+                "latin": {
+                  "stringValue": "Hordeum spontaneum"
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "name": {
+                  "stringValue": "Wild emmer wheat"
+                },
+                "latin": {
+                  "stringValue": ""
+                }
+              }
+            }
+          },
+          {
+            "mapValue": {
+              "fields": {
+                "name": {
+                  "stringValue": "Sunflower"
+                },
+                "latin": {
+                  "stringValue": "Helianthus annuus"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "v": {
+      "integerValue": "1"
+    },
+    "rev": {
+      "stringValue": "f4e00ed885688fac"
+    },
+    "updatedAt": {
+      "timestampValue": "2026-12-01T10:00:00Z"
+    }
+  },
+  "createTime": "2026-12-01T10:00:00Z",
+  "updateTime": "2026-12-01T10:00:00Z"
+}

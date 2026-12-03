@@ -1,14 +1,16 @@
 """
 The documents of `site/` in the members sync: what an admin saved in the Site
 tab of /members becomes a JSON file in src/data/site/ that the site reads at
-build time. `site/facts` (the facts the pages share) becomes facts.json.
+build time. `site/facts` (the facts the pages share) becomes facts.json, and
+`site/texts` (the texts of the home and Research pages) becomes texts.json.
 Pure: it validates, renders and plans; members_sync.py fetches and writes.
 
 The file belongs to the job as a whole. No document: nothing changes, and a
 file is never deleted. A document that fails its check is left out, its file
 stays as it was, and the run is flagged. The limits are those of the form
-(src/lib/sitecontent.ts) and of the rules (validFacts), and the site checks
-every field of the file once more when it reads it. See docs/members-sync.md.
+(src/lib/sitecontent.ts) and of the rules (validFacts, validTexts), and the
+site checks every field of the file once more when it reads it. See
+docs/members-sync.md.
 """
 
 import json
@@ -116,6 +118,109 @@ def validate_facts(fields):
     return out
 
 
+TEXTS_KEYS = ("heroTitle", "heroTag", "missionTitle", "missionText", "researchTitle", "researchLead", "questions", "systems")
+# The most characters a text may hold, and how many entries the two lists hold: TEXTS_MAX of src/lib/sitecontent.ts.
+TEXTS_MAX = {
+    "heroTitle": 60, "heroTag": 200, "missionTitle": 110, "missionText": 700, "researchTitle": 60, "researchLead": 500,
+    "questions": 3, "questionTitle": 40, "questionTextMin": 125, "questionText": 600, "speciesMin": 2, "species": 5,
+    "systemsMin": 3, "systems": 12, "systemName": 40, "latin": 60,
+}
+PLAIN_KEYS = ("heroTitle", "missionTitle", "researchTitle")   # written without italics
+MARKED_KEYS = ("heroTag", "missionText", "researchLead")      # may mark a Latin name with stars
+LATIN_RE = re.compile(r"^[A-Z][a-z]+ [a-z]+$")
+MARK_RE = re.compile(r"\*([A-Z][a-z]+ [a-z]+)\*")
+
+
+def _marked(key, val, lo, hi):
+    """A text that may mark Latin names as *Genus species*: every star is part of such a mark."""
+    out = _line(key, val, lo, hi)
+    if "*" in MARK_RE.sub(r"\1", out):
+        raise Invalid(f"{key} has a star that marks no Latin name")
+    return out
+
+
+def _plain(key, val, lo, hi):
+    """A heading or a common name: no star."""
+    out = _line(key, val, lo, hi)
+    if "*" in out:
+        raise Invalid(f"{key} holds a star")
+    return out
+
+
+def _latin(key, val):
+    if not isinstance(val, str) or len(val) > TEXTS_MAX["latin"] or not LATIN_RE.fullmatch(val):
+        raise Invalid(f"{key} is not a Latin name of two words")
+    return val
+
+
+def validate_texts(fields):
+    """Re-check a decoded `site/texts` document. Returns what the file holds:
+    the eight texts, tidied, with `v` and `rev`."""
+    if fields.get("v") != 1 or type(fields.get("v")) is not int:
+        raise Invalid("unsupported schema version v")
+    rev = fields.get("rev")
+    if not isinstance(rev, str) or not HEX16_RE.fullmatch(rev):
+        raise Invalid("invalid rev")
+
+    out = {"v": 1, "rev": rev}
+    for key in PLAIN_KEYS:
+        out[key] = _plain(key, fields.get(key), 1, TEXTS_MAX[key])
+    for key in MARKED_KEYS:
+        out[key] = _marked(key, fields.get(key), 1, TEXTS_MAX[key])
+
+    questions = fields.get("questions")
+    if not isinstance(questions, list) or len(questions) != TEXTS_MAX["questions"]:
+        raise Invalid(f"questions is not a list of {TEXTS_MAX['questions']} entries")
+    out["questions"] = []
+    for i, q in enumerate(questions):
+        where = f"questions[{i}]"
+        if not isinstance(q, dict):
+            raise Invalid(f"{where} is not an entry")
+        text = _marked(f"{where}.text", q.get("text"), 1, TEXTS_MAX["questionText"])
+        if len(tidy(MARK_RE.sub(r"\1", text))) < TEXTS_MAX["questionTextMin"]:
+            raise Invalid(f"{where}.text is shorter than {TEXTS_MAX['questionTextMin']} characters")
+        species = q.get("species")
+        if not isinstance(species, list) or not TEXTS_MAX["speciesMin"] <= len(species) <= TEXTS_MAX["species"]:
+            raise Invalid(f"{where}.species is not a list of {TEXTS_MAX['speciesMin']} to {TEXTS_MAX['species']} names")
+        names = [_latin(f"{where}.species[{j}]", name) for j, name in enumerate(species)]
+        if len(set(names)) != len(names):
+            raise Invalid(f"{where}.species names a species twice")
+        out["questions"].append({"title": _plain(f"{where}.title", q.get("title"), 1, TEXTS_MAX["questionTitle"]), "text": text, "species": names})
+
+    systems = fields.get("systems")
+    if not isinstance(systems, list) or not TEXTS_MAX["systemsMin"] <= len(systems) <= TEXTS_MAX["systems"]:
+        raise Invalid(f"systems is not a list of {TEXTS_MAX['systemsMin']} to {TEXTS_MAX['systems']} entries")
+    out["systems"] = []
+    for i, s in enumerate(systems):
+        where = f"systems[{i}]"
+        if not isinstance(s, dict):
+            raise Invalid(f"{where} is not an entry")
+        name = _plain(f"{where}.name", s.get("name"), 1, TEXTS_MAX["systemName"])
+        if re.search(r"[()<>]", name):
+            raise Invalid(f"{where}.name holds a bracket")
+        latin = s.get("latin", "")
+        out["systems"].append({"name": name, "latin": "" if latin == "" else _latin(f"{where}.latin", latin)})
+    if len({s["name"] for s in out["systems"]}) != len(out["systems"]):
+        raise Invalid("systems lists a study system twice")
+
+    # What the pages write without italics may not hold a name that is in italics elsewhere.
+    italics = set()
+    for key in MARKED_KEYS:
+        italics.update(MARK_RE.findall(out[key]))
+    for q in out["questions"]:
+        italics.update(MARK_RE.findall(q["text"]))
+        italics.update(q["species"])
+    italics.update(s["latin"] for s in out["systems"] if s["latin"])
+    upright = [(key, out[key]) for key in PLAIN_KEYS]
+    upright += [(f"questions[{i}].title", q["title"]) for i, q in enumerate(out["questions"])]
+    upright += [(f"systems[{i}].name", s["name"]) for i, s in enumerate(out["systems"])]
+    for key, text in upright:
+        for name in italics:
+            if name in text:
+                raise Invalid(f"{key} holds \"{name}\", which is in italics elsewhere")
+    return out
+
+
 def render_json(content):
     """The file of a site document: sorted keys, two spaces, a new line at the end.
     The same document always gives the same bytes, so a quiet run commits nothing."""
@@ -123,7 +228,7 @@ def render_json(content):
 
 
 # name of the document under `site/` -> its check
-KINDS = {"facts": validate_facts}
+KINDS = {"facts": validate_facts, "texts": validate_texts}
 
 
 def plan(docs, repo):

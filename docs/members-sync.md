@@ -1,8 +1,8 @@
 # Members sync
 
-`scripts/members_sync.py`, run by `.github/workflows/members-sync.yml`, copies what the members portal published from Firestore into the repo: approved member cards, news posts, and the facts the pages share. The site never reads Firebase at runtime: git stays the published truth.
+`scripts/members_sync.py`, run by `.github/workflows/members-sync.yml`, copies what the members portal published from Firestore into the repo: approved member cards, news posts, the facts the pages share, and the texts of the home and Research pages. The site never reads Firebase at runtime: git stays the published truth.
 
-The job is four files in `scripts/`: `portal_rest.py` (reading Firestore over REST, decoding, writing files; shared), `members_sync.py` (the entry point and the cards), `sync_news.py` (the news posts) and `sync_site.py` (the shared facts). One run fetches every collection first, then plans every kind in memory, then writes: a request that fails ends the run with nothing changed. A kind that a guard refuses writes nothing and makes the run red; the other kind is carried out, committed and deployed.
+The job is four files in `scripts/`: `portal_rest.py` (reading Firestore over REST, decoding, writing files; shared), `members_sync.py` (the entry point and the cards), `sync_news.py` (the news posts) and `sync_site.py` (the shared facts and the page texts). One run fetches every collection first, then plans every kind in memory, then writes: a request that fails ends the run with nothing changed. A kind that a guard refuses writes nothing and makes the run red; the other kind is carried out, committed and deployed.
 
 ## What it does with cards
 
@@ -32,6 +32,14 @@ Ownership: a file with `post` in its front matter was written by the sync. It is
 
 The file belongs to the job as a whole. It is never deleted, also when the document is gone: to go back to the repository's values, delete the file by hand in a commit and the document in the Firebase console. A document that fails its check leaves the file as it was and ends the run with a red `flag-skipped` job (`warning: Skipped site document site/facts: <reason>`).
 
+## What it does with the page texts
+
+The document `site/texts` (the Site tab, "Page texts") is handled like the facts, as the second site document: checked, written to `src/data/site/texts.json`, read by the site through `src/site.texts.ts` (`withTexts`), never deleted, and flagged when it fails its check.
+
+1. The eight texts and their limits (`TEXTS_MAX` in `src/lib/sitecontent.ts`): the title (60) and the tagline (200) of the home page, the mission heading (110) and text (700), the title (60) and the lead (500) of the Research page, exactly three questions (a title of 40, a text of 125 to 600 visible characters, 2 to 5 species), and 3 to 12 study systems (a common name of 40, a Latin name or none). Every text is one paragraph.
+2. Italics mean the Latin name of a species, and nothing else. A Latin name is two words, `Genus species`. A star may only mark one (`*Hordeum spontaneum*`); any other star refuses the document. The names in italics are the species of the questions, the Latin names of the systems and the marked names; a heading, a question title or a common name may not contain one of them, because those are written without italics. The pages then set every one of these names in italics wherever it stands in a text (`pieces()` in `src/lib/richtext.ts`), so a name is never in italics in one place and upright in another.
+3. The list of documents the job accepts and refuses is `tests/shared/texts-documents.json`. When the site reads the file, a field that fails alone keeps the repository's text; if the fields then do not fit together, nothing of the file is used.
+
 ## Running it by hand
 
 GitHub: Actions, "Sync team cards from the members portal", Run workflow. Inputs:
@@ -42,11 +50,11 @@ GitHub: Actions, "Sync team cards from the members portal", Run workflow. Inputs
 Locally (from the repo root):
 
 - `python3 scripts/members_sync.py --dry-run` reports only.
-- `--fixture DIR` reads saved REST responses instead of the network (`tests/sync/fixtures/`). A folder of saved responses covers the kinds it holds a first page of (`published.json`, `news_published.json`); the cards are always read, and a site document is read when its file is there (`site.facts.json`).
+- `--fixture DIR` reads saved REST responses instead of the network (`tests/sync/fixtures/`). A folder of saved responses covers the kinds it holds a first page of (`published.json`, `news_published.json`); the cards are always read, and a site document is read when its file is there (`site.facts.json`, `site.texts.json`).
 - `--base-url http://127.0.0.1:8180` aims it at the Firestore emulator (the port is in `firebase.json`). The project id still comes from `src/data/firebase-config.json`: for the emulator put `{ "projectId": "demo-members" }` there for the run and bring the real file back with `git restore src/data/firebase-config.json`. Never commit the temporary one.
 - `--allow-shrink` accepts more than two removals, and an empty `published` or `news_published` collection. `--repo DIR` targets another tree (the tests use a temporary one).
 
-Tests: `python3 -m unittest discover -s tests/sync -v` (the cards in `test_members_sync.py`, the news in `test_news_sync.py`, the facts in `test_site_sync.py`), `node --test tests/site/richtext.test.mjs` for the text of a post, and `node --test tests/site/sitecontent.test.mjs` for how the site reads the facts file.
+Tests: `python3 -m unittest discover -s tests/sync -v` (the cards in `test_members_sync.py`, the news in `test_news_sync.py`, the facts and the page texts in `test_site_sync.py`), `node --test tests/site/richtext.test.mjs` for the text of a post, and `node --test tests/site/sitecontent.test.mjs` for how the site reads the facts file and the texts file.
 
 ## Annotations
 

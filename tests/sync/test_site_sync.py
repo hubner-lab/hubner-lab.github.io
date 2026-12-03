@@ -1,9 +1,11 @@
 """Tests for the site documents of the members sync (scripts/sync_site.py, run
 by scripts/members_sync.py). Run: python3 -m unittest discover -s tests/sync -v
 
-`site/facts`, the facts the pages share, becomes src/data/site/facts.json. The
-documents the job accepts and refuses are tests/shared/facts-documents.json,
-the list the site's own check runs through as well (tests/site/sitecontent.test.mjs).
+`site/facts`, the facts the pages share, becomes src/data/site/facts.json, and
+`site/texts`, the texts of the home and Research pages, becomes texts.json.
+The documents the job accepts and refuses are tests/shared/facts-documents.json
+and tests/shared/texts-documents.json, the lists the site's own checks run
+through as well (tests/site/sitecontent.test.mjs).
 """
 
 import contextlib
@@ -27,6 +29,7 @@ import sync_site as ss  # noqa: E402
 ms.RETRY_DELAY = 0
 
 SHARED = json.loads((ROOT / "tests" / "shared" / "facts-documents.json").read_text(encoding="utf-8"))
+SHARED_TEXTS = json.loads((ROOT / "tests" / "shared" / "texts-documents.json").read_text(encoding="utf-8"))
 
 
 def expand(value):
@@ -40,8 +43,8 @@ def expand(value):
     return value
 
 
-def shared_fields(case):
-    fields = {**SHARED["base"], **{k: expand(v) for k, v in case["set"].items()}}
+def shared_fields(case, shared=SHARED):
+    fields = {**shared["base"], **{k: expand(v) for k, v in case["set"].items()}}
     for key in case.get("drop", []):
         del fields[key]
     return fields
@@ -62,6 +65,7 @@ class Base(unittest.TestCase):
         mf.build(self.fix, [])
         mf.build_news(self.fix, [])
         self.facts = mf.base_facts()
+        self.texts = None   # no texts document, unless a test saves one
         self.build()
         self.out_file = self.root / "github_output"
         patcher = mock.patch.dict(os.environ, {"GITHUB_OUTPUT": str(self.out_file)})
@@ -69,8 +73,12 @@ class Base(unittest.TestCase):
         self.addCleanup(patcher.stop)
         os.environ.pop("GITHUB_STEP_SUMMARY", None)
 
-    def build(self, **over):
-        mf.build_site(self.fix, facts=None if self.facts is None else mf.site_doc("facts", self.facts, **over))
+    def build(self, texts_over=None, **over):
+        mf.build_site(
+            self.fix,
+            facts=None if self.facts is None else mf.site_doc("facts", self.facts, **over),
+            texts=None if self.texts is None else mf.site_doc("texts", self.texts, **(texts_over or {})),
+        )
 
     def sync(self, *args):
         buf = io.StringIO()
@@ -199,6 +207,64 @@ class TestGuards(Base):
         self.assertEqual({k: v for k, v in after.items() if k in before}, before)
 
 
+class TestTexts(Base):
+    def setUp(self):
+        super().setUp()
+        self.texts = mf.base_texts()
+        self.texts_file = self.repo / "src" / "data" / "site" / "texts.json"
+        self.build()
+
+    def test_the_texts_become_their_own_file_beside_the_facts(self):
+        code, out = self.sync()
+        self.assertEqual(code, 0, out)
+        self.assertIn("wrote src/data/site/texts.json", out)
+        self.assertIn("Read 2 site document(s): 2 written, 0 unchanged", out)
+        raw = self.texts_file.read_bytes()
+        data = json.loads(raw)
+        self.assertEqual(data, {**self.texts, "v": 1, "rev": mf.rev_of(self.texts)})
+        self.assertEqual(raw, (json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n").encode("utf-8"))
+        # the stars of a marked Latin name stay in the file: the site drops them when it sets the name
+        self.assertIn("*Hordeum spontaneum*", data["questions"][0]["text"])
+        before = self.tree()
+        code, out = self.sync()
+        self.assertEqual(code, 0, out)
+        self.assertIn("Read 2 site document(s): 0 written, 2 unchanged", out)
+        self.assertEqual(self.tree(), before)
+
+    def test_values_are_tidied_and_a_missing_latin_name_is_an_empty_one(self):
+        self.texts["heroTitle"] = "  Evolutionary   and landscape genomics "
+        self.texts["systems"].append({"name": " Tef "})
+        self.build()
+        code, out = self.sync()
+        self.assertEqual(code, 0, out)
+        data = json.loads(self.texts_file.read_text(encoding="utf-8"))
+        self.assertEqual(data["heroTitle"], "Evolutionary and landscape genomics")
+        self.assertEqual(data["systems"][-1], {"name": "Tef", "latin": ""})
+
+    def test_invalid_texts_leave_their_file_as_it_was_and_do_not_stop_the_facts(self):
+        self.sync()
+        before = self.texts_file.read_bytes()
+        self.texts["researchTitle"] = "The genomics of Hordeum spontaneum"   # a heading may not hold a name that is in italics
+        self.facts["city"] = "Haifa, Israel"
+        self.build()
+        code, out = self.sync()
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.texts_file.read_bytes(), before)
+        self.assertIn('::warning::Skipped site document site/texts: researchTitle holds "Hordeum spontaneum", which is in italics elsewhere', out)
+        self.assertEqual(json.loads(self.file.read_text(encoding="utf-8"))["city"], "Haifa, Israel")
+        self.assertEqual(self.output("skipped"), 1)
+
+    def test_the_texts_file_is_never_deleted(self):
+        self.sync()
+        before = self.texts_file.read_bytes()
+        self.texts = None
+        self.build()
+        code, out = self.sync("--allow-shrink")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.texts_file.read_bytes(), before)
+        self.assertIn("Read 1 site document(s): 0 written, 1 unchanged", out)
+
+
 class TestShared(unittest.TestCase):
     def test_every_document_of_the_shared_list_is_accepted_or_refused_as_it_says(self):
         self.assertGreaterEqual(len(SHARED["accepted"]), 15)
@@ -212,6 +278,19 @@ class TestShared(unittest.TestCase):
             with self.subTest(refused=case["name"]):
                 with self.assertRaises(pr.Invalid):
                     ss.validate_facts(shared_fields(case))
+
+    def test_every_texts_document_of_the_shared_list_is_accepted_or_refused_as_it_says(self):
+        self.assertGreaterEqual(len(SHARED_TEXTS["accepted"]), 15)
+        self.assertGreaterEqual(len(SHARED_TEXTS["refused"]), 45)
+        for case in SHARED_TEXTS["accepted"]:
+            with self.subTest(accepted=case["name"]):
+                content = ss.validate_texts(shared_fields(case, SHARED_TEXTS))
+                self.assertEqual(sorted(content), sorted([*ss.TEXTS_KEYS, "v", "rev"]))
+                self.assertEqual(ss.validate_texts(content), content)   # tidying twice changes nothing
+        for case in SHARED_TEXTS["refused"]:
+            with self.subTest(refused=case["name"]):
+                with self.assertRaises(pr.Invalid):
+                    ss.validate_texts(shared_fields(case, SHARED_TEXTS))
 
     def test_what_the_job_writes_passes_its_own_check_again(self):
         # the file is a document too: tidying it twice changes nothing

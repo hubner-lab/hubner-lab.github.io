@@ -1,6 +1,7 @@
 ---
 // The home page hero: the wheat field video behind a scrim, the lab's name as a strip of dots,
-// then the affiliations, the title, the tagline and two buttons.
+// then the affiliations, the title, the tagline and two buttons. The title and the tagline are
+// texts of src/site.texts.ts; a Latin name in the tagline is set in italics.
 //
 // Two arrangements. Under 640px the name stands at the top left and the text block at the bottom
 // left. From 640px up everything is one block on the centre axis, in the middle of the picture,
@@ -21,7 +22,9 @@ import { Image } from 'astro:assets';
 import TixyCanvas from './TixyCanvas.astro';
 import Button from './ui/Button.astro';
 import poster from '../assets/hero/poster.jpg';
+import { pieces } from '../lib/richtext';
 import { site } from '../site.config';
+import { italics, texts } from '../site.texts';
 
 const affiliations = site.affiliations.map((a) => a.name).join(' · ');
 ---
@@ -49,8 +52,8 @@ const affiliations = site.affiliations.map((a) => a.name).join(' · ');
 
     <div class="foot">
       <p class="eyebrow">{affiliations}</p>
-      <h1 class="title">Evolutionary and landscape genomics</h1>
-      <p class="tag">Decoding the genomic basis of plant adaptation, speciation, and domestication — from wild barley to sunflower.</p>
+      <h1 class="title">{texts.heroTitle}</h1>
+      <p class="tag">{pieces(texts.heroTag, italics).map((piece) => (piece.latin ? <i>{piece.text}</i> : piece.text))}</p>
       <div class="actions">
         <Button href="/research/">Our research</Button>
         <Button href="/publications/" variant="ghost">Publications</Button>

@@ -1,5 +1,8 @@
 // node --test tests/site/sitecontent.test.mjs   (needs no build)
-// The facts the pages share, as an admin saves them in the Site tab (src/lib/sitecontent.ts):
+// The facts the pages share and the texts of the home and Research pages, as an admin saves them
+// in the Site tab (src/lib/sitecontent.ts). Groups 1 to 4 are about the facts, group 5 does the
+// same for the texts and adds their own rule: italics mean a Latin name, everywhere or nowhere.
+// The facts:
 //   1. the site's own check judges every document of tests/shared/facts-documents.json as the
 //      sync job does (tests/sync/test_site_sync.py runs the same list through the job);
 //   2. a saved document is laid over the repository's values field by field: a field that does
@@ -13,8 +16,13 @@ import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import path from 'node:path';
 import { readGenerated } from '../../src/lib/generated.ts';
-import { authorNames, checkFacts, FACTS_KEYS, factsOf, NAV_COUNT, normalizeFacts, withFacts } from '../../src/lib/sitecontent.ts';
+import {
+  authorNames, checkFacts, checkTexts, FACTS_KEYS, factsOf, isLatin, italicNames, markedNames, NAV_COUNT, normalizeFacts,
+  normalizeTexts, TEXTS_KEYS, withFacts, withoutMarks, withTexts,
+} from '../../src/lib/sitecontent.ts';
+import { pieces } from '../../src/lib/richtext.ts';
 import { defaults, site } from '../../src/site.config.ts';
+import { italics, textDefaults, texts } from '../../src/site.texts.ts';
 
 const source = (rel) => readFileSync(new URL(`../../${rel}`, import.meta.url), 'utf8');
 const ch = (code) => String.fromCharCode(code);
@@ -210,4 +218,117 @@ test('the defaults are a complete configuration by themselves', () => {
   assert.ok(defaults.title.includes(defaults.name));
   assert.ok(defaults.pi.spellings.includes(defaults.pi.name));
   assert.deepEqual(checkFacts(factsOf(defaults)), {});
+});
+
+// ------------------------------------------------------------------------------ 5. the page texts
+
+const SHARED_TEXTS = JSON.parse(source('tests/shared/texts-documents.json'));
+function textsOfCase(c) {
+  const fields = { ...SHARED_TEXTS.base, ...Object.fromEntries(Object.entries(c.set).map(([k, v]) => [k, expand(v)])) };
+  for (const key of c.drop ?? []) delete fields[key];
+  return fields;
+}
+const textsAccepted = (d) => d.v === 1 && typeof d.rev === 'string' && /^[0-9a-f]{16}$/.test(d.rev) && Object.keys(checkTexts(d)).length === 0;
+
+test('texts: the site judges every document of the shared list as the sync job does', () => {
+  assert.ok(SHARED_TEXTS.accepted.length >= 15 && SHARED_TEXTS.refused.length >= 45);
+  for (const c of SHARED_TEXTS.accepted) assert.deepEqual(checkTexts(textsOfCase(c)), {}, c.name);
+  for (const c of SHARED_TEXTS.refused) assert.equal(textsAccepted(textsOfCase(c)), false, c.name);
+});
+
+test('texts: a problem is reported under the field that has it', () => {
+  const only = (over) => Object.keys(checkTexts({ ...SHARED_TEXTS.base, ...over }));
+  assert.deepEqual(only({}), []);
+  assert.deepEqual(only({ heroTitle: '' }), ['heroTitle']);
+  assert.deepEqual(only({ heroTag: 'a * b' }), ['heroTag']);
+  assert.deepEqual(only({ questions: [] }), ['questions']);
+  assert.deepEqual(only({ systems: [] }), ['systems']);
+  assert.match(checkTexts({ ...SHARED_TEXTS.base, questions: [SHARED_TEXTS.base.questions[0], { title: 'B', text: 'short', species: [] }, SHARED_TEXTS.base.questions[2]] }).questions, /^Question 2 /);
+  // a heading that holds a name which another field sets in italics: the heading is named
+  assert.deepEqual(only({ missionTitle: 'On Helianthus annuus' }), ['missionTitle']);
+  assert.match(checkTexts({ ...SHARED_TEXTS.base, missionTitle: 'On Helianthus annuus' }).missionTitle, /"Helianthus annuus"/);
+});
+
+test('texts: Latin names, marks, and the names the pages set in italics', () => {
+  for (const name of ['Hordeum spontaneum', 'Vitis vinifera', 'Eragrostis tef']) assert.ok(isLatin(name), name);
+  for (const name of ['hordeum spontaneum', 'Hordeum', 'Hordeum Spontaneum', 'Triticum turgidum dicoccoides', 'H. spontaneum', ' Hordeum spontaneum', '', 7, null]) assert.ok(!isLatin(name), String(name));
+  assert.deepEqual(markedNames('On *Hordeum spontaneum* and *Vitis vinifera*, and *not this*.'), ['Hordeum spontaneum', 'Vitis vinifera']);
+  assert.equal(withoutMarks('On *Hordeum spontaneum* (wild barley).'), 'On Hordeum spontaneum (wild barley).');
+  assert.equal(withoutMarks('a *very* good * lab'), 'a *very* good * lab');
+  const t = { ...SHARED_TEXTS.base, heroTag: 'From *Aegilops tauschii* on.' };
+  assert.deepEqual(italicNames(t).sort(), ['Aegilops tauschii', 'Helianthus annuus', 'Hordeum spontaneum']);
+});
+
+test('texts: a name that is in italics in one place is in italics in every text', () => {
+  const names = ['Hordeum spontaneum', 'Hordeum vulgare'];
+  const run = (text) => pieces(text, names).map((p) => (p.latin ? `<${p.text}>` : p.text)).join('');
+  assert.equal(run('Wild barley (*Hordeum spontaneum*) and barley.'), 'Wild barley (<Hordeum spontaneum>) and barley.');
+  // not marked here, and still set: the name is one of the names of the pages
+  assert.equal(run('Hordeum vulgare came from Hordeum spontaneum.'), '<Hordeum vulgare> came from <Hordeum spontaneum>.');
+  assert.equal(run('No name here.'), 'No name here.');
+  assert.equal(run(''), '');
+  assert.deepEqual(pieces('Plain.', []), [{ text: 'Plain.', latin: false }]);
+  // the longer of two names that overlap is taken whole
+  assert.equal(pieces('Triticum aestivum', ['Triticum aes', 'Triticum aestivum']).filter((p) => p.latin).map((p) => p.text).join(), 'Triticum aestivum');
+  // every text of a document the check accepts leaves no name upright and no star behind
+  for (const c of SHARED_TEXTS.accepted) {
+    const t = normalizeTexts(textsOfCase(c));
+    const all = italicNames(t);
+    for (const text of [t.heroTag, t.missionText, t.researchLead, ...t.questions.map((q) => q.text)]) {
+      const upright = pieces(text, all).filter((p) => !p.latin).map((p) => p.text).join(' ');
+      assert.ok(!upright.includes('*'), `${c.name}: a star is left in "${upright.slice(0, 40)}"`);
+      for (const name of all) assert.ok(!upright.includes(name), `${c.name}: "${name}" stands upright`);
+    }
+    for (const plain of [t.heroTitle, t.missionTitle, t.researchTitle, ...t.questions.map((q) => q.title), ...t.systems.map((s) => s.name)]) {
+      for (const name of all) assert.ok(!plain.includes(name), `${c.name}: the heading "${plain}" holds "${name}"`);
+    }
+  }
+});
+
+test('withTexts: nothing, another version or no document changes nothing; a saved document is taken', () => {
+  for (const data of [null, undefined, 'text', [], {}, { ...SHARED_TEXTS.base, v: 2 }]) assert.equal(withTexts(textDefaults, data), textDefaults);
+  const saved = { ...SHARED_TEXTS.base, heroTitle: '  A new   title ' };
+  const t = withTexts(textDefaults, saved);
+  assert.equal(t.heroTitle, 'A new title');
+  assert.deepEqual(t.systems, SHARED_TEXTS.base.systems);
+  assert.deepEqual(Object.keys(t).sort(), [...TEXTS_KEYS].sort(), 'v and rev are not texts');
+  assert.deepEqual(withTexts(textDefaults, { ...textDefaults, v: 1 }), textDefaults);
+});
+
+test('withTexts: a field that does not pass keeps the repository\'s text; fields that do not fit together change nothing', () => {
+  // one bad field among good ones: only that one falls back
+  const oneBad = withTexts(textDefaults, { ...SHARED_TEXTS.base, heroTag: 'a * b', missionTitle: 'A new mission' });
+  assert.equal(oneBad.heroTag, textDefaults.heroTag);
+  assert.equal(oneBad.missionTitle, 'A new mission');
+  assert.deepEqual(oneBad.questions, SHARED_TEXTS.base.questions);
+  // bad lists fall back as a whole
+  const badLists = withTexts(textDefaults, { ...SHARED_TEXTS.base, questions: 'none', systems: [{ name: 'One' }] });
+  assert.deepEqual(badLists.questions, textDefaults.questions);
+  assert.deepEqual(badLists.systems, textDefaults.systems);
+  assert.equal(badLists.heroTitle, SHARED_TEXTS.base.heroTitle);
+  // everything garbled: the repository's texts
+  const garbled = { v: 1, heroTitle: 7, heroTag: null, missionTitle: '', missionText: 'two\nlines', researchTitle: ['x'], researchLead: '*', questions: {}, systems: 3 };
+  assert.deepEqual(withTexts(textDefaults, garbled), textDefaults);
+  // a heading that is fine alone, and holds a name that the repository's own species set in
+  // italics once the saved questions were refused: the pieces do not fit, nothing is used
+  const clash = { ...SHARED_TEXTS.base, researchTitle: 'The genomics of Vitis vinifera', questions: 'none' };
+  assert.deepEqual(checkTexts({ ...clash, questions: SHARED_TEXTS.base.questions }), {}, 'the heading is fine with the saved questions');
+  assert.equal(withTexts(textDefaults, clash), textDefaults);
+  // whatever comes out is a document the check accepts
+  for (const data of [oneBad, badLists, withTexts(textDefaults, garbled)]) assert.deepEqual(checkTexts(data), {});
+});
+
+test('the texts the pages read are the defaults with the repository\'s texts file laid over them', () => {
+  const file = new URL('../../src/data/site/texts.json', import.meta.url);
+  const data = readGenerated('texts');
+  assert.deepEqual(texts, withTexts(textDefaults, data));
+  assert.deepEqual([...italics].sort(), italicNames(texts).sort());
+  assert.deepEqual(checkTexts(textDefaults), {}, 'the repository\'s own texts do not pass the check');
+  assert.deepEqual(checkTexts(texts), {});
+  if (!existsSync(file)) {
+    assert.equal(texts, textDefaults, 'no texts file, and the texts are not the defaults');
+    return;
+  }
+  assert.ok(data !== null && data.v === 1, 'src/data/site/texts.json is not a document of version 1');
+  assert.deepEqual(checkTexts(data), {}, 'src/data/site/texts.json holds a field the site refuses');
 });

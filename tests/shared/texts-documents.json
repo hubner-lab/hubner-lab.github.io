@@ -1,0 +1,1545 @@
+{
+  "note": "Documents of site/texts that the sync job accepts and refuses (tests/sync/test_site_sync.py), and that the site's own check (checkTexts in src/lib/sitecontent.ts, tests/site/sitecontent.test.mjs) must judge the same way. A case is the base document with the keys of `set` replaced and the keys of `drop` removed. A value {\"repeat\": [unit, n]} stands for the unit written n times, at any depth.",
+  "base": {
+    "heroTitle": "Evolutionary and landscape genomics",
+    "heroTag": "Decoding the genomic basis of plant adaptation, speciation, and domestication.",
+    "missionTitle": "Understanding how plants adapt and diversify across landscapes",
+    "missionText": "Our research integrates population genomics, landscape ecology, and quantitative genetics.",
+    "researchTitle": "The genomics of plant evolution",
+    "researchLead": "We study how selection, drift, gene flow, and the environment shape genetic variation.",
+    "questions": [
+      {
+        "title": "Speciation",
+        "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+        "species": [
+          "Hordeum spontaneum",
+          "Helianthus annuus"
+        ]
+      },
+      {
+        "title": "Adaptation",
+        "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+        "species": [
+          "Hordeum spontaneum",
+          "Helianthus annuus"
+        ]
+      },
+      {
+        "title": "Domestication",
+        "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+        "species": [
+          "Hordeum spontaneum",
+          "Helianthus annuus"
+        ]
+      }
+    ],
+    "systems": [
+      {
+        "name": "Wild barley",
+        "latin": "Hordeum spontaneum"
+      },
+      {
+        "name": "Wild emmer wheat",
+        "latin": ""
+      },
+      {
+        "name": "Sunflower",
+        "latin": "Helianthus annuus"
+      }
+    ],
+    "v": 1,
+    "rev": "0123456789abcdef"
+  },
+  "accepted": [
+    {
+      "name": "the base document",
+      "set": {}
+    },
+    {
+      "name": "a hero title of 60 characters",
+      "set": {
+        "heroTitle": {
+          "repeat": [
+            "h",
+            60
+          ]
+        }
+      }
+    },
+    {
+      "name": "a tagline of 200 characters",
+      "set": {
+        "heroTag": {
+          "repeat": [
+            "t",
+            200
+          ]
+        }
+      }
+    },
+    {
+      "name": "a tagline with a marked Latin name",
+      "set": {
+        "heroTag": "From wild barley (*Hordeum spontaneum*) to sunflower."
+      }
+    },
+    {
+      "name": "a mission text of 700 characters",
+      "set": {
+        "missionText": {
+          "repeat": [
+            "m",
+            700
+          ]
+        }
+      }
+    },
+    {
+      "name": "a mission text with two marked names",
+      "set": {
+        "missionText": "We work on *Hordeum spontaneum* and on *Triticum dicoccoides*, among others."
+      }
+    },
+    {
+      "name": "a research lead of 500 characters",
+      "set": {
+        "researchLead": {
+          "repeat": [
+            "r",
+            500
+          ]
+        }
+      }
+    },
+    {
+      "name": "a question text of exactly 125 visible characters",
+      "set": {
+        "questions": [
+          {
+            "title": "Speciation",
+            "text": {
+              "repeat": [
+                "a",
+                125
+              ]
+            },
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          },
+          {
+            "title": "Adaptation",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          },
+          {
+            "title": "Domestication",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a question text of 600 characters",
+      "set": {
+        "questions": [
+          {
+            "title": "Speciation",
+            "text": {
+              "repeat": [
+                "a",
+                600
+              ]
+            },
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          },
+          {
+            "title": "Adaptation",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          },
+          {
+            "title": "Domestication",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a question with five species",
+      "set": {
+        "questions": [
+          {
+            "title": "Speciation",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Hordeum vulgare",
+              "Triticum aestivum",
+              "Vitis vinifera",
+              "Eragrostis tef"
+            ]
+          },
+          {
+            "title": "Adaptation",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          },
+          {
+            "title": "Domestication",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a question title of 40 characters",
+      "set": {
+        "questions": [
+          {
+            "title": {
+              "repeat": [
+                "T",
+                40
+              ]
+            },
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          },
+          {
+            "title": "Adaptation",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          },
+          {
+            "title": "Domestication",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a text without a question mark",
+      "set": {
+        "questions": [
+          {
+            "title": "Speciation",
+            "text": {
+              "repeat": [
+                "We study barley. ",
+                9
+              ]
+            },
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          },
+          {
+            "title": "Adaptation",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          },
+          {
+            "title": "Domestication",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "twelve study systems",
+      "set": {
+        "systems": [
+          {
+            "name": "Crop A",
+            "latin": ""
+          },
+          {
+            "name": "Crop B",
+            "latin": ""
+          },
+          {
+            "name": "Crop C",
+            "latin": ""
+          },
+          {
+            "name": "Crop D",
+            "latin": ""
+          },
+          {
+            "name": "Crop E",
+            "latin": ""
+          },
+          {
+            "name": "Crop F",
+            "latin": ""
+          },
+          {
+            "name": "Crop G",
+            "latin": ""
+          },
+          {
+            "name": "Crop H",
+            "latin": ""
+          },
+          {
+            "name": "Crop I",
+            "latin": ""
+          },
+          {
+            "name": "Crop J",
+            "latin": ""
+          },
+          {
+            "name": "Crop K",
+            "latin": ""
+          },
+          {
+            "name": "Crop L",
+            "latin": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "three study systems without Latin names",
+      "set": {
+        "systems": [
+          {
+            "name": "Barley",
+            "latin": ""
+          },
+          {
+            "name": "Wheat",
+            "latin": ""
+          },
+          {
+            "name": "Tef",
+            "latin": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "a study system without the latin key",
+      "set": {
+        "systems": [
+          {
+            "name": "Wild barley",
+            "latin": "Hordeum spontaneum"
+          },
+          {
+            "name": "Wild emmer wheat",
+            "latin": ""
+          },
+          {
+            "name": "Sunflower",
+            "latin": "Helianthus annuus"
+          },
+          {
+            "name": "Tef"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a new Latin name as a species chip and a pill",
+      "set": {
+        "questions": [
+          {
+            "title": "Speciation",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Aegilops tauschii"
+            ]
+          },
+          {
+            "title": "Adaptation",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          },
+          {
+            "title": "Domestication",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          }
+        ],
+        "systems": [
+          {
+            "name": "Wild barley",
+            "latin": "Hordeum spontaneum"
+          },
+          {
+            "name": "Wild emmer wheat",
+            "latin": ""
+          },
+          {
+            "name": "Sunflower",
+            "latin": "Helianthus annuus"
+          },
+          {
+            "name": "Goatgrass",
+            "latin": "Aegilops tauschii"
+          }
+        ]
+      }
+    },
+    {
+      "name": "texts with markup and quotes in them",
+      "set": {
+        "missionText": "<script>alert(1)</script> & \"quotes\" {braces} 'single'"
+      }
+    },
+    {
+      "name": "lines with space around and inside them",
+      "set": {
+        "heroTitle": "  Evolutionary   and landscape genomics  "
+      }
+    }
+  ],
+  "refused": [
+    {
+      "name": "no hero title",
+      "set": {
+        "heroTitle": ""
+      }
+    },
+    {
+      "name": "a hero title of 61 characters",
+      "set": {
+        "heroTitle": {
+          "repeat": [
+            "h",
+            61
+          ]
+        }
+      }
+    },
+    {
+      "name": "a hero title of two lines",
+      "set": {
+        "heroTitle": "Evolutionary\ngenomics"
+      }
+    },
+    {
+      "name": "a hero title with a star",
+      "set": {
+        "heroTitle": "Genomics of *Hordeum spontaneum*"
+      }
+    },
+    {
+      "name": "a hero title that is a number",
+      "set": {
+        "heroTitle": 7
+      }
+    },
+    {
+      "name": "a missing hero title",
+      "set": {},
+      "drop": [
+        "heroTitle"
+      ]
+    },
+    {
+      "name": "a tagline of 201 characters",
+      "set": {
+        "heroTag": {
+          "repeat": [
+            "t",
+            201
+          ]
+        }
+      }
+    },
+    {
+      "name": "a tagline with a lone star",
+      "set": {
+        "heroTag": "Five * three"
+      }
+    },
+    {
+      "name": "a tagline that marks something that is no Latin name",
+      "set": {
+        "heroTag": "A *very* good lab"
+      }
+    },
+    {
+      "name": "a tagline with bold stars",
+      "set": {
+        "heroTag": "A **Hordeum spontaneum** lab"
+      }
+    },
+    {
+      "name": "a tagline that marks three words",
+      "set": {
+        "heroTag": "We study *Triticum turgidum dicoccoides* too"
+      }
+    },
+    {
+      "name": "a mission title of 111 characters",
+      "set": {
+        "missionTitle": {
+          "repeat": [
+            "m",
+            111
+          ]
+        }
+      }
+    },
+    {
+      "name": "a mission text of 701 characters",
+      "set": {
+        "missionText": {
+          "repeat": [
+            "m",
+            701
+          ]
+        }
+      }
+    },
+    {
+      "name": "a mission text of two paragraphs",
+      "set": {
+        "missionText": "One.\n\nTwo."
+      }
+    },
+    {
+      "name": "a mission text with a control character",
+      "set": {
+        "missionText": "bell\u0007"
+      }
+    },
+    {
+      "name": "no research title",
+      "set": {
+        "researchTitle": "  "
+      }
+    },
+    {
+      "name": "a research lead of 501 characters",
+      "set": {
+        "researchLead": {
+          "repeat": [
+            "r",
+            501
+          ]
+        }
+      }
+    },
+    {
+      "name": "two questions",
+      "set": {
+        "questions": [
+          {
+            "title": "Speciation",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          },
+          {
+            "title": "Adaptation",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "four questions",
+      "set": {
+        "questions": [
+          {
+            "title": "Speciation",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          },
+          {
+            "title": "A",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          },
+          {
+            "title": "B",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          },
+          {
+            "title": "C",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "the questions as a string",
+      "set": {
+        "questions": "three"
+      }
+    },
+    {
+      "name": "a question that is a string",
+      "set": {
+        "questions": [
+          "Speciation",
+          {
+            "title": "Adaptation",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          },
+          {
+            "title": "Domestication",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a question without a title",
+      "set": {
+        "questions": [
+          {
+            "title": "",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          },
+          {
+            "title": "Adaptation",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          },
+          {
+            "title": "Domestication",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a question title of 41 characters",
+      "set": {
+        "questions": [
+          {
+            "title": {
+              "repeat": [
+                "T",
+                41
+              ]
+            },
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          },
+          {
+            "title": "Adaptation",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          },
+          {
+            "title": "Domestication",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a question title with a star",
+      "set": {
+        "questions": [
+          {
+            "title": "*Hordeum spontaneum*",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          },
+          {
+            "title": "Adaptation",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          },
+          {
+            "title": "Domestication",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a question text of 124 visible characters",
+      "set": {
+        "questions": [
+          {
+            "title": "Speciation",
+            "text": {
+              "repeat": [
+                "a",
+                124
+              ]
+            },
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          },
+          {
+            "title": "Adaptation",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          },
+          {
+            "title": "Domestication",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a question text that reaches 125 only with its stars",
+      "set": {
+        "questions": [
+          {
+            "title": "Speciation",
+            "text": {
+              "repeat": [
+                "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa *Hordeum spontaneum*",
+                1
+              ]
+            },
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          },
+          {
+            "title": "Adaptation",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          },
+          {
+            "title": "Domestication",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a question text of 601 characters",
+      "set": {
+        "questions": [
+          {
+            "title": "Speciation",
+            "text": {
+              "repeat": [
+                "a",
+                601
+              ]
+            },
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          },
+          {
+            "title": "Adaptation",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          },
+          {
+            "title": "Domestication",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a question text with a lone star",
+      "set": {
+        "questions": [
+          {
+            "title": "Speciation",
+            "text": {
+              "repeat": [
+                "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa * b",
+                1
+              ]
+            },
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          },
+          {
+            "title": "Adaptation",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          },
+          {
+            "title": "Domestication",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a question text of two paragraphs",
+      "set": {
+        "questions": [
+          {
+            "title": "Speciation",
+            "text": {
+              "repeat": [
+                "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n\nb",
+                1
+              ]
+            },
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          },
+          {
+            "title": "Adaptation",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          },
+          {
+            "title": "Domestication",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a question with one species",
+      "set": {
+        "questions": [
+          {
+            "title": "Speciation",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum"
+            ]
+          },
+          {
+            "title": "Adaptation",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          },
+          {
+            "title": "Domestication",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a question with six species",
+      "set": {
+        "questions": [
+          {
+            "title": "Speciation",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Hordeum vulgare",
+              "Triticum aestivum",
+              "Vitis vinifera",
+              "Eragrostis tef",
+              "Helianthus annuus"
+            ]
+          },
+          {
+            "title": "Adaptation",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          },
+          {
+            "title": "Domestication",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a species named twice",
+      "set": {
+        "questions": [
+          {
+            "title": "Speciation",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Hordeum spontaneum"
+            ]
+          },
+          {
+            "title": "Adaptation",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          },
+          {
+            "title": "Domestication",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a species that is a common name",
+      "set": {
+        "questions": [
+          {
+            "title": "Speciation",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "sunflower"
+            ]
+          },
+          {
+            "title": "Adaptation",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          },
+          {
+            "title": "Domestication",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a species of three words",
+      "set": {
+        "questions": [
+          {
+            "title": "Speciation",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Triticum turgidum dicoccoides"
+            ]
+          },
+          {
+            "title": "Adaptation",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          },
+          {
+            "title": "Domestication",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a species in lower case",
+      "set": {
+        "questions": [
+          {
+            "title": "Speciation",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "helianthus annuus"
+            ]
+          },
+          {
+            "title": "Adaptation",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          },
+          {
+            "title": "Domestication",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a species with markup",
+      "set": {
+        "questions": [
+          {
+            "title": "Speciation",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "<i>Helianthus annuus</i>"
+            ]
+          },
+          {
+            "title": "Adaptation",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          },
+          {
+            "title": "Domestication",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "the species as a string",
+      "set": {
+        "questions": [
+          {
+            "title": "Speciation",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": "Hordeum spontaneum, Helianthus annuus"
+          },
+          {
+            "title": "Adaptation",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          },
+          {
+            "title": "Domestication",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "two study systems",
+      "set": {
+        "systems": [
+          {
+            "name": "Wild barley",
+            "latin": "Hordeum spontaneum"
+          },
+          {
+            "name": "Wild emmer wheat",
+            "latin": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "thirteen study systems",
+      "set": {
+        "systems": [
+          {
+            "name": "Crop A",
+            "latin": ""
+          },
+          {
+            "name": "Crop B",
+            "latin": ""
+          },
+          {
+            "name": "Crop C",
+            "latin": ""
+          },
+          {
+            "name": "Crop D",
+            "latin": ""
+          },
+          {
+            "name": "Crop E",
+            "latin": ""
+          },
+          {
+            "name": "Crop F",
+            "latin": ""
+          },
+          {
+            "name": "Crop G",
+            "latin": ""
+          },
+          {
+            "name": "Crop H",
+            "latin": ""
+          },
+          {
+            "name": "Crop I",
+            "latin": ""
+          },
+          {
+            "name": "Crop J",
+            "latin": ""
+          },
+          {
+            "name": "Crop K",
+            "latin": ""
+          },
+          {
+            "name": "Crop L",
+            "latin": ""
+          },
+          {
+            "name": "Crop M",
+            "latin": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "a study system without a name",
+      "set": {
+        "systems": [
+          {
+            "name": "Wild barley",
+            "latin": "Hordeum spontaneum"
+          },
+          {
+            "name": "Wild emmer wheat",
+            "latin": ""
+          },
+          {
+            "name": "Sunflower",
+            "latin": "Helianthus annuus"
+          },
+          {
+            "name": "",
+            "latin": "Eragrostis tef"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a study system name of 41 characters",
+      "set": {
+        "systems": [
+          {
+            "name": "Wild barley",
+            "latin": "Hordeum spontaneum"
+          },
+          {
+            "name": "Wild emmer wheat",
+            "latin": ""
+          },
+          {
+            "name": "Sunflower",
+            "latin": "Helianthus annuus"
+          },
+          {
+            "name": {
+              "repeat": [
+                "n",
+                41
+              ]
+            },
+            "latin": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "a study system name with brackets",
+      "set": {
+        "systems": [
+          {
+            "name": "Wild barley",
+            "latin": "Hordeum spontaneum"
+          },
+          {
+            "name": "Wild emmer wheat",
+            "latin": ""
+          },
+          {
+            "name": "Sunflower",
+            "latin": "Helianthus annuus"
+          },
+          {
+            "name": "Tef (teff)",
+            "latin": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "a study system name with a star",
+      "set": {
+        "systems": [
+          {
+            "name": "Wild barley",
+            "latin": "Hordeum spontaneum"
+          },
+          {
+            "name": "Wild emmer wheat",
+            "latin": ""
+          },
+          {
+            "name": "Sunflower",
+            "latin": "Helianthus annuus"
+          },
+          {
+            "name": "Tef*",
+            "latin": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "a study system listed twice",
+      "set": {
+        "systems": [
+          {
+            "name": "Wild barley",
+            "latin": "Hordeum spontaneum"
+          },
+          {
+            "name": "Wild emmer wheat",
+            "latin": ""
+          },
+          {
+            "name": "Sunflower",
+            "latin": "Helianthus annuus"
+          },
+          {
+            "name": "Sunflower",
+            "latin": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "a Latin name of one word",
+      "set": {
+        "systems": [
+          {
+            "name": "Wild barley",
+            "latin": "Hordeum spontaneum"
+          },
+          {
+            "name": "Wild emmer wheat",
+            "latin": ""
+          },
+          {
+            "name": "Sunflower",
+            "latin": "Helianthus annuus"
+          },
+          {
+            "name": "Tef",
+            "latin": "Eragrostis"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a Latin name with a subspecies",
+      "set": {
+        "systems": [
+          {
+            "name": "Wild barley",
+            "latin": "Hordeum spontaneum"
+          },
+          {
+            "name": "Wild emmer wheat",
+            "latin": ""
+          },
+          {
+            "name": "Sunflower",
+            "latin": "Helianthus annuus"
+          },
+          {
+            "name": "Wild emmer",
+            "latin": "Triticum turgidum subsp. dicoccoides"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a study system that is a string",
+      "set": {
+        "systems": [
+          {
+            "name": "Wild barley",
+            "latin": "Hordeum spontaneum"
+          },
+          {
+            "name": "Wild emmer wheat",
+            "latin": ""
+          },
+          {
+            "name": "Sunflower",
+            "latin": "Helianthus annuus"
+          },
+          "Tef"
+        ]
+      }
+    },
+    {
+      "name": "a heading that holds a name that is a species chip",
+      "set": {
+        "researchTitle": "The genomics of Hordeum spontaneum"
+      }
+    },
+    {
+      "name": "a question title that holds a marked name",
+      "set": {
+        "heroTag": "We study *Aegilops tauschii*.",
+        "questions": [
+          {
+            "title": "Aegilops tauschii and friends",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          },
+          {
+            "title": "Adaptation",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          },
+          {
+            "title": "Domestication",
+            "text": "How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.",
+            "species": [
+              "Hordeum spontaneum",
+              "Helianthus annuus"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a common name that is itself a Latin name of a pill",
+      "set": {
+        "systems": [
+          {
+            "name": "Wild barley",
+            "latin": "Hordeum spontaneum"
+          },
+          {
+            "name": "Wild emmer wheat",
+            "latin": ""
+          },
+          {
+            "name": "Sunflower",
+            "latin": "Helianthus annuus"
+          },
+          {
+            "name": "Helianthus annuus",
+            "latin": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "version 2",
+      "set": {
+        "v": 2
+      }
+    },
+    {
+      "name": "a missing version",
+      "set": {},
+      "drop": [
+        "v"
+      ]
+    },
+    {
+      "name": "a rev in capitals",
+      "set": {
+        "rev": "0123456789ABCDEF"
+      }
+    },
+    {
+      "name": "a missing rev",
+      "set": {},
+      "drop": [
+        "rev"
+      ]
+    }
+  ]
+}

@@ -234,3 +234,204 @@ export function withFacts(defaults: SiteConfig, data: unknown): SiteConfig {
     labAuthors: ok('labAuthors') ? authorNames(d.labAuthors) : defaults.labAuthors,
   };
 }
+
+// ---------------------------------------------------------------------------------- the page texts
+//
+// The texts of the home page and of the Research page, as an admin saves them in the Site tab
+// ("Page texts"): the document `site/texts`, the file src/data/site/texts.json, and
+// src/site.texts.ts, which lays the file over the repository's texts.
+//
+// Italics. On these pages italics mean one thing: the Latin name of a species. A name is in
+// italics because it is a species chip of a question, the Latin name of a study system, or
+// marked in a text as *Genus species*. Every such name is then set in italics wherever it
+// stands in a text (src/lib/richtext.ts, pieces()), so a name is never in italics in one place
+// and upright in another. A star may only mark a Latin name, and a heading or a common name,
+// which the pages write without italics, may not hold one of these names.
+
+/** One of the three research questions: a card of the Research page. */
+export interface Question {
+  title: string;
+  /** The text of the card. A Latin name in it is marked as *Genus species*. */
+  text: string;
+  /** The Latin names of the species: the chips of the card. */
+  species: string[];
+}
+
+/** A species the lab works with: a pill of the Research page. `latin` is empty when the lab gives none. */
+export interface StudySystem {
+  name: string;
+  latin: string;
+}
+
+/** The page texts as a document holds them (firebase/firestore.rules, validTexts). */
+export interface Texts {
+  heroTitle: string;
+  heroTag: string;
+  missionTitle: string;
+  missionText: string;
+  researchTitle: string;
+  researchLead: string;
+  questions: Question[];
+  systems: StudySystem[];
+}
+
+export const TEXTS_KEYS = [
+  'heroTitle', 'heroTag', 'missionTitle', 'missionText', 'researchTitle', 'researchLead', 'questions', 'systems',
+] as const;
+export type TextsKey = (typeof TEXTS_KEYS)[number];
+
+/** The most characters a text may hold, and how many entries the two lists hold. */
+export const TEXTS_MAX = {
+  heroTitle: 60, heroTag: 200, missionTitle: 110, missionText: 700, researchTitle: 60, researchLead: 500,
+  questions: 3, questionTitle: 40, questionTextMin: 125, questionText: 600, speciesMin: 2, species: 5,
+  systemsMin: 3, systems: 12, systemName: 40, latin: 60,
+} as const;
+
+/** The fields that may hold a marked Latin name, and those the pages write as they are. */
+const MARKED_KEYS = ['heroTag', 'missionText', 'researchLead'] as const;
+const PLAIN_KEYS = ['heroTitle', 'missionTitle', 'researchTitle'] as const;
+
+const LATIN_RE = /^[A-Z][a-z]+ [a-z]+$/;
+/** A Latin name as the pages know one: a genus and a species, "Hordeum spontaneum". */
+export const isLatin = (v: unknown): v is string => typeof v === 'string' && LATIN_RE.test(v);
+
+const MARK_RE = /\*([A-Z][a-z]+ [a-z]+)\*/g;
+/** The Latin names a text marks with stars. */
+export const markedNames = (text: string) => [...text.matchAll(MARK_RE)].map((m) => m[1]);
+/** A text as a reader sees it: without the stars of its marks. */
+export const withoutMarks = (text: string) => text.replace(MARK_RE, '$1');
+/** Every star of the text marks a Latin name. */
+const marksOnly = (text: string) => !withoutMarks(text).includes('*');
+
+/** Every name the pages set in italics: the chips, the Latin names of the systems, and the marked names. */
+export function italicNames(t: Texts): string[] {
+  const names = new Set<string>();
+  for (const key of MARKED_KEYS) for (const name of markedNames(t[key])) names.add(name);
+  for (const q of t.questions) {
+    for (const name of markedNames(q.text)) names.add(name);
+    for (const name of q.species) names.add(name);
+  }
+  for (const s of t.systems) if (s.latin) names.add(s.latin);
+  return [...names];
+}
+
+export type TextsErrors = Partial<Record<TextsKey, string>>;
+
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+const STAR_HINT = 'A star marks a Latin name, as *Hordeum spontaneum*; any other star has to go.';
+
+function questionProblem(v: unknown): string | null {
+  if (!isObject(v)) return 'is not an entry';
+  if (!isLine(v.title, 1, TEXTS_MAX.questionTitle) || v.title.includes('*')) return `needs a title of at most ${TEXTS_MAX.questionTitle} characters, without a star`;
+  if (!isLine(v.text, 1, TEXTS_MAX.questionText)) return `needs a text of one paragraph, at most ${TEXTS_MAX.questionText} characters`;
+  if (!marksOnly(v.text)) return `has a star that marks no Latin name. ${STAR_HINT}`;
+  if (count(tidy(withoutMarks(v.text))) < TEXTS_MAX.questionTextMin) return `needs a text of at least ${TEXTS_MAX.questionTextMin} characters`;
+  const species = v.species;
+  if (!Array.isArray(species) || species.length < TEXTS_MAX.speciesMin || species.length > TEXTS_MAX.species) return `needs ${TEXTS_MAX.speciesMin} to ${TEXTS_MAX.species} species`;
+  if (!species.every((name) => isLatin(name) && count(name) <= TEXTS_MAX.latin)) return 'has a species that is not a Latin name of two words (Genus species)';
+  if (new Set(species).size !== species.length) return 'names a species twice';
+  return null;
+}
+
+function systemProblem(v: unknown): string | null {
+  if (!isObject(v)) return 'is not an entry';
+  if (!isLine(v.name, 1, TEXTS_MAX.systemName) || /[*()<>]/.test(v.name)) return `needs a common name of at most ${TEXTS_MAX.systemName} characters, without brackets or a star`;
+  const latin = v.latin ?? '';
+  if (latin !== '' && !(isLatin(latin) && count(latin) <= TEXTS_MAX.latin)) return 'has a Latin name that is not two words (Genus species)';
+  return null;
+}
+
+/**
+ * What is wrong with a texts document, field by field: an empty object means the sync job writes
+ * it. `data` is anything: a document of the database, the parsed file, or what the form holds.
+ */
+export function checkTexts(data: Record<string, unknown>): TextsErrors {
+  const e: TextsErrors = {};
+  for (const key of [...PLAIN_KEYS, ...MARKED_KEYS]) {
+    const v = data[key];
+    if (!isLine(v, 1, TEXTS_MAX[key])) e[key] = `One paragraph of 1 to ${TEXTS_MAX[key]} characters.`;
+    else if ((PLAIN_KEYS as readonly string[]).includes(key) ? v.includes('*') : !marksOnly(v)) {
+      e[key] = (PLAIN_KEYS as readonly string[]).includes(key) ? 'A heading holds no star: it is written without italics.' : STAR_HINT;
+    }
+  }
+
+  const questions = data.questions;
+  if (!Array.isArray(questions) || questions.length !== TEXTS_MAX.questions) e.questions = `The page has ${TEXTS_MAX.questions} questions.`;
+  else {
+    for (const [i, q] of questions.entries()) {
+      const problem = questionProblem(q);
+      if (problem) {
+        e.questions = `Question ${i + 1} ${problem.replace(/\.$/, '')}.`;
+        break;
+      }
+    }
+  }
+
+  const systems = data.systems;
+  if (!Array.isArray(systems) || systems.length < TEXTS_MAX.systemsMin || systems.length > TEXTS_MAX.systems) {
+    e.systems = `Between ${TEXTS_MAX.systemsMin} and ${TEXTS_MAX.systems} study systems.`;
+  } else {
+    for (const [i, s] of systems.entries()) {
+      const problem = systemProblem(s);
+      if (problem) {
+        e.systems = `Study system ${i + 1} ${problem.replace(/\.$/, '')}.`;
+        break;
+      }
+    }
+    if (!e.systems && new Set(systems.map((s) => tidy((s as StudySystem).name))).size !== systems.length) e.systems = 'A study system is listed twice.';
+  }
+
+  // Every field holds by itself: now the fields against each other. What the pages write
+  // without italics may not hold a name that is in italics elsewhere.
+  if (Object.keys(e).length === 0) {
+    const t = data as unknown as Texts;
+    const names = italicNames(t);
+    const holds = (text: string) => names.find((name) => text.includes(name));
+    const upright = (what: string, name: string) => `${what} holds "${name}", which is in italics elsewhere on the pages, and a heading or a common name is written without italics. Reword it, or take the name out of the species and the marks.`;
+    for (const key of PLAIN_KEYS) {
+      const name = holds(t[key]);
+      if (name) e[key] = upright('This heading', name);
+    }
+    for (const [i, q] of t.questions.entries()) {
+      const name = holds(q.title);
+      if (name && !e.questions) e.questions = upright(`The title of question ${i + 1}`, name);
+    }
+    for (const [i, s] of t.systems.entries()) {
+      const name = holds(s.name);
+      if (name && !e.systems) e.systems = upright(`The common name of study system ${i + 1}`, name);
+    }
+  }
+  return e;
+}
+
+/** The texts as they are stored: every line tidied, empty species and empty systems dropped. */
+export function normalizeTexts(v: Texts): Texts {
+  return {
+    heroTitle: tidy(v.heroTitle),
+    heroTag: tidy(v.heroTag),
+    missionTitle: tidy(v.missionTitle),
+    missionText: tidy(v.missionText),
+    researchTitle: tidy(v.researchTitle),
+    researchLead: tidy(v.researchLead),
+    questions: v.questions.map((q) => ({ title: tidy(q.title), text: tidy(q.text), species: q.species.map(tidy).filter(Boolean) })),
+    systems: v.systems.map((s) => ({ name: tidy(s.name), latin: tidy(s.latin ?? '') })).filter((s) => s.name !== '' || s.latin !== ''),
+  };
+}
+
+/**
+ * The repository's texts with the saved ones laid over them. `data` is the parsed
+ * src/data/site/texts.json, or null when there is none. A field that does not pass its own check
+ * keeps the text of `defaults`; when the fields then do not fit together (a heading holds a
+ * name that another field sets in italics), nothing of the file is used. A file of another
+ * version changes nothing.
+ */
+export function withTexts(defaults: Texts, data: unknown): Texts {
+  if (!isObject(data) || data.v !== 1) return defaults;
+  const bad = checkTexts(data);
+  if (Object.keys(bad).length === 0) return normalizeTexts(data as unknown as Texts);
+  // Field by field, each judged alone: put the repository's value in the place of every field
+  // that fails, and look at the whole again.
+  const patched = { ...data } as Record<string, unknown>;
+  for (const key of TEXTS_KEYS) if (key in bad) patched[key] = defaults[key];
+  return Object.keys(checkTexts(patched)).length === 0 ? normalizeTexts(patched as unknown as Texts) : defaults;
+}

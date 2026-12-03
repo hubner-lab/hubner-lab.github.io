@@ -12,7 +12,12 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { pieces } from '../../src/lib/richtext.ts';
+import { italics, texts } from '../../src/site.texts.ts';
 
+// The headings, the cards, the chips and the pills are texts an admin can change in the Site
+// tab of /members (src/site.texts.ts): what the page must show is read from there, so a saved
+// text never fails this file. What italics mean stays a rule of the page, whatever is saved.
 const dist = fileURLToPath(new URL('../../dist/', import.meta.url));
 assert.ok(existsSync(dist), 'dist/ is missing: run `pnpm build` first');
 
@@ -37,24 +42,29 @@ test('the outline: one title, three research areas under one heading, the study 
   assert.ok(main, 'the page has no <main>');
   const headings = [...main.matchAll(/<(h[1-6])\b[^>]*>([\s\S]*?)<\/\1>/g)].map((m) => `${m[1]} ${text(m[2])}`);
   assert.deepEqual(headings, [
-    'h1 The genomics of plant evolution',
+    `h1 ${texts.researchTitle}`,
     'h2 Three questions',
-    'h3 Speciation', 'h3 Adaptation', 'h3 Domestication',
+    ...texts.questions.map((q) => `h3 ${q.title}`),
     'h2 Study systems',
   ]);
+  assert.equal(texts.questions.length, 3, 'three questions');
   assert.equal(cards.length, 3, 'three cards');
   for (const card of cards) assert.ok(pillars.includes(card), 'every card stands in the section of the three questions');
 });
 
 test('each card has a picture, a text and its species', () => {
-  for (const card of cards) {
+  for (const [n, card] of cards.entries()) {
+    const question = texts.questions[n];
     const title = text(/<h3\b[^>]*>([\s\S]*?)<\/h3>/.exec(card)?.[1] ?? '');
+    assert.equal(title, question.title, `card ${n + 1}: its title`);
     assert.equal([...card.matchAll(/<img\b/g)].length, 1, `${title}: one picture`);
     const words = text(/<p\b[^>]*class="text"[^>]*>([\s\S]*?)<\/p>/.exec(card)?.[1] ?? '');
     assert.ok(words.length > 120, `${title}: the text is missing or short (${words.length} characters)`);
-    assert.match(words, /\?/, `${title}: the text opens with the question the area asks`);
+    // the text of the card is the text of the question, without the stars of its marks
+    assert.equal(words, pieces(question.text, italics).map((p) => p.text).join('').replace(/\s+/g, ' ').trim(), `${title}: the text`);
     const chips = /<ul\b[^>]*class="chips"[^>]*>([\s\S]*?)<\/ul>/.exec(card)?.[1] ?? '';
-    assert.ok([...chips.matchAll(/<li\b/g)].length >= 2, `${title}: at least two species`);
+    assert.deepEqual([...chips.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)].map((m) => text(m[1])), question.species, `${title}: its species`);
+    assert.ok(question.species.length >= 2, `${title}: at least two species`);
   }
 });
 
@@ -100,12 +110,14 @@ test('the old copies of the pictures in public/ are gone: no page names them and
 });
 
 test('Latin names are in italics, and nothing else is', () => {
-  const italics = [...main.matchAll(/<(em|i)\b[^>]*>([\s\S]*?)<\/\1>/g)].map((m) => text(m[2]));
-  assert.ok(italics.length >= 12, `only ${italics.length} italic runs: the species names lost their <i>`);
-  for (const run of italics) assert.match(run, BINOMIAL, `"${run}" is in italics and is not a Latin name`);
+  const runs = [...main.matchAll(/<(em|i)\b[^>]*>([\s\S]*?)<\/\1>/g)].map((m) => text(m[2]));
+  // every chip and every Latin name of a pill is one run, and the marked names of the texts add theirs
+  const least = texts.questions.reduce((n, q) => n + q.species.length, 0) + texts.systems.filter((s) => s.latin).length;
+  assert.ok(runs.length >= least, `only ${runs.length} runs in italics, ${least} species names are due: the names lost their <i>`);
+  for (const run of runs) assert.match(run, BINOMIAL, `"${run}" is in italics and is not a Latin name`);
   // a name that is in italics somewhere is in italics everywhere
   const plain = text(main.replace(/<(em|i)\b[^>]*>[\s\S]*?<\/\1>/g, ' '));
-  for (const name of new Set(italics)) {
+  for (const name of new Set([...runs, ...italics])) {
     assert.ok(!plain.includes(name), `"${name}" also stands in upright type on the page`);
   }
   // the chips of a card hold a Latin name and nothing else
@@ -118,16 +130,17 @@ test('Latin names are in italics, and nothing else is', () => {
   }
 });
 
-test('the study systems: seven pills, the common name upright and the Latin name in italics', () => {
+test('the study systems: a pill each, the common name upright and the Latin name in italics', () => {
   const pills = [...systems.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)].map((m) => m[1]);
-  assert.equal(pills.length, 7, 'seven study systems');
+  assert.equal(pills.length, texts.systems.length, 'one pill for every study system');
+  assert.deepEqual(pills.map((pill) => text(pill)), texts.systems.map((s) => (s.latin ? `${s.name} (${s.latin})` : s.name)), 'the pills, in order');
   for (const pill of pills) {
     // upright text first; then, when the lab gives one, the Latin name alone in italics, in brackets
     const m = /^([^<(]+?)(?: \(<i\b[^>]*>([^<]+)<\/i>\))?$/.exec(pill.trim());
     assert.ok(m, `the pill "${text(pill)}" is not "Common name (Latin name)" with only the Latin name in italics`);
     if (m[2]) assert.match(m[2], BINOMIAL, `"${m[2]}" is not a Latin name`);
   }
-  assert.ok(pills.filter((p) => /<i\b/.test(p)).length >= 6, 'the Latin names of the pills are gone');
+  assert.equal(pills.filter((p) => /<i\b/.test(p)).length, texts.systems.filter((s) => s.latin).length, 'a Latin name of a pill is not in italics');
 });
 
 test('the animation is decoration: hidden from a screen reader, absent without a script', () => {

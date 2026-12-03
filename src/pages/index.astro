@@ -10,6 +10,8 @@ import SectionHeader from '../components/ui/SectionHeader.astro';
 import Button from '../components/ui/Button.astro';
 import Icon from '../components/ui/Icon.astro';
 import { loadLatest } from '../lib/sources';
+import { pieces } from '../lib/richtext';
+import { italics, texts } from '../site.texts';
 
 const rows = await loadLatest(6);
 ---
@@ -20,8 +22,8 @@ const rows = await loadLatest(6);
   <div class="wrap">
     <div class="column">
       <section class="mission reveal">
-        <h2>Understanding how plants adapt and diversify across landscapes</h2>
-        <p>Our research integrates population genomics, landscape ecology, and quantitative genetics to understand the forces shaping genetic diversity in wild and domesticated plant species. We work across a range of crops and their wild relatives — including wild barley, sunflower, wheat, grapevine, and tef — using genome-wide data to illuminate the evolutionary histories and adaptive potential of these plants.</p>
+        <h2>{texts.missionTitle}</h2>
+        <p>{pieces(texts.missionText, italics).map((piece) => (piece.latin ? <i>{piece.text}</i> : piece.text))}</p>
       </section>
 
       {rows.length > 0 && (

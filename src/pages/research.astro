@@ -3,7 +3,8 @@
 // reaction-diffusion pattern, src/components/reactionDiffusion.ts), the three research areas as
 // cards, and the species the lab works with as pills.
 // Latin names are in <i> everywhere on the page (the element for a name of a species), and
-// nothing else is in italics.
+// nothing else is in italics. The texts come from src/site.texts.ts, where a Latin name is
+// marked with stars; every name of `italics` is set in <i> wherever it stands in a text.
 //
 // What keeps the head readable. The pattern draws light and dark filaments that no text colour
 // reads on, so no text stands on it. On a wide window the pattern lies behind the head with a
@@ -18,17 +19,16 @@ import SectionHeader from '../components/ui/SectionHeader.astro';
 import speciation from '../assets/research/speciation.png';
 import adaptation from '../assets/research/adaptation.png';
 import domestication from '../assets/research/domestication.png';
+import { pieces } from '../lib/richtext';
 import { site } from '../site.config';
+import { italics, texts } from '../site.texts';
 
-/** The species the lab works with: the common name, and the Latin name where the lab gives one. */
-const systems: { name: string; latin?: string }[] = [
-  { name: 'Wild barley', latin: 'Hordeum spontaneum' },
-  { name: 'Barley', latin: 'Hordeum vulgare' },
-  { name: 'Wild emmer wheat' },
-  { name: 'Bread wheat', latin: 'Triticum aestivum' },
-  { name: 'Sunflower', latin: 'Helianthus annuus' },
-  { name: 'Grapevine', latin: 'Vitis vinifera' },
-  { name: 'Tef', latin: 'Eragrostis tef' },
+// The pictures of the three questions, in the order of the questions, and what each one shows
+// for a visitor who does not see it. The texts are those of src/site.texts.ts.
+const pictures = [
+  { image: speciation, alt: 'A circular phylogenetic tree, its branches coloured by clade' },
+  { image: adaptation, alt: 'A seedling on ground that is cracked and dry on one side and green on the other' },
+  { image: domestication, alt: 'Three ears of wheat' },
 ];
 ---
 
@@ -47,10 +47,11 @@ const systems: { name: string; latin?: string }[] = [
       <SectionHeader
         as="h1"
         eyebrow="Research"
-        title="The genomics of plant evolution"
-        lead="We study how selection, drift, gene flow, and the environment shape genetic variation across plant populations and species. Our work spans wild and domesticated systems, combining population-scale whole-genome sequencing with landscape, ecological, and phenotypic data."
+        title={texts.researchTitle}
         class="head reveal"
-      />
+      >
+        <Fragment slot="lead">{pieces(texts.researchLead, italics).map((piece) => (piece.latin ? <i>{piece.text}</i> : piece.text))}</Fragment>
+      </SectionHeader>
     </div>
   </section>
 
@@ -58,37 +59,18 @@ const systems: { name: string; latin?: string }[] = [
     <section class="block" data-pillars>
       <SectionHeader eyebrow="Themes" title="Three questions" class="reveal" />
       <ul class="cards">
-        <li class="reveal">
-          <PillarCard
-            title="Speciation"
-            image={speciation}
-            alt="A circular phylogenetic tree, its branches coloured by clade"
-            organisms={['Hordeum spontaneum', 'Helianthus annuus']}
-          >How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers, and the role of chromosomal rearrangements in speciation — with a focus on wild barley (<i>Hordeum spontaneum</i>) and sunflower.</PillarCard>
-        </li>
-        <li class="reveal" style="--i: 1">
-          <PillarCard
-            title="Adaptation"
-            image={adaptation}
-            alt="A seedling on ground that is cracked and dry on one side and green on the other"
-            organisms={['Hordeum spontaneum', 'Triticum aestivum', 'Eragrostis tef']}
-          >How do plants track environmental heterogeneity? We identify signatures of local adaptation using landscape genomics, environmental association analysis, and GWAS, linking genetic variants to climate, soil, and phenology across large geographic gradients.</PillarCard>
-        </li>
-        <li class="reveal" style="--i: 2">
-          <PillarCard
-            title="Domestication"
-            image={domestication}
-            alt="Three ears of wheat"
-            organisms={['Hordeum vulgare', 'Triticum aestivum', 'Vitis vinifera', 'Eragrostis tef']}
-          >What genomic changes accompanied the transition from wild to cultivated? We reconstruct domestication history, identify selective sweeps, and trace the origin and spread of crop lineages — in barley, wheat, grapevine, and tef.</PillarCard>
-        </li>
+        {texts.questions.slice(0, pictures.length).map((question, n) => (
+          <li class="reveal" style={n > 0 ? `--i: ${n}` : undefined}>
+            <PillarCard title={question.title} image={pictures[n].image} alt={pictures[n].alt} organisms={question.species}>{pieces(question.text, italics).map((piece) => (piece.latin ? <i>{piece.text}</i> : piece.text))}</PillarCard>
+          </li>
+        ))}
       </ul>
     </section>
 
     <section class="block systems reveal" data-systems>
       <h2 class="label">Study systems</h2>
       <ul class="pills">
-        {systems.map(({ name, latin }) => (
+        {texts.systems.map(({ name, latin }) => (
           <li>{name}{latin && <> (<i>{latin}</i>)</>}</li>
         ))}
       </ul>

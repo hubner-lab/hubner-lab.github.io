@@ -210,6 +210,27 @@ def base_facts():
     }
 
 
+def base_texts():
+    """The content of site/texts as the form writes it (without v, rev and the time)."""
+    long = ("How do populations diverge into distinct species? We investigate the genomic architecture of reproductive "
+            "isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.")
+    question = lambda title: {"title": title, "text": long, "species": ["Hordeum spontaneum", "Helianthus annuus"]}  # noqa: E731
+    return {
+        "heroTitle": "Evolutionary and landscape genomics",
+        "heroTag": "Decoding the genomic basis of plant adaptation, speciation, and domestication.",
+        "missionTitle": "Understanding how plants adapt and diversify across landscapes",
+        "missionText": "Our research integrates population genomics, landscape ecology, and quantitative genetics.",
+        "researchTitle": "The genomics of plant evolution",
+        "researchLead": "We study how selection, drift, gene flow, and the environment shape genetic variation.",
+        "questions": [question("Speciation"), question("Adaptation"), question("Domestication")],
+        "systems": [
+            {"name": "Wild barley", "latin": "Hordeum spontaneum"},
+            {"name": "Wild emmer wheat", "latin": ""},
+            {"name": "Sunflower", "latin": "Helianthus annuus"},
+        ],
+    }
+
+
 def site_doc(name, content, **over):
     """The saved response for the document site/<name>. `over` replaces any field,
     `v` and `rev` included; a key given as None is left out."""
@@ -221,7 +242,7 @@ def site_doc(name, content, **over):
 
 
 def build_site(directory, **docs):
-    """Write site.<name>.json for every document given (`facts=...`); a name given
+    """Write site.<name>.json for every document given (`facts=...`, `texts=...`); a name given
     as None, or not given, has no file: the document does not exist."""
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
@@ -236,5 +257,5 @@ if __name__ == "__main__":
     out = Path(__file__).resolve().parent / "fixtures"
     build(out)
     build_news(out)
-    build_site(out, facts=site_doc("facts", base_facts()))
+    build_site(out, facts=site_doc("facts", base_facts()), texts=site_doc("texts", base_texts()))
     print(f"wrote {len(list(out.glob('*.json')))} fixture files to {out}", file=sys.stderr)
