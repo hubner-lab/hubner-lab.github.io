@@ -113,3 +113,74 @@ export const photoDoc = (over = {}) => ({
 });
 
 export const bigBytes = (n) => Bytes.fromUint8Array(new Uint8Array(n).fill(7));
+
+// ---------------------------------------------------------------- the Site tab
+
+// The five content fields of a news post.
+export const newsContent = (over = {}) => ({
+  title: 'A new paper on wild barley',
+  date: '2026-12-03',
+  summary: 'Our study of local adaptation is out.',
+  tags: 'paper, barley',
+  body: 'First paragraph.\n\nSecond paragraph with a [link](https://example.org).',
+  ...over,
+});
+// The working copy an admin keeps. A draft has no slug.
+export const newsDraft = (over = {}) => ({ ...newsContent(), status: 'draft', updatedAt: serverTimestamp(), ...over });
+export const NEWS_SLUG = '2026-12-03-a-new-paper-on-wild-barley';
+export const newsLive = (over = {}) => newsDraft({ status: 'published', slug: NEWS_SLUG, ...over });
+export const newsPublished = (over = {}) => ({
+  ...newsContent(), v: 1, slug: NEWS_SLUG, rev: '9f2c4a1b7d3e5f60', publishedAt: serverTimestamp(), ...over,
+});
+
+export const org = (over = {}) => ({ name: 'Tel-Hai College', short: '', url: 'https://www.telhai.ac.il/', ...over });
+export const factsDoc = (over = {}) => ({
+  name: 'Hübner Lab',
+  title: 'Hübner Lab | Evolutionary and landscape genomics',
+  description: 'Hübner Lab: evolutionary and landscape genomics at Tel-Hai College and Migal.',
+  nav: ['Research', 'Team', 'Publications', 'News', 'Contact'],
+  piName: 'Sariel Hübner',
+  piTitle: 'Associate Professor',
+  piEmail: 'pi@example.org',
+  address: ['Migal – Galilee Research Institute', '2 Hamaarag St.', 'Kiryat Shmona 1101600', 'Israel'],
+  city: 'Kiryat Shmona, Israel',
+  affiliations: [org(), org({ name: 'Migal – Galilee Research Institute', short: 'Migal', url: 'https://www.migal.org.il/' })],
+  funders: [],
+  joinEnabled: false,
+  joinTitle: 'Join the lab',
+  joinText: 'We welcome enquiries from students and postdocs.',
+  labAuthors: '',
+  v: 1,
+  rev: '0123456789abcdef',
+  updatedAt: serverTimestamp(),
+  ...over,
+});
+
+const LONG = 'How do populations diverge into distinct species? We investigate the genomic architecture of reproductive isolation, admixture barriers and chromosomal rearrangements in *Hordeum spontaneum*.';
+export const question = (over = {}) => ({
+  title: 'Speciation', text: LONG, species: ['Hordeum spontaneum', 'Helianthus annuus'], ...over,
+});
+export const textsDoc = (over = {}) => ({
+  heroTitle: 'Evolutionary and landscape genomics',
+  heroTag: 'Decoding the genomic basis of plant adaptation, speciation, and domestication.',
+  missionTitle: 'Understanding how plants adapt and diversify across landscapes',
+  missionText: 'Our research integrates population genomics, landscape ecology, and quantitative genetics.',
+  researchTitle: 'The genomics of plant evolution',
+  researchLead: 'We study how selection, drift, gene flow, and the environment shape genetic variation.',
+  questions: [question(), question({ title: 'Adaptation' }), question({ title: 'Domestication' })],
+  systems: [
+    { name: 'Wild barley', latin: 'Hordeum spontaneum' },
+    { name: 'Wild emmer wheat', latin: '' },
+    { name: 'Sunflower', latin: 'Helianthus annuus' },
+  ],
+  v: 1,
+  rev: 'fedcba9876543210',
+  updatedAt: serverTimestamp(),
+  ...over,
+});
+
+// An answer about a publication. The id is a letter for the kind and 20 hex.
+export const HEX20 = '0123456789abcdef0123';
+export const decision = (kind = 'accept', ref = 'doi:10.1186/s13059-026-04315-4', over = {}) => ({
+  v: 1, kind, ref, title: 'A paper', decidedAt: serverTimestamp(), ...over,
+});

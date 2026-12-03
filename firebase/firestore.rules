@@ -78,6 +78,114 @@ service cloud.firestore {
         && validContent(d, true);
     }
 
+    // ---------------------------------------------------------------- the Site tab (admins only)
+    // News posts, the facts the pages share, the texts of the home and Research pages, and the
+    // answers about publications. Every public document here is written by an admin and read by
+    // the sync job without a sign-in; the job checks each one again before it writes a file
+    // (scripts/sync_news.py, sync_site.py, sync_pubs.py), so these validators hold the shape and
+    // the sizes, and the job holds the finer points (a real calendar day, a title that names the
+    // lab, a Latin name). Rules have no loops: a list is checked place by place, or by its length.
+    function line(v, min, max) { return str(v, min, max) && v.matches('[^\\n\\r\\t]*'); }
+    function isDay(v) {
+      return v is string && v.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$');
+    }
+    function isNewsSlug(v) {
+      return v is string && v.size() <= 80
+        && v.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9]+(-[a-z0-9]+)*$');
+    }
+
+    // A news post: five content fields. `tags` is one line, comma-separated, like `interests`.
+    function newsKeys() { return ['title','date','summary','tags','body']; }
+    function validNews(d, minBody) {
+      return line(d.title, 1, 120) && isDay(d.date) && line(d.summary, 0, 300)
+        && line(d.tags, 0, 160) && str(d.body, minBody, 20000);
+    }
+    // The working copy. A draft has no slug; the first publish sets it, and it never changes.
+    function validNewsDraft(d) {
+      return d.keys().hasOnly(newsKeys().concat(['status','slug','updatedAt']))
+        && d.keys().hasAll(newsKeys().concat(['status','updatedAt']))
+        && validNews(d, 0)
+        && d.status in ['draft','published','unpublished']
+        && d.updatedAt == request.time
+        && (!('slug' in d) || isNewsSlug(d.slug))
+        && (d.status == 'draft' || 'slug' in d);
+    }
+    function validNewsPublished(d) {
+      return d.keys().hasOnly(newsKeys().concat(['v','slug','rev','publishedAt']))
+        && d.keys().hasAll(newsKeys().concat(['v','slug','rev','publishedAt']))
+        && d.v == 1 && isNewsSlug(d.slug) && isRev(d.rev)
+        && d.publishedAt == request.time
+        && validNews(d, 1);
+    }
+
+    // The facts and the page texts are large documents, and a rule may evaluate 1000 expressions
+    // at most. So here a one-line string is held by one pattern that also carries its length, a
+    // short list of lines is checked place by place, and of a list of maps (institutes, funders,
+    // questions, study systems) only the length is checked: what each entry holds is the job's
+    // to check, and a document it refuses changes nothing on the site.
+    function one(v, re) { return v is string && v.matches(re); }
+    function oneAt(l, i, re) { return l.size() <= i || one(l[i], re); }
+    function factsKeys() {
+      return ['name','title','description','nav','piName','piTitle','piEmail','address','city',
+              'affiliations','funders','joinEnabled','joinTitle','joinText','labAuthors',
+              'v','rev','updatedAt'];
+    }
+    // `nav` is the five menu labels in the order of the menu; `labAuthors` one line, comma-separated.
+    function validFacts(d) {
+      return d.keys().hasOnly(factsKeys()) && d.keys().hasAll(factsKeys())
+        && d.v == 1 && isRev(d.rev) && d.updatedAt == request.time
+        && one(d.name, '[^\\n\\r\\t]{1,40}') && one(d.title, '[^\\n\\r\\t]{1,70}')
+        && one(d.description, '[^\\n\\r\\t]{1,200}')
+        && d.nav is list && d.nav.size() == 5
+        && oneAt(d.nav, 0, '[^\\n\\r\\t]{1,20}') && oneAt(d.nav, 1, '[^\\n\\r\\t]{1,20}')
+        && oneAt(d.nav, 2, '[^\\n\\r\\t]{1,20}') && oneAt(d.nav, 3, '[^\\n\\r\\t]{1,20}')
+        && oneAt(d.nav, 4, '[^\\n\\r\\t]{1,20}')
+        && one(d.piName, '[^\\n\\r\\t]{1,60}') && one(d.piTitle, '[^\\n\\r\\t]{1,60}')
+        && one(d.piEmail, '[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,50}[.][A-Za-z]{2,10}')
+        && d.address is list && d.address.size() >= 1 && d.address.size() <= 6
+        && oneAt(d.address, 0, '[^\\n\\r\\t]{1,80}') && oneAt(d.address, 1, '[^\\n\\r\\t]{1,80}')
+        && oneAt(d.address, 2, '[^\\n\\r\\t]{1,80}') && oneAt(d.address, 3, '[^\\n\\r\\t]{1,80}')
+        && oneAt(d.address, 4, '[^\\n\\r\\t]{1,80}') && oneAt(d.address, 5, '[^\\n\\r\\t]{1,80}')
+        && one(d.city, '[^\\n\\r\\t]{1,60}')
+        && d.affiliations is list && d.affiliations.size() >= 1 && d.affiliations.size() <= 4
+        && d.funders is list && d.funders.size() <= 8
+        && d.joinEnabled is bool
+        && one(d.joinTitle, '[^\\n\\r\\t]{1,60}') && one(d.joinText, '[^\\n\\r\\t]{1,300}')
+        && d.labAuthors is string && d.labAuthors.size() <= 1500 && d.labAuthors.matches('[^\\n\\r\\t]*');
+    }
+
+    function textsKeys() {
+      return ['heroTitle','heroTag','missionTitle','missionText','researchTitle','researchLead',
+              'questions','systems','v','rev','updatedAt'];
+    }
+    // `questions`: the three research questions, each `{title, text, species}`; `systems`: the
+    // study systems, each `{name, latin}`.
+    function validTexts(d) {
+      return d.keys().hasOnly(textsKeys()) && d.keys().hasAll(textsKeys())
+        && d.v == 1 && isRev(d.rev) && d.updatedAt == request.time
+        && one(d.heroTitle, '[^\\n\\r\\t]{1,60}') && one(d.heroTag, '[^\\n\\r\\t]{1,200}')
+        && one(d.missionTitle, '[^\\n\\r\\t]{1,110}') && one(d.missionText, '[^\\n\\r\\t]{1,700}')
+        && one(d.researchTitle, '[^\\n\\r\\t]{1,60}') && one(d.researchLead, '[^\\n\\r\\t]{1,500}')
+        && d.questions is list && d.questions.size() == 3
+        && d.systems is list && d.systems.size() >= 3 && d.systems.size() <= 12;
+    }
+
+    // An answer about a publication. `ref` names the paper: a DOI, an OpenAlex id or the key of a
+    // listed title. The id is a letter for the kind and 20 hex of the sha256 of `ref`, so one
+    // paper has one answer of a kind; the job checks that binding, the rules its shape.
+    function validDecision(id, d) {
+      return d.keys().hasOnly(['v','kind','ref','title','decidedAt'])
+        && d.keys().hasAll(['v','kind','ref','title','decidedAt'])
+        && d.v == 1 && d.decidedAt == request.time && line(d.title, 0, 300)
+        && d.ref is string && d.ref.size() <= 320
+        && ((d.kind in ['accept','reject'] && id.matches('^p-[0-9a-f]{20}$')
+               && d.ref.matches('^(doi:10[.][0-9]{4,9}/[^ "<>]{1,200}|oa:W[0-9]{1,15})$'))
+            || (d.kind == 'add' && id.matches('^a-[0-9a-f]{20}$')
+               && d.ref.matches('^doi:10[.][0-9]{4,9}/[^ "<>]{1,200}$'))
+            || (d.kind == 'hide' && id.matches('^h-[0-9a-f]{20}$')
+               && d.ref.matches('^t:[a-z0-9]{1,300}$')));
+    }
+
     match /config/access {            // no write rule: console only
       allow get: if isAdmin();        // a successful get is how the page learns it faces an admin
     }
@@ -125,6 +233,42 @@ service cloud.firestore {
       allow list: if isAdmin();
       allow create, update: if isAdmin() && validPhoto(request.resource.data);
       allow delete: if isAdmin() || isOwner(uid);
+    }
+
+    // A news post as the admins keep it: drafts included, so nobody else reads it.
+    match /news/{id} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && validNewsDraft(request.resource.data);
+      allow update: if isAdmin() && validNewsDraft(request.resource.data)
+        && (!('slug' in resource.data) || request.resource.data.get('slug', '') == resource.data.slug);
+      allow delete: if isAdmin();
+    }
+    // The published copy of a post, under the same id. It exists only beside its working copy and
+    // carries that copy's slug, so the address of a post never changes.
+    match /news_published/{id} {
+      allow read: if true;
+      allow create, update: if isAdmin() && validNewsPublished(request.resource.data)
+        && existsAfter(/databases/$(database)/documents/news/$(id))
+        && getAfter(/databases/$(database)/documents/news/$(id)).data.get('slug', '') == request.resource.data.slug;
+      allow delete: if isAdmin();
+    }
+
+    // The facts the pages share and the texts of the home and Research pages: no drafts, a save is
+    // public. Never deleted: without a document the site shows what the repository holds.
+    match /site/facts {
+      allow get: if true;
+      allow create, update: if isAdmin() && validFacts(request.resource.data);
+    }
+    match /site/texts {
+      allow get: if true;
+      allow create, update: if isAdmin() && validTexts(request.resource.data);
+    }
+
+    // Answers about publications. Deleting one takes the answer back.
+    match /pub_decisions/{id} {
+      allow read: if true;
+      allow create, update: if isAdmin() && validDecision(id, request.resource.data);
+      allow delete: if isAdmin();
     }
   }
 }

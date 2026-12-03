@@ -10,6 +10,7 @@ import {
   makeEnv, memberCtx, adminCtx, anonCtx, seedAccess, seed, ADMIN_EMAIL,
   content, memberCard, pendingCard, adminCard, publishedDoc, photoDoc, bigBytes,
   LEGACY_KEYS, legacyFields, oldContent,
+  newsContent, newsDraft, newsLive, newsPublished, NEWS_SLUG, org, factsDoc, question, textsDoc, decision, HEX20,
 } from './helpers.mjs';
 
 let env;
@@ -708,5 +709,316 @@ describe('test context', () => {
     await assertSucceeds(setDoc(doc(pw, 'cards/pw'), memberCard({ provider: 'password', emailVerified: false }, 'pw@example.org')));
     await assertFails(setDoc(doc(pw, 'cards/pw'), memberCard({ provider: 'google.com', emailVerified: false }, 'pw@example.org')));
     await assertFails(setDoc(doc(pw, 'cards/pw'), memberCard({ provider: 'password', emailVerified: true }, 'pw@example.org')));
+  });
+});
+
+// ================================================================ the Site tab
+// News, the shared facts, the page texts and the answers about publications: written by admins,
+// read by the sync job without a sign-in.
+
+// A published post exists only beside its working copy: both in one batch.
+const publishPost = (db, id = 'n1', card = {}, twin = {}) => {
+  const b = writeBatch(db);
+  b.set(doc(db, `news/${id}`), newsLive(card));
+  b.set(doc(db, `news_published/${id}`), newsPublished(twin));
+  return b.commit();
+};
+
+describe('site tab: who reads and writes', () => {
+  test('signed out: reads the public documents, not the drafts, and writes nothing', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, 'news/n1'), { ...newsContent(), status: 'draft', updatedAt: Timestamp.now() });
+      await setDoc(doc(db, 'news_published/n1'), { ...newsContent(), v: 1, slug: NEWS_SLUG, rev: '9f2c4a1b7d3e5f60', publishedAt: Timestamp.now() });
+      await setDoc(doc(db, 'site/facts'), { ...factsDoc(), updatedAt: Timestamp.now() });
+      await setDoc(doc(db, 'site/texts'), { ...textsDoc(), updatedAt: Timestamp.now() });
+      await setDoc(doc(db, `pub_decisions/p-${HEX20}`), { ...decision(), decidedAt: Timestamp.now() });
+    });
+    const db = anonCtx(env);
+    await assertSucceeds(getDoc(doc(db, 'news_published/n1')));
+    await assertSucceeds(getDocs(collection(db, 'news_published')));
+    await assertSucceeds(getDoc(doc(db, 'site/facts')));
+    await assertSucceeds(getDoc(doc(db, 'site/texts')));
+    await assertSucceeds(getDoc(doc(db, `pub_decisions/p-${HEX20}`)));
+    await assertSucceeds(getDocs(collection(db, 'pub_decisions')));
+    await assertFails(getDoc(doc(db, 'news/n1')));
+    await assertFails(getDocs(collection(db, 'news')));
+    await assertFails(setDoc(doc(db, 'news/n2'), newsDraft()));
+    await assertFails(setDoc(doc(db, 'site/facts'), factsDoc()));
+    await assertFails(setDoc(doc(db, 'site/texts'), textsDoc()));
+    await assertFails(setDoc(doc(db, `pub_decisions/a-${HEX20}`), decision('add')));
+    await assertFails(deleteDoc(doc(db, 'news_published/n1')));
+    await assertFails(deleteDoc(doc(db, `pub_decisions/p-${HEX20}`)));
+  });
+  test('a member is refused everywhere an admin writes, and reads no draft', async () => {
+    await seed(env, 'news/n1', { ...newsContent(), status: 'draft', updatedAt: Timestamp.now() });
+    const db = memberCtx(env);
+    await assertFails(getDoc(doc(db, 'news/n1')));
+    await assertFails(getDocs(collection(db, 'news')));
+    await assertFails(setDoc(doc(db, 'news/n2'), newsDraft()));
+    await assertFails(publishPost(db));
+    await assertFails(setDoc(doc(db, 'site/facts'), factsDoc()));
+    await assertFails(setDoc(doc(db, 'site/texts'), textsDoc()));
+    await assertFails(setDoc(doc(db, `pub_decisions/p-${HEX20}`), decision()));
+    await assertFails(deleteDoc(doc(db, 'news/n1')));
+  });
+  test('an admin whose address is not verified is refused too', async () => {
+    const db = adminCtx(env, { email_verified: false });
+    await assertFails(setDoc(doc(db, 'news/n1'), newsDraft()));
+    await assertFails(setDoc(doc(db, 'site/facts'), factsDoc()));
+  });
+  test('nobody writes another document under site/', async () => {
+    await assertFails(setDoc(doc(adminCtx(env), 'site/other'), factsDoc()));
+    await assertFails(getDoc(doc(anonCtx(env), 'site/other')));
+  });
+});
+
+describe('site tab: news', () => {
+  test('an admin keeps a draft, reads it, lists and deletes it', async () => {
+    const db = adminCtx(env);
+    await assertSucceeds(setDoc(doc(db, 'news/n1'), newsDraft()));
+    await assertSucceeds(setDoc(doc(db, 'news/n1'), newsDraft({ body: '' })));   // a draft may be empty
+    await assertSucceeds(getDoc(doc(db, 'news/n1')));
+    await assertSucceeds(getDocs(collection(db, 'news')));
+    await assertSucceeds(deleteDoc(doc(db, 'news/n1')));
+  });
+  test('publishing writes the working copy and the public twin together', async () => {
+    const db = adminCtx(env);
+    await assertSucceeds(setDoc(doc(db, 'news/n1'), newsDraft()));
+    await assertSucceeds(publishPost(db));
+    await assertSucceeds(getDoc(doc(anonCtx(env), 'news_published/n1')));
+    // a later edit, published again under the same slug
+    await assertSucceeds(publishPost(db, 'n1', { title: 'A better title' }, { title: 'A better title', rev: '1111111111111111' }));
+  });
+  test('a public twin needs its working copy, and that copy\'s slug', async () => {
+    const db = adminCtx(env);
+    await assertFails(setDoc(doc(db, 'news_published/n1'), newsPublished()));               // no working copy
+    await assertSucceeds(setDoc(doc(db, 'news/n1'), newsDraft()));
+    await assertFails(setDoc(doc(db, 'news_published/n1'), newsPublished()));               // the copy has no slug yet
+    await assertFails(publishPost(db, 'n1', {}, { slug: '2026-12-03-another-address' }));   // two different slugs
+  });
+  test('the slug never changes once set', async () => {
+    const db = adminCtx(env);
+    await assertSucceeds(publishPost(db));
+    await assertFails(setDoc(doc(db, 'news/n1'), newsLive({ slug: '2026-12-03-another-address' })));
+    await assertFails(setDoc(doc(db, 'news/n1'), newsDraft()));                              // dropping it
+    await assertFails(publishPost(db, 'n1', { slug: '2026-12-04-moved' }, { slug: '2026-12-04-moved' }));
+    // a change of the date or the title leaves the slug as it is
+    await assertSucceeds(publishPost(db, 'n1', { date: '2026-12-05' }, { date: '2026-12-05' }));
+  });
+  test('unpublishing removes the twin and keeps the slug; publishing again brings it back', async () => {
+    const db = adminCtx(env);
+    await assertSucceeds(publishPost(db));
+    const b = writeBatch(db);
+    b.delete(doc(db, 'news_published/n1'));
+    b.set(doc(db, 'news/n1'), newsLive({ status: 'unpublished' }));
+    await assertSucceeds(b.commit());
+    await assertFails(setDoc(doc(db, 'news/n1'), newsDraft({ status: 'unpublished' })));    // unpublished without its slug
+    await assertSucceeds(publishPost(db));
+  });
+  test('a published or unpublished post needs a slug; a status outside the three is refused', async () => {
+    const db = adminCtx(env);
+    await assertFails(setDoc(doc(db, 'news/n1'), newsDraft({ status: 'published' })));
+    await assertFails(setDoc(doc(db, 'news/n1'), newsDraft({ status: 'approved' })));
+    await assertFails(setDoc(doc(db, 'news/n1'), newsDraft({ updatedAt: Timestamp.fromMillis(1) })));
+  });
+  test('field limits of a post', async () => {
+    const db = adminCtx(env);
+    const draft = (over) => setDoc(doc(db, 'news/n1'), newsDraft(over));
+    await assertSucceeds(draft({ title: 'x'.repeat(120), summary: 'x'.repeat(300), tags: 'x'.repeat(160), body: 'x'.repeat(20000) }));
+    await assertSucceeds(draft({ summary: '', tags: '' }));
+    await assertFails(draft({ title: '' }));
+    await assertFails(draft({ title: 'x'.repeat(121) }));
+    await assertFails(draft({ title: 'two\nlines' }));
+    await assertFails(draft({ title: 'a\ttab' }));
+    await assertFails(draft({ summary: 'x'.repeat(301) }));
+    await assertFails(draft({ summary: 'two\r\nlines' }));
+    await assertFails(draft({ tags: 'x'.repeat(161) }));
+    await assertFails(draft({ body: 'x'.repeat(20001) }));
+    await assertFails(draft({ body: 7 }));
+    for (const date of ['2026-13-01', '2026-00-10', '2026-12-32', '2026-1-5', '03/12/2026', '', 20261203]) {
+      await assertFails(draft({ date }));
+    }
+    await assertFails(draft({ author: 'someone' }));                 // a key outside the contract
+    const { tags, ...noTags } = newsDraft();
+    await assertFails(setDoc(doc(db, 'news/n1'), noTags));           // a missing key
+  });
+  test('the public twin has exactly its keys, a body, v 1, a rev and the server time', async () => {
+    const db = adminCtx(env);
+    const twin = async (over) => {
+      const b = writeBatch(db);
+      b.set(doc(db, 'news/n1'), newsLive());
+      b.set(doc(db, 'news_published/n1'), newsPublished(over));
+      return b.commit();
+    };
+    await assertSucceeds(twin({}));
+    await assertFails(twin({ body: '' }));
+    await assertFails(twin({ v: 2 }));
+    await assertFails(twin({ rev: 'xyz' }));
+    await assertFails(twin({ publishedAt: Timestamp.fromMillis(1) }));
+    await assertFails(twin({ status: 'published' }));                // a working-copy key
+    await assertFails(twin({ title: 'two\nlines' }));
+    const { summary, ...noSummary } = newsPublished();
+    const b = writeBatch(db);
+    b.set(doc(db, 'news/n1'), newsLive());
+    b.set(doc(db, 'news_published/n1'), noSummary);
+    await assertFails(b.commit());
+  });
+  test('slug shapes', async () => {
+    const db = adminCtx(env);
+    for (const slug of ['a-post', '2026-12-03', '2026-12-03-', '2026-12-03-Upper', '2026-12-03-two--dashes', '2026-12-03-' + 'x'.repeat(70)]) {
+      await assertFails(publishPost(db, 'n1', { slug }, { slug }));
+    }
+    await assertSucceeds(publishPost(db, 'n2', { slug: '2026-04-08-site-launch' }, { slug: '2026-04-08-site-launch' }));
+  });
+});
+
+describe('site tab: shared facts', () => {
+  const save = (over) => setDoc(doc(adminCtx(env), 'site/facts'), factsDoc(over));
+  test('an admin saves the facts and saves them again; nobody deletes them', async () => {
+    await assertSucceeds(save({}));
+    await assertSucceeds(save({ joinEnabled: true, funders: [org({ name: 'Israel Science Foundation', url: '' })], labAuthors: 'Jane Doe, John Roe' }));
+    await assertFails(deleteDoc(doc(adminCtx(env), 'site/facts')));
+  });
+  test('exactly the keys, v 1, a rev and the server time', async () => {
+    await assertFails(save({ extra: 'x' }));
+    const { city, ...noCity } = factsDoc();
+    await assertFails(setDoc(doc(adminCtx(env), 'site/facts'), noCity));
+    await assertFails(save({ v: 2 }));
+    await assertFails(save({ rev: '' }));
+    await assertFails(save({ updatedAt: Timestamp.fromMillis(1) }));
+  });
+  test('one-line fields and their limits', async () => {
+    await assertSucceeds(save({ name: 'x'.repeat(40), title: 'x'.repeat(70), description: 'x'.repeat(200), piName: 'x'.repeat(60), piTitle: 'x'.repeat(60), city: 'x'.repeat(60), joinTitle: 'x'.repeat(60), joinText: 'x'.repeat(300), labAuthors: 'x'.repeat(1500) }));
+    for (const [key, max] of [['name', 40], ['title', 70], ['description', 200], ['piName', 60], ['piTitle', 60], ['city', 60], ['joinTitle', 60], ['joinText', 300]]) {
+      await assertFails(save({ [key]: '' }));
+      await assertFails(save({ [key]: 'x'.repeat(max + 1) }));
+      await assertFails(save({ [key]: 'two\nlines' }));
+    }
+    await assertFails(save({ labAuthors: 'x'.repeat(1501) }));
+    await assertFails(save({ labAuthors: 'Jane Doe\nJohn Roe' }));
+    await assertFails(save({ joinEnabled: 'yes' }));
+    for (const piEmail of ['', 'not an address', 'a@b', 'x'.repeat(115) + '@example.org']) await assertFails(save({ piEmail }));
+  });
+  test('the menu has five labels', async () => {
+    await assertFails(save({ nav: ['Research', 'Team', 'Publications', 'News'] }));
+    await assertFails(save({ nav: ['Research', 'Team', 'Publications', 'News', 'Contact', 'More'] }));
+    await assertFails(save({ nav: ['Research', 'Team', 'Publications', 'News', ''] }));
+    await assertFails(save({ nav: ['Research', 'Team', 'Publications', 'News', 'x'.repeat(21)] }));
+    await assertFails(save({ nav: 'Research, Team, Publications, News, Contact' }));
+    await assertFails(save({ nav: ['Research', 'Team', 7, 'News', 'Contact'] }));
+  });
+  test('the address has one to six lines', async () => {
+    await assertSucceeds(save({ address: ['One line'] }));
+    await assertSucceeds(save({ address: ['1', '2', '3', '4', '5', '6'] }));
+    await assertFails(save({ address: [] }));
+    await assertFails(save({ address: ['1', '2', '3', '4', '5', '6', '7'] }));
+    await assertFails(save({ address: ['fine', ''] }));
+    await assertFails(save({ address: ['fine', 'x'.repeat(81)] }));
+    await assertFails(save({ address: ['1', '2', '3', '4', '5', 'two\nlines'] }));
+  });
+  test('institutes and funders: lists of the right length (what an entry holds is the job\'s to check)', async () => {
+    await assertSucceeds(save({ affiliations: [org(), org(), org(), org()], funders: Array.from({ length: 8 }, () => org({ short: 'ISF', url: '' })) }));
+    await assertFails(save({ affiliations: [] }));
+    await assertFails(save({ affiliations: [org(), org(), org(), org(), org()] }));
+    await assertFails(save({ funders: Array.from({ length: 9 }, () => org()) }));
+    await assertFails(save({ affiliations: 'Tel-Hai College' }));
+    await assertFails(save({ funders: { name: 'Israel Science Foundation' } }));
+  });
+  test('the largest facts document stays inside the limit of 1000 expressions', async () => {
+    await assertSucceeds(save({
+      name: 'x'.repeat(40), title: 'x'.repeat(70), description: 'x'.repeat(200),
+      nav: Array.from({ length: 5 }, () => 'x'.repeat(20)),
+      piName: 'x'.repeat(60), piTitle: 'x'.repeat(60), piEmail: 'a'.repeat(60) + '@example.org',
+      address: Array.from({ length: 6 }, () => 'x'.repeat(80)), city: 'x'.repeat(60),
+      affiliations: Array.from({ length: 4 }, () => org({ name: 'x'.repeat(80), short: 'x'.repeat(30), url: 'https://example.org/' + 'x'.repeat(170) })),
+      funders: Array.from({ length: 8 }, () => org({ name: 'x'.repeat(80), short: 'x'.repeat(30), url: 'https://example.org/' + 'x'.repeat(170) })),
+      joinEnabled: true, joinTitle: 'x'.repeat(60), joinText: 'x'.repeat(300), labAuthors: 'x'.repeat(1500),
+    }));
+  });
+});
+
+describe('site tab: page texts', () => {
+  const save = (over) => setDoc(doc(adminCtx(env), 'site/texts'), textsDoc(over));
+  const qs = (third) => [question(), question(), question(third)];
+  test('an admin saves the texts; nobody deletes them', async () => {
+    await assertSucceeds(save({}));
+    await assertSucceeds(save({ systems: Array.from({ length: 12 }, (_, i) => ({ name: `System ${i}`, latin: '' })) }));
+    await assertFails(deleteDoc(doc(adminCtx(env), 'site/texts')));
+  });
+  test('exactly the keys, v 1, a rev and the server time', async () => {
+    await assertFails(save({ extra: 'x' }));
+    const { heroTag, ...noTag } = textsDoc();
+    await assertFails(setDoc(doc(adminCtx(env), 'site/texts'), noTag));
+    await assertFails(save({ v: 0 }));
+    await assertFails(save({ rev: 'ABCDEF0123456789' }));
+    await assertFails(save({ updatedAt: Timestamp.fromMillis(1) }));
+  });
+  test('one-line texts and their limits', async () => {
+    for (const [key, max] of [['heroTitle', 60], ['heroTag', 200], ['missionTitle', 110], ['missionText', 700], ['researchTitle', 60], ['researchLead', 500]]) {
+      await assertSucceeds(save({ [key]: 'x'.repeat(max) }));
+      await assertFails(save({ [key]: '' }));
+      await assertFails(save({ [key]: 'x'.repeat(max + 1) }));
+      await assertFails(save({ [key]: 'two\nlines' }));
+    }
+  });
+  test('exactly three questions and three to twelve study systems (what an entry holds is the job\'s to check)', async () => {
+    await assertFails(save({ questions: [question(), question()] }));
+    await assertFails(save({ questions: [question(), question(), question(), question()] }));
+    await assertFails(save({ questions: 'Speciation, Adaptation, Domestication' }));
+    const sys = (n) => Array.from({ length: n }, (_, i) => ({ name: `System ${i}`, latin: '' }));
+    await assertSucceeds(save({ systems: sys(3) }));
+    await assertFails(save({ systems: sys(2) }));
+    await assertFails(save({ systems: sys(13) }));
+    await assertFails(save({ systems: 'Wild barley, Tef, Sunflower' }));
+  });
+  test('the largest texts document stays inside the limit of 1000 expressions', async () => {
+    await assertSucceeds(save({
+      heroTitle: 'x'.repeat(60), heroTag: 'x'.repeat(200), missionTitle: 'x'.repeat(110), missionText: 'x'.repeat(700),
+      researchTitle: 'x'.repeat(60), researchLead: 'x'.repeat(500),
+      questions: Array.from({ length: 3 }, () => question({ title: 'x'.repeat(40), text: 'x'.repeat(600), species: ['Hordeum vulgare', 'Triticum aestivum', 'Vitis vinifera', 'Eragrostis tef', 'Helianthus annuus'] })),
+      systems: Array.from({ length: 12 }, () => ({ name: 'x'.repeat(60), latin: 'Hordeum spontaneum' })),
+    }));
+  });
+});
+
+describe('site tab: answers about publications', () => {
+  const put = (id, d) => setDoc(doc(adminCtx(env), `pub_decisions/${id}`), d);
+  test('an admin answers, changes the answer and takes it back', async () => {
+    await assertSucceeds(put(`p-${HEX20}`, decision('accept')));
+    await assertSucceeds(put(`p-${HEX20}`, decision('reject')));
+    await assertSucceeds(put(`p-${HEX20}`, decision('reject', 'oa:W4412345678')));
+    await assertSucceeds(put(`a-${HEX20}`, decision('add', 'doi:10.1093/jxb/erag141')));
+    await assertSucceeds(put(`h-${HEX20}`, decision('hide', 't:hybridizationandextinction', { title: '' })));
+    await assertSucceeds(deleteDoc(doc(adminCtx(env), `pub_decisions/p-${HEX20}`)));
+  });
+  test('the id carries the letter of the kind and twenty hex', async () => {
+    await assertFails(put(`a-${HEX20}`, decision('accept')));
+    await assertFails(put(`p-${HEX20}`, decision('add')));
+    await assertFails(put(`p-${HEX20}`, decision('hide', 't:atitle')));
+    await assertFails(put(`h-${HEX20}`, decision('reject')));
+    await assertFails(put('p-0123', decision('accept')));
+    await assertFails(put(`p-${HEX20.toUpperCase()}`, decision('accept')));
+    await assertFails(put('anything', decision('accept')));
+  });
+  test('the reference fits the kind', async () => {
+    await assertFails(put(`p-${HEX20}`, decision('accept', 't:atitle')));
+    await assertFails(put(`a-${HEX20}`, decision('add', 'oa:W4412345678')));
+    await assertFails(put(`h-${HEX20}`, decision('hide', 'doi:10.1093/jxb/erag141')));
+    for (const ref of ['10.1093/jxb/erag141', 'doi:11.1093/x', 'doi:10.12/x', 'doi:10.1093/a b', 'doi:10.1093/<x>', 'https://doi.org/10.1093/jxb/erag141', 'oa:4412345678', 'oa:Wabc', '', 7]) {
+      await assertFails(put(`p-${HEX20}`, decision('accept', ref)));
+    }
+    await assertFails(put(`h-${HEX20}`, decision('hide', 't:Upper Case')));
+    await assertFails(put(`h-${HEX20}`, decision('hide', 't:')));
+  });
+  test('exactly the keys, v 1, a known kind, a one-line label and the server time', async () => {
+    await assertFails(put(`p-${HEX20}`, decision('maybe')));
+    await assertFails(put(`p-${HEX20}`, decision('accept', undefined, { v: 2 })));
+    await assertFails(put(`p-${HEX20}`, decision('accept', undefined, { note: 'x' })));
+    await assertFails(put(`p-${HEX20}`, decision('accept', undefined, { title: 'x'.repeat(301) })));
+    await assertFails(put(`p-${HEX20}`, decision('accept', undefined, { title: 'two\nlines' })));
+    await assertFails(put(`p-${HEX20}`, decision('accept', undefined, { decidedAt: Timestamp.fromMillis(1) })));
+    const { title, ...noTitle } = decision();
+    await assertFails(put(`p-${HEX20}`, noTitle));
   });
 });
