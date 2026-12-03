@@ -62,6 +62,9 @@ test_members_page: {
   assert.ok(!m.includes('The members portal is not configured yet'), '/members says it is not configured: src/data/firebase-config.json was not read');
   assert.ok(/\sid="m-loading"/.test(m), '/members has no loading note, which a connected page shows until its script has run');
   assert.ok(!m.includes('data-test-signin'), 'emulator test buttons are in a normal build');
+  // Google is the only sign-in: the page asks for no password and has no sign-in form of its own.
+  assert.ok(!/type="password"/.test(m) && !m.includes('m-emailform'), '/members has a password sign-in form');
+  assert.match(m, /id="m-google"/, '/members lost its Google sign-in button');
   for (const p of pages.filter((p) => p !== 'members/index.html')) {
     assert.ok(!/name="robots" content="noindex"/.test(html(p)), `${p} is noindex`);
   }

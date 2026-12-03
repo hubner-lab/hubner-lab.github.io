@@ -25,9 +25,7 @@ const groups = [
       title="People"
       lead="A multidisciplinary team of genomicists, bioinformaticians, and ecologists at Tel-Hai College and Migal – Galilee Research Institute."
       class="head reveal"
-    >
-      <p class="note">Team list reflects 2022 roster — updates coming soon.</p>
-    </SectionHeader>
+    />
 
     <div class="groups">
       {groups.map((group) => (
@@ -49,13 +47,6 @@ const groups = [
     padding-top: var(--spacing-section);
     padding-bottom: 12px;
   }
-  .note {
-    margin-top: 10px;
-    font-size: var(--text-small);
-    font-style: italic;
-    color: var(--color-muted);
-  }
-
   .groups {
     display: flex;
     flex-direction: column;

@@ -1,5 +1,5 @@
 import {
-  GoogleAuthProvider, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, signOut,
+  GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut,
   type Auth, type User,
 } from 'firebase/auth';
 import type { Firestore } from 'firebase/firestore/lite';
@@ -43,11 +43,6 @@ function messageFor(e: unknown): string | null {
       return 'Your browser blocked the sign-in window. Allow pop-ups for this site, then press the button again.';
     case 'auth/unauthorized-domain':
       return 'This web address is not authorised for sign-in. Open the portal from the lab website\'s own address.';
-    case 'auth/invalid-credential':
-    case 'auth/wrong-password':
-    case 'auth/user-not-found':
-    case 'auth/invalid-email':
-      return 'Wrong email or password.';
     case 'auth/too-many-requests':
       return 'Too many attempts. Wait a few minutes and try again.';
     case 'auth/network-request-failed':
@@ -377,13 +372,6 @@ function wire(be: { auth: Auth; db: Firestore }) {
   $('m-google').addEventListener('click', () => {
     clearError();
     signInWithPopup(be.auth, new GoogleAuthProvider()).catch(showError);
-  });
-
-  $<HTMLFormElement>('m-emailform').addEventListener('submit', (ev) => {
-    ev.preventDefault();
-    clearError();
-    const d = new FormData(ev.currentTarget as HTMLFormElement);
-    signInWithEmailAndPassword(be.auth, String(d.get('email')), String(d.get('password'))).catch(showError);
   });
 
   $('m-signout').addEventListener('click', async () => {

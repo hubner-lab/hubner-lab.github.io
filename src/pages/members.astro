@@ -49,18 +49,8 @@ const currentYear = new Date().getFullYear();
     <!-- Sign in -->
     <div id="m-signin" class="max-w-md" hidden>
       <button type="button" id="m-google" class="m-btn m-btn-primary w-full">Sign in with Google</button>
-      <p class="caption my-5 text-center">or with an email and password</p>
-      <form id="m-emailform" class="flex flex-col gap-3" autocomplete="on">
-        <label class="m-label">Email
-          <input class="m-input" type="email" name="email" autocomplete="username" required />
-        </label>
-        <label class="m-label">Password
-          <input class="m-input" type="password" name="password" autocomplete="current-password" required />
-        </label>
-        <button type="submit" class="m-btn w-full">Sign in</button>
-      </form>
       <p class="m-small mt-4">
-        Accounts are created by the lab; there is no sign-up here.
+        Sign in with the Google account you use for the lab. There is no other sign-in and no sign-up here.
       </p>
       {emulator && (
         <div class="mt-6 flex gap-3 flex-wrap" data-testid="emulator-signin">
