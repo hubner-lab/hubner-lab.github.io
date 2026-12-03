@@ -5,7 +5,9 @@
     "authors": "Evgenii Potapenko and Bar Shermeister and Tali Mandel and Sariel Hübner",
     "venue": "Molecular Biology and Evolution",
     "url": "https://academic.oup.com/mbe/article-pdf/doi/10.1093/molbev/msag051/67287342/msag051.pdf",
-    "citations": 5
+    "citations": 6,
+    "doi": "10.1093/molbev/msag051",
+    "openalex": "W7134912669"
   },
   {
     "year": 2026,
@@ -13,7 +15,9 @@
     "authors": "Yael Lev-Mirom and Nimrod Ashkenazy and Valentyna Klymiuk and Jennifer Ens and Krysta Wiebe and Verena J Schuenemann and Tamar Eilam and Sharon Kulikovsky and Bar A Lavi and Torsten Günther and Tamar Krugman and Hanan Sela and Eitan Klein and Amir Ganor and Uri Davidovich and Roi Porat and Erez Ben-Yosef and Michal David and Sivan Frankin and Roi Ben-David and Emile Cavalet-Giorsa and Simon G Krattinger and Abraham Korol and Martin Mascher and Axel Himmelbach and Nils Stein and Johannes Krause and Assaf Distelfeld and Ehud Weiss and Tzion Fahima and Curtis J Pozniak and Sariel Hübner",
     "venue": "Nature plants",
     "url": "https://www.nature.com/articles/s41477-026-02283-y",
-    "citations": 2
+    "citations": 3,
+    "doi": "10.1038/s41477-026-02283-y",
+    "openalex": "W7155388222"
   },
   {
     "year": 2026,
@@ -21,7 +25,9 @@
     "authors": "Dana Sisou and Hammam Ziadna and Mika Eizenberg-Weiss and Hanan Eizenberg and Sariel Hübner",
     "venue": "Journal of Experimental Botany",
     "url": "https://academic.oup.com/jxb/advance-article-abstract/doi/10.1093/jxb/erag141/8537280",
-    "citations": 1
+    "citations": 3,
+    "doi": "10.1093/jxb/erag141",
+    "openalex": "W7140101169"
   },
   {
     "year": 2026,
@@ -29,7 +35,9 @@
     "authors": "Rakan Haib and Sariel Hübner",
     "venue": "Genome Biology",
     "url": "https://link.springer.com/article/10.1186/s13059-026-04315-4",
-    "citations": 0
+    "citations": 0,
+    "doi": "10.1186/s13059-026-04315-4",
+    "openalex": "W7223012249"
   },
   {
     "year": 2026,
@@ -37,15 +45,19 @@
     "authors": "Evgenii Potapenko and David Schwarts and Tali Mandel and Nimrod Ashkenazy and Dana Fuerst and Guy Atsmon and Sagi Snir and Abraham B Korol and Michael B Kantar and Avi Bar‐Massada and Sariel Hübner",
     "venue": "Molecular Ecology",
     "url": "https://onlinelibrary.wiley.com/doi/abs/10.1111/mec.70540",
-    "citations": 0
+    "citations": 0,
+    "doi": "10.1111/mec.70540",
+    "openalex": "W7204928924"
   },
   {
     "year": 2026,
     "title": "Evolutionary graph pangenome of the order Poales from chloroplast genomes highlight phylogenetic inconsistencies",
     "authors": "Rakan Haib and Sariel Hübner",
-    "venue": "",
+    "venue": "Research Square",
     "url": "https://assets-eu.researchsquare.com/files/rs-8786947/v1/225dab17-94c0-4b87-8b96-d4b7a46e4b53.pdf",
-    "citations": 0
+    "citations": 0,
+    "doi": "10.21203/rs.3.rs-8786947/v1",
+    "openalex": "W7135059087"
   },
   {
     "year": 2026,
@@ -53,7 +65,9 @@
     "authors": "Guy Ben Zvi and Sariel Hübner",
     "venue": "bioRxiv",
     "url": "https://www.biorxiv.org/content/10.64898/2026.01.28.702265.abstract",
-    "citations": 0
+    "citations": 1,
+    "doi": "10.64898/2026.01.28.702265",
+    "openalex": "W7126261502"
   },
   {
     "year": 2025,
@@ -61,7 +75,9 @@
     "authors": "Quinn Campbell and Nora Castañeda-Álvarez and Ryan Domingo and Eric Bishop-von Wettberg and Bryan Runck and Hervé Nandkangré and Anna Halpin-McCormick and Nathan Fumia and Jeffrey Neyhart and Benjamin Kilian and Peterson Wambugu and Desterio Nyamongo and Sariel Hübner and Sidney Sitar and Addie Thompson and Loren Rieseberg and Michael A Gore and Michael B Kantar",
     "venue": "Nature Climate Change",
     "url": "https://www.nature.com/articles/s41558-025-02333-x",
-    "citations": 26
+    "citations": 28,
+    "doi": "10.1038/s41558-025-02333-x",
+    "openalex": "W4410866901"
   },
   {
     "year": 2025,
@@ -69,7 +85,9 @@
     "authors": "Anna Halpin-McCormick and Quinn Campbell and Sónia Negrão and Peter L Morrell and Sariel Hübner and Jeffrey L Neyhart and Michael B Kantar",
     "venue": "Communications biology",
     "url": "https://www.nature.com/articles/s42003-025-08045-4",
-    "citations": 20
+    "citations": 21,
+    "doi": "10.1038/s42003-025-08045-4",
+    "openalex": "W4409488676"
   },
   {
     "year": 2025,
@@ -77,7 +95,9 @@
     "authors": "Muluken Demelie Alemu and Shiran Ben‐Zeev and Timo Hellwig and Vered Barak and Gil Shoshani and Assaf Chen and Stephane Razzon and Ittai Herrmann and Alexandra Vorobyova and Sariel Hübner and Yehoshua Saranga",
     "venue": "Plants, People, Planet",
     "url": "https://nph.onlinelibrary.wiley.com/doi/abs/10.1002/ppp3.10505",
-    "citations": 10
+    "citations": 9,
+    "doi": "10.1002/ppp3.10505",
+    "openalex": "W4393196359"
   },
   {
     "year": 2025,
@@ -85,7 +105,9 @@
     "authors": "Gregory L Owens and Celine Caseys and Nora Mitchell and Sariel Hübner and Kenneth D Whitney and Loren H Rieseberg",
     "venue": "Molecular Biology and Evolution",
     "url": "https://academic.oup.com/mbe/article-pdf/doi/10.1093/molbev/msaf014/61527151/msaf014.pdf",
-    "citations": 10
+    "citations": 12,
+    "doi": "10.1093/molbev/msaf014",
+    "openalex": "W4406674656"
   },
   {
     "year": 2025,
@@ -93,7 +115,9 @@
     "authors": "Rajiv Sharma and Salar Shaaf and Kerstin Neumann and Peter Civan and Yu Guo and Martin Mascher and Michal David and Adnan Al-Yassin and Hakan Özkan and Tom Blake and Sariel Hübner and Nora P Castañeda-Álvarez and Stefania Grando and Salvatore Ceccarelli and Michael Baum and Andreas Graner and George Coupland and Klaus Pillen and Ehud Weiss and Ian J Mackay and Wayne Powell and Benjamin Kilian",
     "venue": "Theoretical and Applied Genetics",
     "url": "https://link.springer.com/article/10.1007/s00122-025-04981-1",
-    "citations": 5
+    "citations": 5,
+    "doi": "10.1007/s00122-025-04981-1",
+    "openalex": "W4414110442"
   },
   {
     "year": 2024,
@@ -101,7 +125,9 @@
     "authors": "Sviatoslav R Rybnikov and Sariel Hübner and Abraham B Korol",
     "venue": "The American Naturalist",
     "url": "https://www.journals.uchicago.edu/doi/abs/10.1086/728405",
-    "citations": 2
+    "citations": 3,
+    "doi": "10.1086/728405",
+    "openalex": "W4387954315"
   },
   {
     "year": 2024,
@@ -109,7 +135,9 @@
     "authors": "Evgenii V Potapenko and David Schwarts and Tali Mandel and Nimrod Ashkenazy and Dana Fuerst and Guy Atsmon and Abraham B Korol and Michael B Kantar and Avi Bar-Massada and Sariel Hübner",
     "venue": "BioRxiv",
     "url": "https://www.biorxiv.org/content/10.1101/2024.09.02.610836.abstract",
-    "citations": 1
+    "citations": 3,
+    "doi": "10.1101/2024.09.02.610836",
+    "openalex": "W4402122574"
   },
   {
     "year": 2023,
@@ -117,7 +145,9 @@
     "authors": "Yang Dong and Shengchang Duan and Qiuju Xia and Zhenchang Liang and Xiao Dong and Kristine Margaryan and Mirza Musayev and Svitlana Goryslavets and Goran Zdunić and Pierre-François Bert and Thierry Lacombe and Erika Maul and Peter Nick and Kakha Bitskinashvili and György Dénes Bisztray and Elyashiv Drori and Gabriella De Lorenzis and Jorge Cunha and Carmen Florentina Popescu and Rosa Arroyo-Garcia and Claire Arnold and Ali Ergül and Yifan Zhu and Chao Ma and Shufen Wang and Siqi Liu and Liu Tang and Chunping Wang and Dawei Li and Yunbing Pan and Jingxian Li and Ling Yang and Xuzhen Li and Guisheng Xiang and Zijiang Yang and Baozheng Chen and Zhanwu Dai and Yi Wang and Arsen Arakelyan and Varis Kuliyev and Gennady Spotar and Nabil Girollet and Serge Delrot and Nathalie Ollat and Patrice This and Cécile Marchal and Gautier Sarah and Valérie Laucou and Roberto Bacilieri and Franco Röckel and Pingyin Guan and Andreas Jung and Michael Riemann and Levan Ujmajuridze and Tekle Zakalashvili and David Maghradze and Maria Höhn and Gizella Jahnke and Erzsébet Kiss and Tamás Deák and Oshrit Rahimi and Sariel Hübner and Fabrizio Grassi and Francesco Mercati and Francesco Sunseri and José Eiras-Dias and Anamaria Mirabela Dumitru and David Carrasco and Alberto Rodriguez-Izquierdo and Gregorio Muñoz and Tamer Uysal and Cengiz Özer and Kemal Kazan and Meilong Xu and Yunyue Wang and Shusheng Zhu and Jiang Lu and Maoxiang Zhao and Lei Wang and Songtao Jiu and Ying Zhang and Lei Sun and Huanming Yang and Ehud Weiss and Shiping Wang and Youyong Zhu and Shaohua Li and Jun Sheng and Wei Chen",
     "venue": "Science",
     "url": "https://www.science.org/doi/abs/10.1126/science.add8655",
-    "citations": 391
+    "citations": 369,
+    "doi": "10.1126/science.add8655",
+    "openalex": "W4322764206"
   },
   {
     "year": 2023,
@@ -125,15 +155,19 @@
     "authors": "Kaichi Huang and Mojtaba Jahani and Jerome Gouzy and Alexandra Legendre and Sebastien Carrere and Jose Miguel Lazaro-Guevara and Eric Gerardo González Segovia and Marco Todesco and Baptiste Mayjonade and Nathalie Rodde and Stephane Cauet and Isabelle Dufau and S Evan Staton and Nicolas Pouilly and Marie-Claude Boniface and Camille Tapy and Brigitte Mangin and Alexandra Duhnen and Veronique Gautier and Charles Poncet and Cecile Donnadieu and Tali Mandel and Sariel Hübner and John M Burke and Sonia Vautrin and Arnaud Bellec and Gregory L Owens and Nicolas Langlade and Stephane Munos and Loren H Rieseberg",
     "venue": "Proceedings of the National Academy of Sciences",
     "url": "https://www.pnas.org/doi/abs/10.1073/pnas.2205783119",
-    "citations": 89
+    "citations": 72,
+    "doi": "10.1073/pnas.2205783119",
+    "openalex": "W4360992873"
   },
   {
     "year": 2023,
     "title": "Modeling the evolution of recombination plasticity: A prospective review",
     "authors": "Sviatoslav R Rybnikov and Zeev Frenkel and Sariel Hübner and Daniel B Weissman and Abraham B Korol",
-    "venue": "",
+    "venue": "BioEssays",
     "url": "https://onlinelibrary.wiley.com/doi/abs/10.1002/bies.202200237",
-    "citations": 13
+    "citations": 16,
+    "doi": "10.1002/bies.202200237",
+    "openalex": "W4378640262"
   },
   {
     "year": 2023,
@@ -141,7 +175,9 @@
     "authors": "Valentyna Klymiuk and Teketel Haile and Jennifer Ens and Krystalee Wiebe and Amidou N’Diaye and Andrii Fatiukha and Tamar Krugman and Roi Ben-David and Sariel Hübner and Sylvie Cloutier and Curtis J Pozniak",
     "venue": "Frontiers in Plant Science",
     "url": "https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2023.1145371/full",
-    "citations": 12
+    "citations": 15,
+    "doi": "10.3389/fpls.2023.1145371",
+    "openalex": "W4324146529"
   },
   {
     "year": 2023,
@@ -149,7 +185,9 @@
     "authors": "Dana Fuerst and Bar Shermeister and Tali Mandel and Sariel Hübner",
     "venue": "Genome biology and evolution",
     "url": "https://academic.oup.com/gbe/article-abstract/15/1/evac168/6855281",
-    "citations": 7
+    "citations": 6,
+    "doi": "10.1093/gbe/evac168",
+    "openalex": "W4310461479"
   },
   {
     "year": 2023,
@@ -157,15 +195,19 @@
     "authors": "Oshrit Rahimi and Jotham Ziffer Berger and Ilana Shtein and Mafatlal M Kher and Suembikya Frumin and Sariel Hübner and Ehud Weiss and Elyashiv Drori",
     "venue": "Horticulturae",
     "url": "https://www.mdpi.com/2311-7524/9/9/998",
-    "citations": 3
+    "citations": 6,
+    "doi": "10.3390/horticulturae9090998",
+    "openalex": "W4386416032"
   },
   {
     "year": 2022,
     "title": "Are we there yet? Driving the road to evolutionary graph-pangenomics",
     "authors": "Sariel Hübner",
-    "venue": "",
+    "venue": "Current Opinion in Plant Biology",
     "url": "https://www.sciencedirect.com/science/article/pii/S1369526622000243",
-    "citations": 28
+    "citations": 32,
+    "doi": "10.1016/j.pbi.2022.102195",
+    "openalex": "W4213364861"
   },
   {
     "year": 2022,
@@ -173,7 +215,9 @@
     "authors": "Aviya Fadida-Myers and Dana Fuerst and Aviv Tzuberi and Shailesh Yadav and Kamal Nashef and Rajib Roychowdhury and Carolina Paola Sansaloni and Sariel Hübner and Roi Ben-David",
     "venue": "Plants",
     "url": "https://www.mdpi.com/2223-7747/11/11/1460",
-    "citations": 17
+    "citations": 16,
+    "doi": "10.3390/plants11111460",
+    "openalex": "W4282004104"
   },
   {
     "year": 2022,
@@ -181,7 +225,9 @@
     "authors": "Sariel Hübner and Dana Sisou and Tali Mandel and Marco Todesco and Maor Matzrafi and Hanan Eizenberg",
     "venue": "Molecular Ecology",
     "url": "https://onlinelibrary.wiley.com/doi/abs/10.1111/mec.16380",
-    "citations": 12
+    "citations": 12,
+    "doi": "10.1111/mec.16380",
+    "openalex": "W4210352441"
   },
   {
     "year": 2022,
@@ -189,7 +235,9 @@
     "authors": "Nimrod Ashkenazy and Martin Feder and Ofer M Shir and Sariel Hübner",
     "venue": "bioRxiv",
     "url": "https://www.biorxiv.org/content/10.1101/2022.06.01.494275.abstract",
-    "citations": 7
+    "citations": 7,
+    "doi": "10.1101/2022.06.01.494275",
+    "openalex": "W4281661382"
   },
   {
     "year": 2022,
@@ -219,9 +267,11 @@
     "year": 2021,
     "title": "Tapping diversity from the wild: from sampling to implementation",
     "authors": "Sariel Hübner and Michael B Kantar",
-    "venue": "",
+    "venue": "Frontiers in Plant Science",
     "url": "https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2021.626565/full",
-    "citations": 53
+    "citations": 44,
+    "doi": "10.3389/fpls.2021.626565",
+    "openalex": "W3121695943"
   },
   {
     "year": 2021,
@@ -229,7 +279,9 @@
     "authors": "Dana Sisou and Yaakov Tadmor and Dina Plakhine and Hammam Ziadna and Sariel Hübner and Hanan Eizenberg",
     "venue": "Plants",
     "url": "https://www.mdpi.com/2223-7747/10/9/1810",
-    "citations": 43
+    "citations": 35,
+    "doi": "10.3390/plants10091810",
+    "openalex": "W3196683356"
   },
   {
     "year": 2021,
@@ -237,7 +289,9 @@
     "authors": "Aviad Sivan and Oshrit Rahimi and Bar Lavi and Mali Salmon‐Divon and Ehud Weiss and Elyashiv Drori and Sariel Hübner",
     "venue": "Plants, People, Planet",
     "url": "https://nph.onlinelibrary.wiley.com/doi/abs/10.1002/ppp3.10197",
-    "citations": 33
+    "citations": 29,
+    "doi": "10.1002/ppp3.10197",
+    "openalex": "W3159418823"
   },
   {
     "year": 2021,
@@ -245,7 +299,9 @@
     "authors": "Hod Hasson and Mangesh Y Dudhe and Tali Mandel and Emily Warschefsky and Loren H Rieseberg and Sariel Hübner",
     "venue": "BioRxiv",
     "url": "https://www.biorxiv.org/content/10.1101/2021.04.15.439933.abstract",
-    "citations": 10
+    "citations": 8,
+    "doi": "10.1101/2021.04.15.439933",
+    "openalex": "W3155241326"
   },
   {
     "year": 2021,
@@ -253,7 +309,9 @@
     "authors": "Oshrit Rahimi and Noa Ohana‐Levi and Hodaya Brauner and Nimrod Inbar and Sariel Hübner and Elyashiv Drori",
     "venue": "Ecology and Evolution",
     "url": "https://onlinelibrary.wiley.com/doi/abs/10.1002/ece3.7519",
-    "citations": 8
+    "citations": 9,
+    "doi": "10.1002/ece3.7519",
+    "openalex": "W3160729942"
   },
   {
     "year": 2021,
@@ -261,7 +319,9 @@
     "authors": "Sviatoslav Rybnikov and Daniel B Weissman and Sariel Hübner and Abraham B Korol",
     "venue": "Journal of Theoretical Biology",
     "url": "https://www.sciencedirect.com/science/article/pii/S002251932100268X",
-    "citations": 6
+    "citations": 6,
+    "doi": "10.1016/j.jtbi.2021.110849",
+    "openalex": "W3190165427"
   },
   {
     "year": 2021,
@@ -285,7 +345,9 @@
     "authors": "Rajiv Sharma and Salar Shaaf and Kerstin Neumann and Yu Go and Martin Mascher and Michal David and Adnan Al-Yassin and Hakan Özkan and Tom Blake and Sariel Hübner and Nora P Castañeda-Álvarez and Stefania Grando and Salvatore Ceccarelli and Michael Baum and Andreas Graner and George Coupland and Klaus Pillen and Ehud Weiss and Ian J Mackay and Wayne Powell and Benjamin Kilian",
     "venue": "bioRxiv",
     "url": "https://www.biorxiv.org/content/10.1101/2020.07.02.185488.abstract",
-    "citations": 12
+    "citations": 16,
+    "doi": "10.1101/2020.07.02.185488",
+    "openalex": "W3038646051"
   },
   {
     "year": 2020,
@@ -301,7 +363,9 @@
     "authors": "Sariel Hübner and Natalia Bercovich and Marco Todesco and Jennifer R Mandel and Jens Odenheimer and Emanuel Ziegler and Joon S Lee and Gregory J Baute and Gregory L Owens and Christopher J Grassa and Daniel P Ebert and Katherine L Ostevik and Brook T Moyers and Sarah Yakimowski and Rishi R Masalia and Lexuan Gao and Irina Ćalić and John E Bowers and Nolan C Kane and Dirk ZH Swanevelder and Timo Kubach and Stephane Muños and Nicolas B Langlade and John M Burke and Loren H Rieseberg",
     "venue": "Nature plants",
     "url": "https://www.nature.com/articles/s41477-018-0329-0",
-    "citations": 314
+    "citations": 325,
+    "doi": "10.1038/s41477-018-0329-0",
+    "openalex": "W2905278757"
   },
   {
     "year": 2019,
@@ -309,7 +373,9 @@
     "authors": "Gregory L Owens and Gregory J Baute and Sariel Hubner and Loren H Rieseberg",
     "venue": "Evolutionary Applications",
     "url": "https://onlinelibrary.wiley.com/doi/abs/10.1111/eva.12603",
-    "citations": 43
+    "citations": 34,
+    "doi": "10.1111/eva.12603",
+    "openalex": "W2790653149"
   },
   {
     "year": 2019,
@@ -317,7 +383,9 @@
     "authors": "Lexuan Gao and Joon Seon Lee and Sariel Hübner and Brent S Hulke and Yan Qu and Loren H Rieseberg",
     "venue": "New Phytologist",
     "url": "https://nph.onlinelibrary.wiley.com/doi/abs/10.1111/nph.15894",
-    "citations": 27
+    "citations": 22,
+    "doi": "10.1111/nph.15894",
+    "openalex": "W2944512962"
   },
   {
     "year": 2018,
@@ -333,23 +401,29 @@
     "authors": "Hélène Badouin and Jérôme Gouzy and Christopher J Grassa and Florent Murat and S Evan Staton and Ludovic Cottret and Christine Lelandais-Brière and Gregory L Owens and Sébastien Carrère and Baptiste Mayjonade and Ludovic Legrand and Navdeep Gill and Nolan C Kane and John E Bowers and Sariel Hubner and Arnaud Bellec and Aurélie Bérard and Helene Berges and Nicolas Blanchet and Marie-Claude Boniface and Dominique Brunel and Olivier Catrice and Nadia Chaidir and Clotilde Claudel and Cecile Donnadieu and Thomas Faraut and Ghislain Fievet and Nicolas Helmstetter and Matthew King and Steven J Knapp and Zhao Lai and Marie-Christine Le Paslier and Yannick Lippi and Lolita Lorenzon and Jennifer R Mandel and Gwenola Marage and Gwenaëlle Marchand and Elodie Marquand and Emmanuelle Bret-Mestries and Evan Morien and Savithri Nambeesan and Thuy Nguyen and Prune Pegot-Espagnet and Nicolas Pouilly and Frances Raftis and Erika Sallet and Thomas Schiex and Justine Thomas and Céline Vandecasteele and Didier Vares and Felicity Vear and Sonia Vautrin and Martin Crespi and Brigitte Mangin and John M Burke and Jerome Salse and Stéphane Muños and Patrick Vincourt and Loren H Rieseberg and Nicolas B Langlade",
     "venue": "Nature",
     "url": "https://www.nature.com/articles/nature22380",
-    "citations": 942
+    "citations": 942,
+    "doi": "10.1038/nature22380",
+    "openalex": "W2616265326"
   },
   {
     "year": 2016,
     "title": "Hybridization and extinction",
     "authors": "Marco Todesco and Mariana A Pascual and Gregory L Owens and Katherine L Ostevik and Brook T Moyers and Sariel Hübner and Sylvia M Heredia and Min A Hahn and Celine Caseys and Dan G Bock and Loren H Rieseberg",
-    "venue": "",
+    "venue": "Evolutionary Applications",
     "url": "https://onlinelibrary.wiley.com/doi/abs/10.1111/eva.12367",
-    "citations": 993
+    "citations": 980,
+    "doi": "10.1111/eva.12367",
+    "openalex": "W2287803853"
   },
   {
     "year": 2016,
     "title": "What we still don't know about invasion genetics",
     "authors": "Dan G Bock and Celine Caseys and Roger D Cousens and Min A Hahn and Sylvia M Heredia and Sariel Hübner and Kathryn G Turner and Kenneth D Whitney and Loren H Rieseberg",
-    "venue": "",
+    "venue": "Molecular Ecology",
     "url": "https://onlinelibrary.wiley.com/doi/abs/10.1002/9781119072799.ch20",
-    "citations": 557
+    "citations": 513,
+    "doi": "10.1111/mec.13032",
+    "openalex": "W2106700562"
   },
   {
     "year": 2016,
@@ -357,7 +431,9 @@
     "authors": "Martin Mascher and Verena J Schuenemann and Uri Davidovich and Nimrod Marom and Axel Himmelbach and Sariel Hübner and Abraham Korol and Michal David and Ella Reiter and Simone Riehl and Mona Schreiber and Samuel H Vohr and Richard E Green and Ian K Dawson and Joanne Russell and Benjamin Kilian and Gary J Muehlbauer and Robbie Waugh and Tzion Fahima and Johannes Krause and Ehud Weiss and Nils Stein",
     "venue": "Nature Genetics",
     "url": "https://www.nature.com/articles/ng.3611",
-    "citations": 201
+    "citations": 192,
+    "doi": "10.1038/ng.3611",
+    "openalex": "W2475605691"
   },
   {
     "year": 2016,
@@ -373,7 +449,9 @@
     "authors": "Eduard Fadeev and Fabio De Pascale and Alessandro Vezzi and Sariel Hübner and Dikla Aharonovich and Daniel Sher",
     "venue": "Frontiers in microbiology",
     "url": "https://www.frontiersin.org/journals/microbiology/articles/10.3389/fmicb.2016.00248/full",
-    "citations": 30
+    "citations": 28,
+    "doi": "10.3389/fmicb.2016.00248",
+    "openalex": "W2335719645"
   },
   {
     "year": 2016,
@@ -389,7 +467,9 @@
     "authors": "Kira E Delmore and Sariel Hübner and Nolan C Kane and Richard Schuster and Rose L Andrew and Francisco Câmara and Roderic Guigó and Darren E Irwin",
     "venue": "Molecular Ecology",
     "url": "https://onlinelibrary.wiley.com/doi/abs/10.1111/mec.13150",
-    "citations": 142
+    "citations": 136,
+    "doi": "10.1111/mec.13150",
+    "openalex": "W2113867707"
   },
   {
     "year": 2015,
@@ -397,7 +477,9 @@
     "authors": "Lidor Shaar-Moshe and Sariel Hübner and Zvi Peleg",
     "venue": "BMC plant biology",
     "url": "https://link.springer.com/article/10.1186/s12870-015-0493-6",
-    "citations": 125
+    "citations": 137,
+    "doi": "10.1186/s12870-015-0493-6",
+    "openalex": "W2092775357"
   },
   {
     "year": 2015,
@@ -405,7 +487,9 @@
     "authors": "Sariel Hübner and Abraham B Korol and Karl J Schmid",
     "venue": "BMC plant biology",
     "url": "https://link.springer.com/article/10.1186/s12870-015-0528-z",
-    "citations": 77
+    "citations": 77,
+    "doi": "10.1186/s12870-015-0528-z",
+    "openalex": "W1515028586"
   },
   {
     "year": 2015,
@@ -413,7 +497,9 @@
     "authors": "Hongda Zou and Raanan Tzarfati and Sariel Hübner and Tamar Krugman and Tzion Fahima and Shahal Abbo and Yehoshua Saranga and Abraham B Korol",
     "venue": "BMC genomics",
     "url": "https://link.springer.com/article/10.1186/s12864-015-1996-0",
-    "citations": 21
+    "citations": 20,
+    "doi": "10.1186/s12864-015-1996-0",
+    "openalex": "W1946342265"
   },
   {
     "year": 2014,
@@ -429,7 +515,9 @@
     "authors": "Sariel Hübner and Eugenia Rashkovetsky and Young Bun Kim and Jung Hun Oh and Katarzyna Michalak and Dmitry Weiner and Abraham B Korol and Eviatar Nevo and Pawel Michalak",
     "venue": "Proceedings of the National Academy of Sciences",
     "url": "https://www.pnas.org/doi/abs/10.1073/pnas.1321533111",
-    "citations": 45
+    "citations": 44,
+    "doi": "10.1073/pnas.1321533111",
+    "openalex": "W2067937488"
   },
   {
     "year": 2013,
@@ -437,7 +525,9 @@
     "authors": "S Hübner and E Bdolach and S Ein‐Gedy and KJ Schmid and A Korol and E Fridman",
     "venue": "Journal of evolutionary biology",
     "url": "https://academic.oup.com/jeb/article-abstract/26/1/163/7318377",
-    "citations": 45
+    "citations": 40,
+    "doi": "10.1111/jeb.12043",
+    "openalex": "W2080435001"
   },
   {
     "year": 2012,
@@ -445,15 +535,19 @@
     "authors": "Sariel Hübner and Torsten Günther and Andrew Flavell and Eyal Fridman and Andreas Graner and Abraham Korol and Karl J Schmid",
     "venue": "Molecular ecology",
     "url": "https://onlinelibrary.wiley.com/doi/abs/10.1111/j.1365-294X.2011.05434.x",
-    "citations": 74
+    "citations": 59,
+    "doi": "10.1111/j.1365-294x.2011.05434.x",
+    "openalex": "W1907893932"
   },
   {
     "year": 2012,
     "title": "Comparing genetic diversity within a crop and its wild progenitor: a case study for barley.",
     "authors": "Benjamin Kilian and H Özkan and S Shaaf and S Hübner and RK Pasam and R Sharma and K Neumann and W Weißgerber and FA Konovalov and Jens Keilwagen and S Friedel and H Knüpffer and M von Korff and G Coupland and A Graner",
-    "venue": "",
+    "venue": "CABI eBooks",
     "url": "https://www.cabidigitallibrary.org/doi/abs/10.1079/9781845938512.0186",
-    "citations": 5
+    "citations": 4,
+    "doi": "10.1079/9781845938512.0186",
+    "openalex": "W2279832148"
   },
   {
     "year": 2011,
@@ -461,7 +555,9 @@
     "authors": "Assaf Malik and Abraham Korol and Sariel Hübner and Alvaro G Hernandez and Jyothi Thimmapuram and Shahjahan Ali and Fabian Glaser and Arnon Paz and Aaron Avivi and Mark Band",
     "venue": "PloS one",
     "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0021227",
-    "citations": 42
+    "citations": 34,
+    "doi": "10.1371/journal.pone.0021227",
+    "openalex": "W2074325518"
   },
   {
     "year": 2011,
@@ -477,6 +573,8 @@
     "authors": "Sariel Hübner and M Höffken and Elad Oren and Grit Haseneyer and Nils Stein and Andreas Graner and Karl Schmid and Eyal Fridman",
     "venue": "Molecular ecology",
     "url": "https://onlinelibrary.wiley.com/doi/abs/10.1111/j.1365-294X.2009.04106.x",
-    "citations": 157
+    "citations": 127,
+    "doi": "10.1111/j.1365-294x.2009.04106.x",
+    "openalex": "W2100007848"
   }
 ]

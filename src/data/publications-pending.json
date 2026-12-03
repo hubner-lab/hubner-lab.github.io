@@ -1,0 +1,17 @@
+{
+  "v": 1,
+  "papers": [
+    {
+      "ref": "oa:W3048553132",
+      "year": 2014,
+      "title": "Bioacoustics for detection of wood-boring insect pests.",
+      "authors": "M. Brandstetter and Sariel Hübner",
+      "venue": "",
+      "url": "https://www.cabidigitallibrary.org/doi/10.5555/20153085533",
+      "citations": 1,
+      "openalex": "W3048553132",
+      "reason": "it is not in the PI's ORCID record and no other lab member is among its authors"
+    }
+  ],
+  "unresolved": []
+}
