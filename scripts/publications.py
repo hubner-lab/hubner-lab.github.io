@@ -23,6 +23,19 @@ or refuses (403, 429) ends the run with a warning, exit 0, and no file touched;
 an answer of the wrong shape, an empty one or a count that does not add up
 ends it with an error, exit 1, and no file touched.
 
+`--apply-only` is the hourly part, run by .github/workflows/members-sync.yml
+right after the sync wrote src/data/publications-decisions.json (the answers
+of the Site tab). It reads no source unless an admin added a paper by its DOI:
+  - a waiting paper an admin said "ours" to goes onto the list, one an admin
+    said "not ours" to leaves the waiting file;
+  - a DOI an admin added is looked up (OpenAlex, then doi.org; at most
+    MAX_LOOKUPS a run) and its paper goes onto the list. A DOI that nobody
+    knows is listed as unresolved in the waiting file, and the daily run asks
+    again.
+The daily run does the same after its merge. A paper that the site's own tests
+would refuse (no author, a spelling of the PI's name the site does not know)
+never goes on by itself: it waits, with the reason, for the site's owner.
+
 After the list is written, src/data/publications-seen.json gets the day each
 new paper was first seen (stamp_seen): that is what makes it news on the site.
 """
@@ -49,6 +62,7 @@ TIMEOUT = 30  # seconds per request
 USER_AGENT = "hubner-lab-site-publications"
 ORCID_API = "https://pub.orcid.org/v3.0"
 OPENALEX_API = "https://api.openalex.org"
+DOI_ORG = "https://doi.org"
 OPENALEX_FIELDS = "id,doi,title,publication_year,type,cited_by_count,primary_location,authorships"
 PAGE = 200  # one page of OpenAlex; more works than this is a count that does not add up
 
@@ -78,6 +92,14 @@ MAYBE_RATIO = 0.75     # this close: maybe one paper, an admin decides
 ORCID_RE = re.compile(r"^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$")
 OPENALEX_ID_RE = re.compile(r"^W\d{1,12}$")
 DOI_RE = re.compile(r"^10\.\d{4,9}/\S+$")
+# A DOI the Publications page can make a link of (tests/site/publications.test.mjs holds every
+# stored DOI to this shape). A DOI of another shape is not stored: the record keeps its link.
+PLAIN_DOI_RE = re.compile(r"^10\.\d{4,9}/[A-Za-z0-9][A-Za-z0-9._;()/:-]*[A-Za-z0-9)]$")
+MAX_LOOKUPS = 3        # DOIs looked up in one run
+# A DOI an answer of the Site tab may name (validDecision of firebase/firestore.rules).
+ANSWERABLE_DOI_RE = re.compile(r'^10[.][0-9]{4,9}/[^\s"<>]{1,200}$')
+# How the reason of a paper starts that was answered "ours" and still cannot go on.
+HELD = "it cannot go onto the list by itself: "
 
 
 class Unavailable(Exception):
@@ -86,6 +108,10 @@ class Unavailable(Exception):
 
 class BadData(Exception):
     """A source answered with something this script does not understand."""
+
+
+class Missing(BadData):
+    """HTTP 404: the source does not know what was asked for."""
 
 
 def is_preprint(pub):
@@ -232,6 +258,8 @@ def _get_json(url, accept="application/json"):
     except urllib.error.HTTPError as e:
         if e.code in (403, 429) or e.code >= 500:
             raise Unavailable(f"HTTP {e.code} from {urllib.parse.urlsplit(url).netloc}") from e
+        if e.code == 404:
+            raise Missing(f"HTTP 404 from {urllib.parse.urlsplit(url).netloc}") from e
         raise BadData(f"HTTP {e.code} from {urllib.parse.urlsplit(url).netloc}") from e
     except (urllib.error.URLError, OSError) as e:
         raise Unavailable(f"{type(e).__name__} from {urllib.parse.urlsplit(url).netloc}: {e}") from e
@@ -241,8 +269,13 @@ def _get_json(url, accept="application/json"):
         raise BadData(f"{urllib.parse.urlsplit(url).netloc} did not answer with JSON") from e
 
 
+def _fixture_name(doi):
+    """A DOI as part of a file name."""
+    return re.sub(r"[^a-z0-9]+", "_", doi.lower()).strip("_")
+
+
 class HttpSources:
-    """The three requests of a run, at most."""
+    """The three requests of a daily run, at most, and the two a DOI may take."""
 
     def orcid_works(self, orcid):
         return _get_json(f"{ORCID_API}/{orcid}/works")
@@ -252,6 +285,14 @@ class HttpSources:
 
     def openalex_by_id(self, ids):
         return _get_json(f"{OPENALEX_API}/works?filter=openalex:{'|'.join(ids)}&per-page={PAGE}&select={OPENALEX_FIELDS}")
+
+    def openalex_doi(self, doi):
+        """One work by its DOI. Missing when OpenAlex does not have it."""
+        return _get_json(f"{OPENALEX_API}/works/doi:{urllib.parse.quote(doi, safe='/')}?select={OPENALEX_FIELDS}")
+
+    def doi_org(self, doi):
+        """What the registry of the DOI says about it, as CSL JSON. Missing when no such DOI is registered."""
+        return _get_json(f"{DOI_ORG}/{urllib.parse.quote(doi, safe='/')}", accept="application/vnd.citationstyles.csl+json")
 
 
 class FixtureSources:
@@ -278,6 +319,19 @@ class FixtureSources:
 
     def openalex_by_id(self, ids):
         return self._load("openalex-ids.json")
+
+    # A DOI nobody saved an answer for is a DOI the source does not know.
+    def _doi(self, prefix, doi):
+        name = f"{prefix}.{_fixture_name(doi)}.json"
+        if not (self.dir / name).is_file():
+            raise Missing(f"fixture {name} not found")
+        return self._load(name)
+
+    def openalex_doi(self, doi):
+        return self._doi("doi-openalex", doi)
+
+    def doi_org(self, doi):
+        return self._doi("doi-csl", doi)
 
 
 def bare_doi(value):
@@ -351,6 +405,64 @@ def read_openalex(data, expect_all=True):
     return works
 
 
+def read_csl(data, doi):
+    """The work a DOI names, from the CSL JSON of doi.org, as read_openalex
+    gives one (without an OpenAlex id and a citation count). BadData when it
+    has no title or no year."""
+    if not isinstance(data, dict):
+        raise BadData("the answer of doi.org is not a record")
+
+    def first(value):
+        if isinstance(value, list):
+            value = value[0] if value else ""
+        return value if isinstance(value, str) else ""
+
+    year = None
+    for key in ("issued", "published", "published-print", "published-online", "created"):
+        try:
+            year = int(data[key]["date-parts"][0][0])
+            break
+        except (KeyError, IndexError, TypeError, ValueError):
+            continue
+    title = _clean_title(first(data.get("title")))
+    if not title or year is None:
+        raise BadData("the answer of doi.org has no title or no year")
+    authors = []
+    for a in data.get("author") if isinstance(data.get("author"), list) else []:
+        if isinstance(a, dict):
+            name = tidy(" ".join(str(a.get(k) or "") for k in ("given", "family"))) or tidy(str(a.get("literal") or a.get("name") or ""))
+            if name:
+                authors.append(name)
+    return {
+        "openalex": "",
+        "doi": doi,
+        "title": title,
+        "year": year,
+        "type": "preprint" if data.get("type") == "posted-content" else "article",
+        "citations": 0,
+        "venue": tidy(first(data.get("container-title"))),
+        "url": f"https://doi.org/{doi}",
+        "authors": authors,
+        "orcids": [],
+    }
+
+
+def lookup_doi(sources, doi):
+    """The work a DOI names: OpenAlex first, then the registry of the DOI.
+    None when neither knows it. Unavailable and BadData pass through."""
+    try:
+        works = read_openalex({"results": [sources.openalex_doi(doi)], "meta": {"count": 1}})
+        if works:
+            # The DOI that was asked for is the one the record keeps.
+            return {**works[0], "doi": doi, "url": f"https://doi.org/{doi}"}
+    except Missing:
+        pass
+    try:
+        return read_csl(sources.doi_org(doi), doi)
+    except Missing:
+        return None
+
+
 # --------------------------------------------------------------------------
 # The repository: the team, the decisions
 # --------------------------------------------------------------------------
@@ -390,10 +502,60 @@ def read_team(repo):
     return keys, orcids
 
 
+def read_pi_names(repo):
+    """(the PI's surname as a name key, the name keys the Publications page
+    knows a lab member by): what tests/site/publications.test.mjs checks an
+    author list against. An author with the PI's surname whose name is not
+    among the keys is a spelling the site does not know."""
+    text = (repo / "src" / "site.config.ts").read_text(encoding="utf-8")
+    block = re.search(r"^  pi: \{\n(\s+name: '.*?)^  \},", text, re.M | re.S)   # the values, not the type above them
+    name = re.search(r"^\s*name:\s*'([^']+)',", block.group(1), re.M) if block else None
+    spellings = re.search(r"^\s*spellings:\s*\[([^\]]*)\],", block.group(1), re.M) if block else None
+    if not name or not spellings:
+        raise BadData("src/site.config.ts names no PI with spellings (pi.name, pi.spellings)")
+    keys = {name_key(n) for n in re.findall(r"'([^']+)'", spellings.group(1))}
+    folder = repo / "src" / "content" / "team"
+    for path in sorted(folder.glob("*.md")) if folder.is_dir() else []:
+        member = frontmatter_value(path.read_text(encoding="utf-8", errors="replace"), "name")
+        if member:
+            keys.add(name_key(member))
+    facts = repo / "src" / "data" / "site" / "facts.json"
+    if facts.is_file():
+        try:
+            saved = json.loads(facts.read_text(encoding="utf-8"))
+            keys.update(name_key(n) for n in str(saved.get("labAuthors", "")).split(","))
+            keys.add(name_key(str(saved.get("piName", ""))))
+        except (ValueError, AttributeError):
+            pass
+    keys.discard("")
+    return name_key(name.group(1)).split(" ")[-1], keys
+
+
+def why_not_listable(record, pi_names):
+    """Why this record may not go onto the list by itself, or None. The site's
+    own tests (tests/site/publications.test.mjs) refuse such a record, and the
+    update job commits nothing while they fail: so it waits instead."""
+    surname, known = pi_names
+    try:
+        year_ok = 1900 < int(record.get("year")) < 2100
+    except (TypeError, ValueError):
+        year_ok = False
+    if not tidy(str(record.get("title") or "")) or not year_ok:
+        return "its record has no title or no year of publication"
+    authors = [a for a in (tidy(a) for a in re.split(r"\s+and\s+", str(record.get("authors") or ""))) if a]
+    if not authors:
+        return "its record names no author"
+    odd = [a for a in authors if surname in name_key(a).split(" ") and name_key(a) not in known]
+    if odd:
+        return (f"its author list spells the name of the PI in a way the site does not know (\"{odd[0]}\"): "
+                "the site's owner adds the spelling to pi.spellings in src/site.config.ts")
+    return None
+
+
 def read_decisions(path):
-    """{"accept": set of refs, "reject": set of refs} from the answers the Site
-    tab saved (the sync job writes the file). A missing file is no answers."""
-    out = {"accept": set(), "reject": set()}
+    """{"accept", "reject", "add": sets of refs} from the answers the Site tab
+    saved (the sync job writes the file). A missing file is no answers."""
+    out = {"accept": set(), "reject": set(), "add": set()}
     try:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -405,10 +567,30 @@ def read_decisions(path):
     return out
 
 
+def read_pending(path):
+    """{"papers": [...], "unresolved": [...]} of the waiting file. A missing
+    file holds nothing; an entry of another shape is left out."""
+    out = {"papers": [], "unresolved": []}
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return out
+    if isinstance(data, dict):
+        papers = data.get("papers")
+        out["papers"] = [p for p in papers if isinstance(p, dict) and isinstance(p.get("ref"), str)
+                         and isinstance(p.get("title"), str) and isinstance(p.get("year"), int)] if isinstance(papers, list) else []
+        unresolved = data.get("unresolved")
+        out["unresolved"] = [u for u in unresolved if isinstance(u, dict) and isinstance(u.get("doi"), str)
+                             and isinstance(u.get("reason"), str)] if isinstance(unresolved, list) else []
+    return out
+
+
 def refs_of(work):
     """Every name an answer may know a paper by."""
-    refs = {f"oa:{work['openalex']}", f"t:{_key(work['title'])}"}
-    if work["doi"]:
+    refs = {f"t:{_key(work['title'])}"}
+    if work.get("openalex"):
+        refs.add(f"oa:{work['openalex']}")
+    if work.get("doi"):
         refs.add(f"doi:{work['doi']}")
     return refs
 
@@ -441,8 +623,8 @@ def _record(work):
         "venue": work["venue"],
         "url": work["url"],
         "citations": work["citations"],
-        **({"doi": work["doi"]} if work["doi"] else {}),
-        "openalex": work["openalex"],
+        **({"doi": work["doi"]} if PLAIN_DOI_RE.fullmatch(work["doi"] or "") else {}),
+        **({"openalex": work["openalex"]} if work["openalex"] else {}),
     }
 
 
@@ -450,7 +632,7 @@ def _work_is_preprint(work):
     return work["type"] == "preprint" or is_preprint(work)
 
 
-def merge(pubs, works, orcid_works, team, decisions, seed=False):
+def merge(pubs, works, orcid_works, team, decisions, seed=False, pi_names=None):
     """Lay the works of OpenAlex over the list. Pure: returns (new list,
     waiting papers, report) and changes nothing it was given.
 
@@ -459,6 +641,8 @@ def merge(pubs, works, orcid_works, team, decisions, seed=False):
     orcid_works  read_orcid(...)
     team         (name keys, ORCID ids) of the lab members other than the PI
     decisions    read_decisions(...)
+    pi_names     read_pi_names(...): with it, a paper the site's tests would
+                 refuse waits instead of going on (why_not_listable)
     """
     out = [dict(p) for p in pubs]
     keys = [_key(p.get("title")) for p in out]
@@ -513,7 +697,7 @@ def merge(pubs, works, orcid_works, team, decisions, seed=False):
             continue
         record["citations"] = work["citations"]
         for field in ("doi", "openalex", "venue", "url"):
-            if not record.get(field) and work[field]:
+            if not record.get(field) and work[field] and (field != "doi" or PLAIN_DOI_RE.fullmatch(work[field])):
                 record[field] = work[field]
 
     additions, waiting = [], []
@@ -533,12 +717,18 @@ def merge(pubs, works, orcid_works, team, decisions, seed=False):
             report["dropped"].append(work["title"])
             continue
         if refs & decisions["accept"]:
-            additions.append(work)
+            ours = True
         elif close:
             waiting.append((work, f"may be the same paper as \"{out[near].get('title')}\" ({out[near].get('year')}), which is listed"))
+            continue
         elif (work["doi"] and work["doi"] in orcid_dois) or wkey in orcid_keys:
-            additions.append(work)
-        elif set(work["orcids"]) & team_orcids or any(name_key(a) in team_keys for a in work["authors"]):
+            ours = True
+        else:
+            ours = bool(set(work["orcids"]) & team_orcids) or any(name_key(a) in team_keys for a in work["authors"])
+        why = why_not_listable(_record(work), pi_names) if ours and pi_names else None
+        if why:
+            waiting.append((work, HELD + why))
+        elif ours:
             additions.append(work)
         else:
             waiting.append((work, "it is not in the PI's ORCID record and no other lab member is among its authors"))
@@ -554,10 +744,114 @@ def merge(pubs, works, orcid_works, team, decisions, seed=False):
 
     out.sort(key=lambda p: p["year"], reverse=True)   # stable: the order inside a year stays
     pending = sorted(
-        ({"ref": f"doi:{w['doi']}" if w["doi"] else f"oa:{w['openalex']}", **_record(w), "reason": why} for w, why in waiting),
+        ({"ref": f"doi:{w['doi']}" if ANSWERABLE_DOI_RE.fullmatch(w["doi"] or "") else f"oa:{w['openalex']}", **_record(w), "reason": why}
+         for w, why in waiting),
         key=lambda p: p["ref"],
     )
     return out, pending, report
+
+
+# --------------------------------------------------------------------------
+# The answers of the Site tab (pure, but for the look-up it is handed)
+# --------------------------------------------------------------------------
+
+
+def _find_listed(out, work):
+    """The index of the record of the list that is this work, or None."""
+    for i, p in enumerate(out):
+        if work.get("openalex") and p.get("openalex") == work["openalex"]:
+            return i
+        if work.get("doi") and (p.get("doi") == work["doi"] or _doi_in_url(work["doi"], p.get("url"))):
+            return i
+    key = _key(work["title"])
+    for i, p in enumerate(out):
+        other = _key(p.get("title"))
+        if key and (other == key or (_ratio(key, other) >= SAME_RATIO and abs(int(p.get("year") or 0) - work["year"]) <= 1)):
+            return i
+    return None
+
+
+def apply_answers(pubs, pending, decisions, lookup=None, pi_names=None, retry=False):
+    """Carry out what the admins answered in the Site tab. Returns (new list,
+    the content of the waiting file, report) and changes nothing it was given.
+
+    pending    read_pending(...): the waiting papers and the unresolved DOIs
+    decisions  read_decisions(...)
+    lookup     DOI -> a work, or None when no source knows the DOI; it may
+               raise Unavailable or BadData. Without one no DOI is looked up.
+    pi_names   read_pi_names(...): a paper the site's tests would refuse is
+               held back with the reason, whatever was answered
+    retry      also ask again for the DOIs that were not found before
+    """
+    out = [dict(p) for p in pubs]
+    report = {"accepted": [], "rejected": [], "added": [], "held": [], "unresolved": [], "unavailable": None}
+
+    def blocked(record):
+        return why_not_listable(record, pi_names) if pi_names else None
+
+    def listed_doi(doi):
+        return any(p.get("doi") == doi or _doi_in_url(doi, p.get("url")) for p in out)
+
+    # 1. The waiting papers: "not ours" leaves, "ours" (or its DOI added) goes onto the list.
+    papers = []
+    for paper in pending["papers"]:
+        refs = {paper["ref"]} | refs_of(paper)
+        if refs & decisions["reject"]:
+            report["rejected"].append(paper["title"])
+            continue
+        if refs & (decisions["accept"] | decisions["add"]):
+            record = {k: v for k, v in paper.items() if k not in ("ref", "reason")}
+            why = blocked(record)
+            if why is None:
+                out.append(record)
+                report["accepted"].append(paper["title"])
+                continue
+            paper = {**paper, "reason": HELD + why}
+            report["held"].append(paper["title"])
+        papers.append(paper)
+
+    # 2. The DOIs an admin added. One that is on the list or waits above needs
+    # nothing; one that was not found stays in `unresolved` with the reason.
+    wanted = sorted(ref[4:] for ref in decisions["add"] if ref.startswith("doi:"))
+    waits = {p.get("doi") for p in papers}
+    unresolved = {u["doi"]: u["reason"] for u in pending["unresolved"] if u["doi"] in wanted and not listed_doi(u["doi"])}
+    todo = [d for d in wanted if d not in unresolved and d not in waits and not listed_doi(d)]
+    if retry:
+        todo += sorted(unresolved)
+    for doi in todo[:MAX_LOOKUPS] if lookup else []:
+        try:
+            work = lookup(doi)
+        except Unavailable as e:
+            report["unavailable"] = str(e)   # nothing is recorded: the next run asks again
+            break
+        except BadData:
+            unresolved[doi] = "the record of this DOI could not be read"
+            continue
+        if work is None:
+            unresolved[doi] = "no paper was found under this DOI"
+            continue
+        i = _find_listed(out, work)
+        if i is not None:
+            if not out[i].get("doi") and PLAIN_DOI_RE.fullmatch(doi):
+                out[i]["doi"] = doi   # the listed paper is now known by this DOI
+                unresolved.pop(doi, None)
+            else:
+                unresolved[doi] = f"it is \"{out[i].get('title')}\" ({out[i].get('year')}), which is on the list"
+            continue
+        record = _record(work)
+        why = blocked(record)
+        if why:
+            unresolved[doi] = HELD + why
+            continue
+        out.append(record)
+        unresolved.pop(doi, None)
+        report["added"].append(work["title"])
+
+    if len(out) != len(pubs):
+        out.sort(key=lambda p: p["year"], reverse=True)   # stable: the order inside a year stays
+    report["unresolved"] = sorted(unresolved)
+    content = {"v": 1, "papers": papers, "unresolved": [{"doi": doi, "reason": unresolved[doi]} for doi in sorted(unresolved)]}
+    return out, content, report
 
 
 # --------------------------------------------------------------------------
@@ -568,14 +862,20 @@ def merge(pubs, works, orcid_works, team, decisions, seed=False):
 def write_json(path, data, newline=True):
     path = Path(path)
     tmp = path.with_name(path.name + ".tmp")
-    tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + ("\n" if newline else ""), encoding="utf-8")
+    tmp.write_text(_json_text(data, newline), encoding="utf-8")
     os.replace(tmp, path)
+
+
+def _json_text(data, newline=True):
+    return json.dumps(data, indent=2, ensure_ascii=False) + ("\n" if newline else "")
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Refresh the publication list from ORCID and OpenAlex.")
     ap.add_argument("--dry-run", action="store_true", help="report what would change, write nothing")
     ap.add_argument("--seed", action="store_true", help="the first run: new papers go on however many they are, without a first-seen date")
+    ap.add_argument("--apply-only", action="store_true",
+                    help="the hourly part: carry out the answers of the Site tab and read no source, unless a DOI was added")
     ap.add_argument("--fixture", metavar="DIR", help="read saved answers from DIR instead of the network")
     ap.add_argument("--save", metavar="DIR", help="also save the answers of the two sources into DIR")
     ap.add_argument("--repo", default=str(REPO), help="repo root (default: the repo this script sits in)")
@@ -585,30 +885,42 @@ def main(argv=None):
     data = repo / "src" / "data"
     output, seen_path, pending_path = data / OUTPUT.name, data / SEEN.name, data / PENDING.name
     sources = FixtureSources(args.fixture) if args.fixture else HttpSources()
+    what = "Answers about publications not carried out" if args.apply_only else "Publications not refreshed"
+    raw_orcid = raw_works = raw_ids = None
     try:
-        orcid = read_pi_orcid(repo)
         pubs = json.loads(output.read_text(encoding="utf-8"))
         if not isinstance(pubs, list) or not all(isinstance(p, dict) and p.get("title") and isinstance(p.get("year"), int) for p in pubs):
             raise BadData(f"{output.name} is not a list of records")
-        raw_orcid = sources.orcid_works(orcid)
-        raw_works = sources.openalex_works(orcid)
-        orcid_works = read_orcid(raw_orcid)
-        works = read_openalex(raw_works)
-        # Listed papers that carry an OpenAlex id and did not come with the PI's works.
-        got = {w["openalex"] for w in works}
-        missing = sorted({p["openalex"] for p in pubs if OPENALEX_ID_RE.fullmatch(str(p.get("openalex") or "")) and p["openalex"] not in got})[:100]
-        raw_ids = sources.openalex_by_id(missing) if missing else None
-        if raw_ids is not None:
-            works += read_openalex(raw_ids, expect_all=False)
-        new_pubs, pending, report = merge(pubs, works, orcid_works, read_team(repo), read_decisions(data / DECISIONS.name), seed=args.seed)
+        pi_names = read_pi_names(repo)
+        decisions = read_decisions(data / DECISIONS.name)
+        old_pending = read_pending(pending_path)
+        if args.apply_only:
+            merged, waiting, report = pubs, old_pending["papers"], None
+        else:
+            orcid = read_pi_orcid(repo)
+            raw_orcid = sources.orcid_works(orcid)
+            raw_works = sources.openalex_works(orcid)
+            orcid_works = read_orcid(raw_orcid)
+            works = read_openalex(raw_works)
+            # Listed papers that carry an OpenAlex id and did not come with the PI's works.
+            got = {w["openalex"] for w in works}
+            missing = sorted({p["openalex"] for p in pubs if OPENALEX_ID_RE.fullmatch(str(p.get("openalex") or "")) and p["openalex"] not in got})[:100]
+            raw_ids = sources.openalex_by_id(missing) if missing else None
+            if raw_ids is not None:
+                works += read_openalex(raw_ids, expect_all=False)
+            merged, waiting, report = merge(pubs, works, orcid_works, read_team(repo), decisions, seed=args.seed, pi_names=pi_names)
+        # The answers of the Site tab. The daily run also asks again for the DOIs nobody knew.
+        new_pubs, new_pending, applied = apply_answers(
+            merged, {"papers": waiting, "unresolved": old_pending["unresolved"]}, decisions,
+            lookup=lambda doi: lookup_doi(sources, doi), pi_names=pi_names, retry=not args.apply_only)
     except Unavailable as e:
-        annotate("warning", f"Publications not refreshed, a source could not be reached — {e}")
+        annotate("warning", f"{what}, a source could not be reached — {e}")
         return 0
     except (BadData, OSError, ValueError) as e:
-        annotate("error", f"Publications not refreshed — {e}")
+        annotate("error", f"{what} — {e}")
         return 1
 
-    if args.save:
+    if args.save and raw_orcid is not None:
         save = Path(args.save)
         save.mkdir(parents=True, exist_ok=True)
         write_json(save / "orcid.json", raw_orcid)
@@ -616,22 +928,66 @@ def main(argv=None):
         if raw_ids is not None:
             write_json(save / "openalex-ids.json", raw_ids)
 
+    for title in applied["accepted"]:
+        print(f"added, an admin said it is ours: {title}")
+    for title in applied["added"]:
+        print(f"added by its DOI: {title}")
+    for title in applied["rejected"]:
+        print(f"left out, an admin said it is not ours: {title}")
+    for title in applied["held"]:
+        print(f"held back although an admin said it is ours: {title}")
+    for item in new_pending["unresolved"]:
+        print(f"DOI not resolved: {item['doi']} — {item['reason']}")
+    if applied["unavailable"]:
+        annotate("warning", f"A DOI an admin added could not be looked up, a source did not answer — {applied['unavailable']}; the next run asks again")
+    answers = (
+        f"{len(applied['accepted'])} added on an admin's word, {len(applied['added'])} added by DOI, "
+        f"{len(applied['rejected'])} left out, {len(new_pending['papers'])} waiting, {len(new_pending['unresolved'])} DOI(s) not resolved"
+    )
+    prefix = "Dry run — nothing written. " if args.dry_run else ""
+
+    if args.apply_only:
+        pubs_changed = new_pubs != pubs
+        pending_text = _json_text(new_pending)
+        had = pending_path.read_text(encoding="utf-8") if pending_path.is_file() else None
+        pending_changed = had != pending_text and not (had is None and not new_pending["papers"] and not new_pending["unresolved"])
+        if not pubs_changed and not pending_changed:
+            annotate("notice", f"{prefix}No answer about publications to carry out ({len(new_pending['papers'])} waiting)")
+            return 0
+        if args.dry_run:
+            annotate("notice", f"{prefix}Answers about publications: {answers}")
+            return 0
+        if len(new_pubs) < len(pubs):
+            annotate("error", f"{what} — the new list is shorter than the old one, which must never happen")
+            return 1
+        if pubs_changed:
+            write_json(output, new_pubs, newline=False)
+        if pending_changed:
+            write_json(pending_path, new_pending)
+        annotate("notice", f"Answers about publications carried out: {answers}")
+        if pubs_changed:
+            update_seen(new_pubs, seen_path)
+        return 0
+
     before, after = sum(int(p.get("citations") or 0) for p in pubs), sum(int(p.get("citations") or 0) for p in new_pubs)
     for old, new in report["replaced"]:
         print(f"preprint became its article: {old!r} -> {new!r}")
     for title in report["added"]:
         print(f"added: {title}")
-    for title, why in report["waiting"]:
-        print(f"waits: {title} — {why}")
+    for item in new_pending["papers"]:
+        print(f"waits: {item['title']} — {item['reason']}")
     for title in report["dropped"]:
         print(f"left out, a preprint of a listed article: {title}")
     for title in report["unmatched"]:
         print(f"not found in OpenAlex, kept as it is: {title}")
+    added = len(report["added"]) + len(applied["accepted"]) + len(applied["added"])
     summary = (
         f"{len(pubs)} listed, {report['matched']} found in OpenAlex ({len(works)} works, {len(orcid_works)} in the ORCID record), "
-        f"{len(report['added'])} added, {len(report['waiting'])} waiting, {len(report['replaced'])} preprint(s) became articles; "
+        f"{added} added, {len(new_pending['papers'])} waiting, {len(report['replaced'])} preprint(s) became articles; "
         f"citations {before} -> {after}"
     )
+    if new_pending["unresolved"]:
+        summary += f"; {len(new_pending['unresolved'])} added DOI(s) not resolved"
     if args.dry_run:
         annotate("notice", f"Dry run — nothing written. {summary}")
         return 0
@@ -641,7 +997,7 @@ def main(argv=None):
 
     # The list as the Scholar job wrote it: two spaces, no new line at the end.
     write_json(output, new_pubs, newline=False)
-    write_json(pending_path, {"v": 1, "papers": pending, "unresolved": []})
+    write_json(pending_path, new_pending)
     annotate("notice", f"Publications refreshed: {summary}")
     update_seen(new_pubs, seen_path, seed=args.seed)
     return 0

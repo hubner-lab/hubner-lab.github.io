@@ -1,0 +1,26 @@
+{
+  "documents": [
+    {
+      "name": "projects/demo-members/databases/(default)/documents/pub_decisions/h-5a6862cf7ad6fd57339b",
+      "fields": {
+        "v": {
+          "integerValue": "1"
+        },
+        "kind": {
+          "stringValue": "hide"
+        },
+        "ref": {
+          "stringValue": "t:hybridizationandextinction"
+        },
+        "title": {
+          "stringValue": "Hybridization and extinction"
+        },
+        "decidedAt": {
+          "timestampValue": "2026-12-04T10:00:00Z"
+        }
+      },
+      "createTime": "2026-12-04T10:00:00Z",
+      "updateTime": "2026-12-04T10:00:00Z"
+    }
+  ]
+}

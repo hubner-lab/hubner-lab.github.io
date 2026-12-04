@@ -323,7 +323,7 @@ class TestGuards(Base):
                     token = q.get("pageToken", [None])[0]
                     name = "published.json" if token is None else f"published.{token}.json"
                     code, body = 200, (fix / name).read_bytes()
-                elif url.path == prefix + "news_published":
+                elif url.path in (prefix + "news_published", prefix + "pub_decisions"):
                     code, body = 200, b"{}"  # a collection without documents, as Firestore lists it
                 else:
                     f = fix / ("published_photos." + url.path[len(prefix + "published_photos/"):] + ".json")

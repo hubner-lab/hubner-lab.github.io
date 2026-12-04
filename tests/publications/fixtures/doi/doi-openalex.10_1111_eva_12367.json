@@ -1,0 +1,82 @@
+{
+  "id": "https://openalex.org/W2287803853",
+  "doi": "https://doi.org/10.1111/eva.12367",
+  "title": "Hybridization and extinction",
+  "publication_year": 2016,
+  "type": "review",
+  "cited_by_count": 980,
+  "primary_location": {
+    "landing_page_url": "https://doi.org/10.1111/eva.12367",
+    "source": {
+      "display_name": "Evolutionary Applications"
+    }
+  },
+  "authorships": [
+    {
+      "author": {
+        "display_name": "Marco Todesco",
+        "orcid": "https://orcid.org/0000-0002-6227-4096"
+      }
+    },
+    {
+      "author": {
+        "display_name": "Mariana A. Pascual",
+        "orcid": null
+      }
+    },
+    {
+      "author": {
+        "display_name": "Gregory L. Owens",
+        "orcid": "https://orcid.org/0000-0002-4019-5215"
+      }
+    },
+    {
+      "author": {
+        "display_name": "Kate L. Ostevik",
+        "orcid": "https://orcid.org/0000-0002-2197-9284"
+      }
+    },
+    {
+      "author": {
+        "display_name": "Brook T. Moyers",
+        "orcid": "https://orcid.org/0000-0003-0340-9488"
+      }
+    },
+    {
+      "author": {
+        "display_name": "Sariel Hübner",
+        "orcid": "https://orcid.org/0000-0003-3660-4634"
+      }
+    },
+    {
+      "author": {
+        "display_name": "Sylvia M. Heredia",
+        "orcid": null
+      }
+    },
+    {
+      "author": {
+        "display_name": "Min A. Hahn",
+        "orcid": null
+      }
+    },
+    {
+      "author": {
+        "display_name": "Céline Caseys",
+        "orcid": "https://orcid.org/0000-0003-4187-9018"
+      }
+    },
+    {
+      "author": {
+        "display_name": "Dan G. Bock",
+        "orcid": "https://orcid.org/0000-0001-7788-1705"
+      }
+    },
+    {
+      "author": {
+        "display_name": "Loren H. Rieseberg",
+        "orcid": "https://orcid.org/0000-0002-2712-2417"
+      }
+    }
+  ]
+}

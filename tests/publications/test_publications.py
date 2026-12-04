@@ -22,7 +22,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import publications as pb  # noqa: E402
 
 REAL = Path(__file__).resolve().parent / "fixtures" / "real"
-NO_ANSWERS = {"accept": set(), "reject": set()}
+NO_ANSWERS = {"accept": set(), "reject": set(), "add": set()}
 
 
 def run(argv):
@@ -347,7 +347,7 @@ class TestReading(unittest.TestCase):
             path = Path(d) / "publications-decisions.json"
             self.assertEqual(pb.read_decisions(path), NO_ANSWERS)
             path.write_text('{"v": 1, "accept": ["doi:10.1/x", 7], "reject": ["oa:W1"], "add": ["10.2/y"], "hide": []}')
-            self.assertEqual(pb.read_decisions(path), {"accept": {"doi:10.1/x"}, "reject": {"oa:W1"}})
+            self.assertEqual(pb.read_decisions(path), {"accept": {"doi:10.1/x"}, "reject": {"oa:W1"}, "add": {"10.2/y"}})
             path.write_text("garbled")
             self.assertEqual(pb.read_decisions(path), NO_ANSWERS)
 

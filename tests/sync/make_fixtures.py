@@ -2,10 +2,10 @@
 
 `python3 tests/sync/make_fixtures.py` regenerates tests/sync/fixtures/ (the
 committed base set: four cards over two pages, two with photos, one of them
-still in the old 16-field shape; three news posts over two pages; and the
-shared facts). The
-tests import `build()` and `build_news()` and write their own variants into
-temporary directories.
+still in the old 16-field shape; three news posts over two pages; the shared
+facts and the page texts; and four answers about publications). The tests
+import `build()`, `build_news()`, `build_site()` and `build_decisions()` and
+write their own variants into temporary directories.
 """
 
 import base64
@@ -253,9 +253,63 @@ def build_site(directory, **docs):
             (directory / f"site.{name}.json").write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
+# ---------------------------------------------------------------------------
+# Answers about publications: the `pub_decisions` collection
+# ---------------------------------------------------------------------------
+
+DECISION_LETTER = {"accept": "p", "reject": "p", "add": "a", "hide": "h"}
+
+
+def decision_id(kind, ref):
+    return f"{DECISION_LETTER.get(kind, 'p')}-{hashlib.sha256(str(ref).encode('utf-8')).hexdigest()[:20]}"
+
+
+def decision_spec(kind, ref, title="A paper", **over):
+    """One answer. `over` replaces any field of the document, or its id (`id=`);
+    a key given as None is left out."""
+    ident = over.pop("id", None) or decision_id(kind, ref)
+    fields = {"v": 1, "kind": kind, "ref": ref, "title": title, **over}
+    return {"id": ident, "fields": {k: v for k, v in fields.items() if v is not None}}
+
+
+def base_decision_specs():
+    return [
+        decision_spec("accept", "doi:10.1186/s13059-026-04315-4", "A paper that is ours"),
+        decision_spec("reject", "oa:W3048553132", "Bioacoustics for detection of wood-boring insect pests."),
+        decision_spec("add", "doi:10.1093/jxb/erag141", "10.1093/jxb/erag141"),
+        decision_spec("hide", "t:hybridizationandextinction", "Hybridization and extinction"),
+    ]
+
+
+def decision_doc_of(s):
+    fields = {k: enc(v) for k, v in s["fields"].items()}
+    fields["decidedAt"] = {"timestampValue": "2026-12-04T10:00:00Z"}
+    return {"name": f"{DOCS}/pub_decisions/{s['id']}", "fields": fields,
+            "createTime": "2026-12-04T10:00:00Z", "updateTime": "2026-12-04T10:00:00Z"}
+
+
+def build_decisions(directory, specs=None, pages=None):
+    """Write pub_decisions.json, pub_decisions.page2.json, ... `pages` is a list
+    of lists of specs; default: three per page."""
+    directory = Path(directory)
+    directory.mkdir(parents=True, exist_ok=True)
+    for old in directory.glob("pub_decisions*.json"):
+        old.unlink()
+    specs = base_decision_specs() if specs is None else specs
+    if pages is None:
+        pages = [specs[i:i + 3] for i in range(0, len(specs), 3)] or [[]]
+    for n, page in enumerate(pages, start=1):
+        body = {"documents": [decision_doc_of(s) for s in page]} if page else {}
+        if n < len(pages):
+            body["nextPageToken"] = f"page{n + 1}"
+        name = "pub_decisions.json" if n == 1 else f"pub_decisions.page{n}.json"
+        (directory / name).write_text(json.dumps(body, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
 if __name__ == "__main__":
     out = Path(__file__).resolve().parent / "fixtures"
     build(out)
     build_news(out)
     build_site(out, facts=site_doc("facts", base_facts()), texts=site_doc("texts", base_texts()))
+    build_decisions(out)
     print(f"wrote {len(list(out.glob('*.json')))} fixture files to {out}", file=sys.stderr)

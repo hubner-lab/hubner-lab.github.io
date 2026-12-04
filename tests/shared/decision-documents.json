@@ -1,0 +1,475 @@
+{
+  "about": "Documents of pub_decisions, as the database holds them (without decidedAt). Every case is the base with `set` laid over it and `drop` taken out. The id of a document is made from its kind and its reference (a letter, then 20 hex of the SHA-256 of the reference) unless the case gives one (`id`) or another first letter (`letter`). {\"repeat\": [unit, n]} is the unit written n times; a list of such parts is joined. The sync job (scripts/sync_pubs.py, tests/sync/test_pubs_sync.py) and the form (refusedDecision in src/members/siteLimits.ts, tests/portal/sitelimits.test.mjs) must agree on every one.",
+  "base": {
+    "v": 1,
+    "kind": "accept",
+    "ref": "doi:10.1186/s13059-026-04315-4",
+    "title": "A paper"
+  },
+  "ids": [
+    [
+      "accept",
+      "doi:10.1186/s13059-026-04315-4",
+      "p-43fd62f545c7659de393"
+    ],
+    [
+      "reject",
+      "doi:10.1186/s13059-026-04315-4",
+      "p-43fd62f545c7659de393"
+    ],
+    [
+      "add",
+      "doi:10.1093/jxb/erag141",
+      "a-5e9fdfb108d6158e2fc0"
+    ],
+    [
+      "hide",
+      "t:hybridizationandextinction",
+      "h-5a6862cf7ad6fd57339b"
+    ],
+    [
+      "accept",
+      "oa:W3048553132",
+      "p-c739267a21f3067af711"
+    ]
+  ],
+  "accepted": [
+    {
+      "name": "ours, by the DOI",
+      "set": {}
+    },
+    {
+      "name": "not ours, by the DOI",
+      "set": {
+        "kind": "reject"
+      }
+    },
+    {
+      "name": "ours, by the OpenAlex id",
+      "set": {
+        "ref": "oa:W3048553132"
+      }
+    },
+    {
+      "name": "an OpenAlex id of fifteen digits",
+      "set": {
+        "ref": "oa:W123456789012345"
+      }
+    },
+    {
+      "name": "a DOI added by hand",
+      "set": {
+        "kind": "add",
+        "ref": "doi:10.1093/jxb/erag141"
+      }
+    },
+    {
+      "name": "a hidden paper, by the key of its title",
+      "set": {
+        "kind": "hide",
+        "ref": "t:hybridizationandextinction"
+      }
+    },
+    {
+      "name": "a title key of 300 characters",
+      "set": {
+        "kind": "hide",
+        "ref": [
+          "t:",
+          {
+            "repeat": [
+              "a",
+              300
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "no label",
+      "set": {
+        "title": ""
+      }
+    },
+    {
+      "name": "a label of 300 characters",
+      "set": {
+        "title": {
+          "repeat": [
+            "x",
+            300
+          ]
+        }
+      }
+    },
+    {
+      "name": "a label with letters of every kind",
+      "set": {
+        "title": "Sariel H\u00fcbner\u2019s 6,000-year-old GRAIN: \u03b1/\u03b2 & <b>"
+      }
+    },
+    {
+      "name": "a DOI with brackets, a colon and a semicolon",
+      "set": {
+        "ref": "doi:10.1002/(sici)1097-0010(199608)71:4;2-4"
+      }
+    },
+    {
+      "name": "a DOI whose second part is 200 characters",
+      "set": {
+        "ref": [
+          "doi:10.1234/",
+          {
+            "repeat": [
+              "a",
+              200
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a DOI with a letter that is not ASCII",
+      "set": {
+        "ref": "doi:10.1234/caf\u00e9"
+      }
+    },
+    {
+      "name": "a registrant of nine digits",
+      "set": {
+        "ref": "doi:10.123456789/x"
+      }
+    },
+    {
+      "name": "a key the contract does not name is not read",
+      "set": {
+        "note": "x",
+        "decidedBy": "somebody"
+      }
+    }
+  ],
+  "refused": [
+    {
+      "name": "version 2",
+      "set": {
+        "v": 2
+      }
+    },
+    {
+      "name": "the version as text",
+      "set": {
+        "v": "1"
+      }
+    },
+    {
+      "name": "no version",
+      "set": {},
+      "drop": [
+        "v"
+      ]
+    },
+    {
+      "name": "an unknown kind",
+      "set": {
+        "kind": "maybe"
+      }
+    },
+    {
+      "name": "no kind",
+      "set": {},
+      "drop": [
+        "kind"
+      ]
+    },
+    {
+      "name": "a kind that is no text",
+      "set": {
+        "kind": 7
+      }
+    },
+    {
+      "name": "no reference",
+      "set": {},
+      "drop": [
+        "ref"
+      ]
+    },
+    {
+      "name": "a reference that is no text",
+      "set": {
+        "ref": 7
+      }
+    },
+    {
+      "name": "an empty reference",
+      "set": {
+        "ref": ""
+      }
+    },
+    {
+      "name": "ours, by a title key",
+      "set": {
+        "ref": "t:atitle"
+      }
+    },
+    {
+      "name": "a DOI added as an OpenAlex id",
+      "set": {
+        "kind": "add",
+        "ref": "oa:W3048553132"
+      }
+    },
+    {
+      "name": "a hidden paper named by a DOI",
+      "set": {
+        "kind": "hide",
+        "ref": "doi:10.1186/s13059-026-04315-4"
+      }
+    },
+    {
+      "name": "a DOI without its prefix",
+      "set": {
+        "ref": "10.1186/s13059-026-04315-4"
+      }
+    },
+    {
+      "name": "a DOI as a link",
+      "set": {
+        "ref": "https://doi.org/10.1186/s13059-026-04315-4"
+      }
+    },
+    {
+      "name": "a DOI that does not start with 10.",
+      "set": {
+        "ref": "doi:11.1093/x"
+      }
+    },
+    {
+      "name": "a registrant of two digits",
+      "set": {
+        "ref": "doi:10.12/x"
+      }
+    },
+    {
+      "name": "a registrant of ten digits",
+      "set": {
+        "ref": "doi:10.1234567890/x"
+      }
+    },
+    {
+      "name": "a DOI with nothing after the stroke",
+      "set": {
+        "ref": "doi:10.1093/"
+      }
+    },
+    {
+      "name": "a DOI with a space",
+      "set": {
+        "ref": "doi:10.1093/a b"
+      }
+    },
+    {
+      "name": "a DOI with a tab",
+      "set": {
+        "ref": "doi:10.1093/a\tb"
+      }
+    },
+    {
+      "name": "a DOI with a new line",
+      "set": {
+        "ref": "doi:10.1093/a\nb"
+      }
+    },
+    {
+      "name": "a DOI with a space that does not break",
+      "set": {
+        "ref": "doi:10.1093/a\u00a0b"
+      }
+    },
+    {
+      "name": "a DOI with angle brackets",
+      "set": {
+        "ref": "doi:10.1093/<x>"
+      }
+    },
+    {
+      "name": "a DOI with a quote",
+      "set": {
+        "ref": "doi:10.1093/a\"b"
+      }
+    },
+    {
+      "name": "a DOI with a control character",
+      "set": {
+        "ref": "doi:10.1093/a\u0007b"
+      }
+    },
+    {
+      "name": "a DOI with a capital letter",
+      "set": {
+        "ref": "doi:10.1093/JXB/erag141"
+      }
+    },
+    {
+      "name": "a DOI whose second part is 201 characters",
+      "set": {
+        "ref": [
+          "doi:10.1234/",
+          {
+            "repeat": [
+              "a",
+              201
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "an OpenAlex id without its letter",
+      "set": {
+        "ref": "oa:3048553132"
+      }
+    },
+    {
+      "name": "an OpenAlex id of letters",
+      "set": {
+        "ref": "oa:Wabc"
+      }
+    },
+    {
+      "name": "an OpenAlex id with a small letter",
+      "set": {
+        "ref": "oa:w3048553132"
+      }
+    },
+    {
+      "name": "an OpenAlex id of sixteen digits",
+      "set": {
+        "ref": "oa:W1234567890123456"
+      }
+    },
+    {
+      "name": "a title key with a capital",
+      "set": {
+        "kind": "hide",
+        "ref": "t:Hybridization"
+      }
+    },
+    {
+      "name": "a title key with a hyphen",
+      "set": {
+        "kind": "hide",
+        "ref": "t:hybridization-and"
+      }
+    },
+    {
+      "name": "an empty title key",
+      "set": {
+        "kind": "hide",
+        "ref": "t:"
+      }
+    },
+    {
+      "name": "a title key of 301 characters",
+      "set": {
+        "kind": "hide",
+        "ref": [
+          "t:",
+          {
+            "repeat": [
+              "a",
+              301
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a label of 301 characters",
+      "set": {
+        "title": {
+          "repeat": [
+            "x",
+            301
+          ]
+        }
+      }
+    },
+    {
+      "name": "a label of two lines",
+      "set": {
+        "title": "two\nlines"
+      }
+    },
+    {
+      "name": "a label with a tab",
+      "set": {
+        "title": "a\ttab"
+      }
+    },
+    {
+      "name": "a label with a control character",
+      "set": {
+        "title": "a\u0007bell"
+      }
+    },
+    {
+      "name": "a label that is no text",
+      "set": {
+        "title": 7
+      }
+    },
+    {
+      "name": "no label at all",
+      "set": {},
+      "drop": [
+        "title"
+      ]
+    },
+    {
+      "name": "ours under the letter of an added DOI",
+      "set": {},
+      "letter": "a"
+    },
+    {
+      "name": "ours under the letter of a hidden paper",
+      "set": {},
+      "letter": "h"
+    },
+    {
+      "name": "an added DOI under the letter of an answer",
+      "set": {
+        "kind": "add"
+      },
+      "letter": "p"
+    },
+    {
+      "name": "a hidden paper under the letter of an answer",
+      "set": {
+        "kind": "hide",
+        "ref": "t:hybridizationandextinction"
+      },
+      "letter": "p"
+    },
+    {
+      "name": "a short id",
+      "set": {},
+      "id": "p-0123"
+    },
+    {
+      "name": "an id in capitals",
+      "set": {},
+      "id": "p-43FD62F545C7659DE393"
+    },
+    {
+      "name": "an id that is a word",
+      "set": {},
+      "id": "anything"
+    },
+    {
+      "name": "the id of another reference",
+      "set": {},
+      "id": "p-c739267a21f3067af711"
+    }
+  ]
+}

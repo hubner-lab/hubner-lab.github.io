@@ -4,7 +4,10 @@ name: Update publications from ORCID and OpenAlex
 # the PI's ORCID record and from OpenAlex: citation counts, DOIs, and new
 # papers. A source that is down or refuses leaves every file as it is and the
 # run green with a warning; an answer the script does not understand makes the
-# run red and changes nothing.
+# run red and changes nothing. The answers an admin gave in the Site tab of
+# /members are carried out every hour by members-sync.yml (the same script with
+# --apply-only); this run carries them out too, and asks again for the DOIs an
+# admin added that nobody knew.
 on:
   schedule:
     - cron: '41 3 * * *'   # 03:41 UTC, away from the full hour and from the members sync

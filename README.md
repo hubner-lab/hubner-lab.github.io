@@ -40,7 +40,7 @@ the build.
 | `src/styles/global.css` | the design tokens (colours of both themes, type sizes, corners) and the base rules; `fonts.css` beside it declares the two typefaces |
 | `src/lib/` | the logic, as plain functions with tests: publications, the news list, the text of a news post typed in the portal, the team order, the cards |
 | `src/content/news/`, `src/content/team/` | news posts and people, one Markdown file each (`src/content.config.ts` states their fields) |
-| `src/data/` | `publications.json`, `publications-seen.json` and `publications-pending.json`, written by the publications job; `site/facts.json` and `site/texts.json`, written by the members sync once an admin saved the shared facts or the page texts |
+| `src/data/` | `publications.json`, `publications-seen.json` and `publications-pending.json`, written by the publications job; `publications-decisions.json` (the answers of the admins about publications), `site/facts.json` and `site/texts.json`, written by the members sync from what an admin saved in the Site tab |
 | `src/assets/` | pictures the build resizes and compresses: the hero poster, the research pictures, the contact map, people's photos |
 | `src/members/`, `firebase/` | the members portal (`/members`) and its security rules |
 | `public/` | files served as they are: the hero video, the social image, `robots.txt`, the icons |
@@ -140,8 +140,9 @@ motion), `tokens` (retired names stay out), `sitemap` (the sitemap and `robots.t
 - A push to `main` runs `deploy.yml`: build, then publish to GitHub Pages. It takes two to three
   minutes. A build that fails publishes nothing, and the site stays as it was.
 - A push to any other branch runs `ci.yml`: the same build, and nothing is published.
-- Two jobs also commit to `main`: the publications job every four hours, and the team-cards job
-  whenever it runs. Run `git pull --ff-only` before you commit there.
+- Two jobs also commit to `main`: the publications job once a day, and the members sync every
+  hour (cards, news, facts, page texts, and the answers about publications with what they
+  change in the list). Run `git pull --ff-only` before you commit there.
 - To undo a release, revert its commit and push: the previous site is built again.
 
 ## Pictures and video made by hand

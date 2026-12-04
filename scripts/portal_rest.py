@@ -1,7 +1,8 @@
 """
 What every kind of the members sync shares: reading the portal's public
 Firestore documents over REST (no credentials), decoding them, and writing
-files. Used by members_sync.py (team cards) and sync_news.py (news posts).
+files. Used by members_sync.py (team cards), sync_news.py (news posts),
+sync_site.py (the site documents) and sync_pubs.py (answers about publications).
 Python standard library only. See docs/members-sync.md.
 """
 

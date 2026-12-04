@@ -1,0 +1,71 @@
+{
+  "documents": [
+    {
+      "name": "projects/demo-members/databases/(default)/documents/pub_decisions/p-43fd62f545c7659de393",
+      "fields": {
+        "v": {
+          "integerValue": "1"
+        },
+        "kind": {
+          "stringValue": "accept"
+        },
+        "ref": {
+          "stringValue": "doi:10.1186/s13059-026-04315-4"
+        },
+        "title": {
+          "stringValue": "A paper that is ours"
+        },
+        "decidedAt": {
+          "timestampValue": "2026-12-04T10:00:00Z"
+        }
+      },
+      "createTime": "2026-12-04T10:00:00Z",
+      "updateTime": "2026-12-04T10:00:00Z"
+    },
+    {
+      "name": "projects/demo-members/databases/(default)/documents/pub_decisions/p-c739267a21f3067af711",
+      "fields": {
+        "v": {
+          "integerValue": "1"
+        },
+        "kind": {
+          "stringValue": "reject"
+        },
+        "ref": {
+          "stringValue": "oa:W3048553132"
+        },
+        "title": {
+          "stringValue": "Bioacoustics for detection of wood-boring insect pests."
+        },
+        "decidedAt": {
+          "timestampValue": "2026-12-04T10:00:00Z"
+        }
+      },
+      "createTime": "2026-12-04T10:00:00Z",
+      "updateTime": "2026-12-04T10:00:00Z"
+    },
+    {
+      "name": "projects/demo-members/databases/(default)/documents/pub_decisions/a-5e9fdfb108d6158e2fc0",
+      "fields": {
+        "v": {
+          "integerValue": "1"
+        },
+        "kind": {
+          "stringValue": "add"
+        },
+        "ref": {
+          "stringValue": "doi:10.1093/jxb/erag141"
+        },
+        "title": {
+          "stringValue": "10.1093/jxb/erag141"
+        },
+        "decidedAt": {
+          "timestampValue": "2026-12-04T10:00:00Z"
+        }
+      },
+      "createTime": "2026-12-04T10:00:00Z",
+      "updateTime": "2026-12-04T10:00:00Z"
+    }
+  ],
+  "nextPageToken": "page2"
+}

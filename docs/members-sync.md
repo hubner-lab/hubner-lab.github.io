@@ -1,8 +1,8 @@
 # Members sync
 
-`scripts/members_sync.py`, run by `.github/workflows/members-sync.yml`, copies what the members portal published from Firestore into the repo: approved member cards, news posts, the facts the pages share, and the texts of the home and Research pages. The site never reads Firebase at runtime: git stays the published truth.
+`scripts/members_sync.py`, run by `.github/workflows/members-sync.yml`, copies what the members portal published from Firestore into the repo: approved member cards, news posts, the facts the pages share, the texts of the home and Research pages, and the answers of the admins about publications. The site never reads Firebase at runtime: git stays the published truth.
 
-The job is four files in `scripts/`: `portal_rest.py` (reading Firestore over REST, decoding, writing files; shared), `members_sync.py` (the entry point and the cards), `sync_news.py` (the news posts) and `sync_site.py` (the shared facts and the page texts). One run fetches every collection first, then plans every kind in memory, then writes: a request that fails ends the run with nothing changed. A kind that a guard refuses writes nothing and makes the run red; the other kind is carried out, committed and deployed.
+The job is five files in `scripts/`: `portal_rest.py` (reading Firestore over REST, decoding, writing files; shared), `members_sync.py` (the entry point and the cards), `sync_news.py` (the news posts), `sync_site.py` (the shared facts and the page texts) and `sync_pubs.py` (the answers about publications). One run fetches every collection first, then plans every kind in memory, then writes: a request that fails ends the run with nothing changed. A kind that a guard refuses writes nothing and makes the run red; the other kinds are carried out, committed and deployed. Right after it, the same workflow runs `scripts/publications.py --apply-only`, which carries the answers out (below).
 
 ## What it does with cards
 
@@ -40,21 +40,41 @@ The document `site/texts` (the Site tab, "Page texts") is handled like the facts
 2. Italics mean the Latin name of a species, and nothing else. A Latin name is two words, `Genus species`. A star may only mark one (`*Hordeum spontaneum*`); any other star refuses the document. The names in italics are the species of the questions, the Latin names of the systems and the marked names; a heading, a question title or a common name may not contain one of them, because those are written without italics. The pages then set every one of these names in italics wherever it stands in a text (`pieces()` in `src/lib/richtext.ts`), so a name is never in italics in one place and upright in another.
 3. The list of documents the job accepts and refuses is `tests/shared/texts-documents.json`. When the site reads the file, a field that fails alone keeps the repository's text; if the fields then do not fit together, nothing of the file is used.
 
+## What it does with the answers about publications
+
+The list of the Publications page is refreshed once a day by another job (`publications.yml`, `scripts/publications.py`). What that job cannot decide, an admin answers in the Site tab, "Publications"; every answer is one document of the world-readable collection `pub_decisions`.
+
+1. An answer is `{v, kind, ref, title, decidedAt}`. `kind` is `accept` ("ours": a waiting paper goes onto the list), `reject` ("not ours": it is left out for good), `add` (a paper named by its DOI goes onto the list) or `hide` (a listed paper is not shown). `ref` names the paper: `doi:<doi>` or `oa:<OpenAlex id>` for `accept` and `reject`, `doi:<doi>` for `add`, `t:<title key>` for `hide` (the title in lower case with everything but a-z and 0-9 dropped). `title` is a label for the people who read the list of answers, at most 300 characters on one line. The id of the document is a letter (`p` for `accept` and `reject`, `a` for `add`, `h` for `hide`) and the first 20 hex of the SHA-256 of `ref`: "ours" and "not ours" share the letter, so a paper has one answer at a time.
+2. The job re-validates every answer: the patterns of the rules (`validDecision`), a DOI in lower case and without white space, no control character, and an id that belongs to the kind and the reference. The list of documents it accepts and refuses is `tests/shared/decision-documents.json`.
+3. It writes `src/data/publications-decisions.json`: `{"v": 1, "accept": [...], "reject": [...], "add": [...], "hide": [...]}`, the references of each kind, sorted, with no label and no time, so the same answers always give the same bytes. A document that fails its check is left out with a warning, and the answer the file held under its id stays.
+4. Guard: up to two answers may be taken back in one run without a question, the last ones included (an empty `pub_decisions` over a file of one or two answers is accepted, as for the news posts, decided 2026-12-03: an admin must be able to undo an answer from the portal alone, and all a wrong project could do this way is show two hidden papers again until the next good run). More than two need `allow_shrink`. An answer that changes from "ours" to "not ours" is no removal.
+
+Then the answers are carried out, in the same workflow run (`python3 scripts/publications.py --apply-only`; it reads no source unless a DOI was added):
+
+- A paper of `src/data/publications-pending.json` that was answered `accept` goes into `src/data/publications.json`; one answered `reject` leaves the waiting file. The daily job never asks about a rejected paper again while the answer exists.
+- A DOI of `add` that is not on the list is looked up, at most three DOIs a run: OpenAlex (`works/doi:<doi>`), then the registry of the DOI (`doi.org` with `Accept: application/vnd.citationstyles.csl+json`), with a generic client name and no contact address. Found: the paper goes onto the list (a paper of this year or the last is news that day, like any new paper). Not found: the DOI is listed under `unresolved` in the waiting file with the reason, and the daily job asks again; the hourly run does not. A source that does not answer records nothing, and the next hour asks again. A DOI that turns out to be a listed paper is stored on that record, or named as listed.
+- A paper that the site's own tests would refuse is never added by itself, whatever was answered: a record without an author, a title or a year, or an author list that spells the PI's name in a way `pi.spellings` of `src/site.config.ts` does not hold. It stays waiting (or unresolved) with that reason, for the owner of the site. Without this, such a record would make the check before the commit fail every hour.
+- `hide` is carried out by the site, not by a script: `visibleRecords()` of `src/lib/publications.ts` leaves the hidden records out when the pages are built (the Publications page, its totals, the news rows). The record stays in `publications.json`, so "Show again" loses nothing.
+- Nothing ever leaves `publications.json` through an answer. Taking "ours" back after the paper went on does not remove it: hide it.
+
+The Site tab reads `/members/papers.json`, built with the site: the waiting papers (their authors with the lab members marked), the unresolved DOIs, every record of the list by its title key, and the answers that build was made with. It compares those with the answers in the database to say "at the next update" or "on the list".
+
 ## Running it by hand
 
 GitHub: Actions, "Sync team cards from the members portal", Run workflow. Inputs:
 
 - `dry_run`: report what would change, write and commit nothing.
-- `allow_shrink`: accept the removal of more than two cards in one run, or of the last card; for news posts, the removal of more than two in one run (one or two go without it, an empty `news_published` included). It holds for both kinds in that run.
+- `allow_shrink`: accept the removal of more than two cards in one run, or of the last card; for news posts and for answers about publications, the removal of more than two in one run (one or two go without it, an empty collection included). It holds for every kind in that run, so look at all of them before ticking it.
 
 Locally (from the repo root):
 
 - `python3 scripts/members_sync.py --dry-run` reports only.
-- `--fixture DIR` reads saved REST responses instead of the network (`tests/sync/fixtures/`). A folder of saved responses covers the kinds it holds a first page of (`published.json`, `news_published.json`); the cards are always read, and a site document is read when its file is there (`site.facts.json`, `site.texts.json`).
+- `--fixture DIR` reads saved REST responses instead of the network (`tests/sync/fixtures/`). A folder of saved responses covers the kinds it holds a first page of (`published.json`, `news_published.json`, `pub_decisions.json`); the cards are always read, and a site document is read when its file is there (`site.facts.json`, `site.texts.json`).
 - `--base-url http://127.0.0.1:8180` aims it at the Firestore emulator (the port is in `firebase.json`). The project id still comes from `src/data/firebase-config.json`: for the emulator put `{ "projectId": "demo-members" }` there for the run and bring the real file back with `git restore src/data/firebase-config.json`. Never commit the temporary one.
-- `--allow-shrink` accepts more than two removals, and an empty `published` or `news_published` collection. `--repo DIR` targets another tree (the tests use a temporary one).
+- `--allow-shrink` accepts more than two removals, and an empty `published` or `news_published` collection. `--repo DIR` targets another tree (the tests use a temporary one). Against an emulator that holds no cards it deletes every synced team file of the tree: bring them back with `git checkout -- src/content/team src/assets/team`.
+- `python3 scripts/publications.py --apply-only --dry-run` reports what the answers of `src/data/publications-decisions.json` would change; `--fixture DIR` answers a DOI from saved files (`doi-openalex.<doi>.json`, `doi-csl.<doi>.json`, the DOI with every run of other characters as `_`; a DOI without a file is one nobody knows).
 
-Tests: `python3 -m unittest discover -s tests/sync -v` (the cards in `test_members_sync.py`, the news in `test_news_sync.py`, the facts and the page texts in `test_site_sync.py`), `node --test tests/site/richtext.test.mjs` for the text of a post, and `node --test tests/site/sitecontent.test.mjs` for how the site reads the facts file and the texts file.
+Tests: `python3 -m unittest discover -s tests/sync -v` (the cards in `test_members_sync.py`, the news in `test_news_sync.py`, the facts and the page texts in `test_site_sync.py`, the answers in `test_pubs_sync.py`), `python3 -m unittest discover -s tests/publications -v` (`test_apply.py` for carrying the answers out), `node --test tests/site/richtext.test.mjs` for the text of a post, `node --test tests/site/sitecontent.test.mjs` for how the site reads the facts file and the texts file, and `node --test tests/site/publications.test.mjs` for the hidden papers.
 
 ## Annotations
 
@@ -67,7 +87,10 @@ Every path ends in an annotation in the run log and the job summary.
 - `error: Firestore returned 0 published cards while N synced file(s) exist`: the cards are refused; exit 1. Only `allow_shrink` accepts it. The same line with `news posts` refuses the news, but only when more than two synced posts exist: an admin can take the last one or two posts down from the portal alone (decided 2026-12-03; a wrong project could remove at most two files this way, and the next good run writes them back).
 - `error: N synced cards would be removed (limit 2)`: the cards are refused; exit 1. Only `allow_shrink` accepts it. The same line with `news posts` refuses the news.
 
-A refused kind writes nothing. The other kind is carried out: the job commits and deploys it, and the `flag-skipped` job then turns the run red ("kind(s) of document refused by a guard").
+- `notice: Fetched N answer(s) about publications: ...` or `..., no changes`, `warning: Skipped answer about a publication <id>: <reason>`, and `error: N answers about publications would be dropped (limit 2)` (or `Firestore returned 0 answers about publications while the file holds N`): the same three for the answers.
+- From the step that carries the answers out: `notice: Answers about publications carried out: ...` or `No answer about publications to carry out (N waiting)`; `warning: A DOI an admin added could not be looked up, a source did not answer` (nothing recorded, asked again next hour); `error: Answers about publications not carried out` (the list file could not be read: nothing of the publications was written, the rest of the sync is committed, and the run is red).
+
+A refused kind writes nothing. The other kinds are carried out: the job commits and deploys them, and the `flag-skipped` job then turns the run red ("kind(s) of document refused by a guard").
 
 ## When a run is red
 

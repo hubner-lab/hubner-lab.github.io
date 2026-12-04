@@ -1,15 +1,17 @@
 name: Sync team cards from the members portal
 
 # Copies what the members portal published into the repository: team cards,
-# news posts and the shared facts. Every hour, and by hand (see docs/members-sync.md). A scheduled
-# run has no inputs: it writes, and it never accepts a shrink.
+# news posts, the shared facts, the page texts and the answers about
+# publications, and carries those answers out. Every hour, and by hand (see
+# docs/members-sync.md). A scheduled run has no inputs: it writes, and it
+# never accepts a shrink.
 on:
   schedule:
     - cron: '17 * * * *'
   workflow_dispatch:
     inputs:
       dry_run:      { description: 'Report only, write nothing', type: boolean, default: false }
-      allow_shrink: { description: 'Accept removal of more than 2 cards or news posts, or of the last one', type: boolean, default: false }
+      allow_shrink: { description: 'Accept removal of more than 2 cards, news posts or answers about publications, or of the last card', type: boolean, default: false }
       check:        { description: 'Build and test even when nothing changed', type: boolean, default: false }
 
 permissions:
@@ -25,6 +27,7 @@ jobs:
       changed: ${{ steps.commit.outputs.changed }}
       skipped: ${{ steps.sync.outputs.skipped }}
       refused: ${{ steps.sync.outputs.refused }}
+      answers_failed: ${{ steps.answers.outputs.failed }}
     steps:
       - uses: actions/checkout@v7
         with: { ref: main }
@@ -38,11 +41,25 @@ jobs:
           [ "$ALLOW_SHRINK" = "true" ] && args+=(--allow-shrink)
           python3 scripts/members_sync.py "${args[@]}" || {
             code=$?
-            # A guard refused one kind (cards or news) and the other was carried
-            # out in full: go on and commit it; the last job turns the run red.
+            # A guard refused one kind (cards, news or answers) and the others were
+            # carried out in full: go on and commit them; the last job turns the run red.
             # Any other failure (Firestore unreachable, a crash) stops here.
             grep -qx 'refused=[1-9][0-9]*' "$GITHUB_OUTPUT" || exit "$code"
           }
+      # The answers about publications that the sync just wrote into
+      # src/data/publications-decisions.json are carried out: a waiting paper an
+      # admin called ours goes onto the list, one called not ours leaves the
+      # waiting file, an added DOI is looked up (scripts/publications.py; the
+      # daily refresh of the list is publications.yml). It asks no source unless
+      # a DOI was added. A failure here does not hold back what the sync wrote:
+      # the job goes on, and the last job turns the run red.
+      - id: answers
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          args=(--apply-only)
+          [ "$DRY_RUN" = "true" ] && args+=(--dry-run)
+          python3 scripts/publications.py "${args[@]}" || echo "failed=true" >> "$GITHUB_OUTPUT"
       - id: stage
         if: ${{ inputs.dry_run != true }}
         run: |
@@ -50,6 +67,11 @@ jobs:
           # does not exist until the first card with a photo has been synced.
           mkdir -p src/content/team src/assets/team src/content/news src/data/site
           git add --all -- src/content/team src/assets/team src/content/news src/data/site
+          # The answers, and what carrying them out changed: the list, the papers
+          # that wait, and the day each paper was first seen.
+          for f in src/data/publications-decisions.json src/data/publications.json src/data/publications-pending.json src/data/publications-seen.json; do
+            if [ -e "$f" ]; then git add -- "$f"; fi
+          done
           if git diff --cached --quiet; then echo "staged=false" >> "$GITHUB_OUTPUT"; else echo "staged=true" >> "$GITHUB_OUTPUT"; fi
 
       # The check before the commit: what the portal sent must build and pass
@@ -86,18 +108,21 @@ jobs:
     uses: ./.github/workflows/deploy.yml
     with: { ref: main }
 
-  # The sync job stays green when one document was skipped or one kind was
-  # refused, so that the rest is committed and deployed; this job makes the run
-  # red, so that it gets looked at.
+  # The sync job stays green when one document was skipped, one kind was
+  # refused or the answers about publications could not be carried out, so that
+  # the rest is committed and deployed; this job makes the run red, so that it
+  # gets looked at.
   flag-skipped:
     needs: [sync, deploy]
-    if: ${{ always() && needs.sync.result == 'success' && ((needs.sync.outputs.skipped != '' && needs.sync.outputs.skipped != '0') || (needs.sync.outputs.refused != '' && needs.sync.outputs.refused != '0')) }}
+    if: ${{ always() && needs.sync.result == 'success' && ((needs.sync.outputs.skipped != '' && needs.sync.outputs.skipped != '0') || (needs.sync.outputs.refused != '' && needs.sync.outputs.refused != '0') || needs.sync.outputs.answers_failed == 'true') }}
     runs-on: ubuntu-latest
     env:
       SKIPPED: ${{ needs.sync.outputs.skipped }}
       REFUSED: ${{ needs.sync.outputs.refused }}
+      ANSWERS_FAILED: ${{ needs.sync.outputs.answers_failed }}
     steps:
       - run: |
           [ "${SKIPPED:-0}" = "0" ] || echo "::error::$SKIPPED document(s) skipped as invalid; see the sync job summary"
           [ "${REFUSED:-0}" = "0" ] || echo "::error::$REFUSED kind(s) of document refused by a guard, nothing of that kind was written; see the sync job summary"
+          [ "$ANSWERS_FAILED" != "true" ] || echo "::error::the answers about publications could not be carried out; see the sync job summary"
           exit 1

@@ -3,8 +3,10 @@
 Copy what the members portal published from Firestore into the repo: approved
 member cards (`published`) become src/content/team/<slug>.md and
 src/assets/team/<slug>.jpg; news posts (`news_published`) become
-src/content/news/<slug>.md (scripts/sync_news.py); the shared facts
-(`site/facts`) become src/data/site/facts.json (scripts/sync_site.py).
+src/content/news/<slug>.md (scripts/sync_news.py); the shared facts and the
+page texts (`site/facts`, `site/texts`) become src/data/site/*.json
+(scripts/sync_site.py); the answers about publications (`pub_decisions`)
+become src/data/publications-decisions.json (scripts/sync_pubs.py).
 
 Run by .github/workflows/members-sync.yml (every hour, and by hand). The site itself
 never reads Firebase; this job is the only bridge, so git stays the published
@@ -30,6 +32,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import sync_news  # noqa: E402
+import sync_pubs  # noqa: E402
 import sync_site  # noqa: E402
 from portal_rest import (  # noqa: E402,F401  (re-exported: the tests and the docs name them here)
     DEFAULT_BASE_URL, HEX16_RE, MAX_PAGES, PAGE_SIZE, RETRY_DELAY, TIMEOUT, TRIES, USER_AGENT,
@@ -430,7 +433,7 @@ def main(argv=None):
     ap.add_argument("--dry-run", action="store_true", help="report what would change, write nothing")
     ap.add_argument("--fixture", metavar="DIR", help="read saved REST responses from DIR instead of the network")
     ap.add_argument("--base-url", default=DEFAULT_BASE_URL, help="replace the Firestore host (e.g. the emulator)")
-    ap.add_argument("--allow-shrink", action="store_true", help=f"accept the removal of more than {MAX_REMOVALS} cards or news posts, or of the last one")
+    ap.add_argument("--allow-shrink", action="store_true", help=f"accept the removal of more than {MAX_REMOVALS} cards, news posts or answers about publications, or of the last card")
     ap.add_argument("--repo", default=str(Path(__file__).resolve().parent.parent), help="repo root (default: the repo this script sits in)")
     args = ap.parse_args(argv)
 
@@ -453,6 +456,7 @@ def main(argv=None):
         card_docs = source.list("published")
         # A set of saved responses covers the kinds it holds; the network has them all.
         news_docs = source.list("news_published") if source.has("news_published") else None
+        decision_docs = source.list("pub_decisions") if source.has("pub_decisions") else None
         # A site document that was never saved does not exist: that is no failure.
         site_docs = {}
         for name in sync_site.KINDS:
@@ -464,6 +468,8 @@ def main(argv=None):
         if news_docs is not None:
             plans.append(sync_news.plan(news_docs, sync_news.NewsTree(repo), args.allow_shrink))
         plans.append(sync_site.plan(site_docs, repo))
+        if decision_docs is not None:
+            plans.append(sync_pubs.plan(decision_docs, repo, args.allow_shrink))
     except FetchError as e:
         annotate("error", f"Members sync failed: {e}")
         return 1

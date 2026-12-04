@@ -241,6 +241,8 @@ class TestRun(Base):
                 name = url.path[len(prefix):] + (".json" if token is None else f".{token}.json")
                 f = fix / name
                 code, body = (200, f.read_bytes()) if url.path.startswith(prefix) and f.is_file() else (404, b"{}")
+                if url.path == prefix + "pub_decisions":
+                    code, body = 200, b"{}"  # a collection without documents, as Firestore lists it
                 self.send_response(code)
                 self.send_header("Content-Type", "application/json")
                 self.end_headers()

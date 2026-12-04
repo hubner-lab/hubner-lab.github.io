@@ -2,20 +2,26 @@
 // the news posts, and the two lists made of both. This file needs Astro, for the content
 // collections; the work itself is in publications.ts and feed.ts, which do not.
 import { getCollection } from 'astro:content';
+import decisions from '../data/publications-decisions.json';
 import records from '../data/publications.json';
 import seen from '../data/publications-seen.json';
 import { site } from '../site.config';
 import { buildFeed, latest, type DatedItem, type FeedItem, type NewsPost } from './feed';
-import { labMatcher, toPaper, type Paper } from './publications';
+import { labMatcher, toPaper, visibleRecords, type Paper } from './publications';
+
+/** The test for "this author is a lab member": anyone on the Team page, current or former, plus the names the config adds. */
+export async function loadLabMatcher(): Promise<(author: string) => boolean> {
+  const team = await getCollection('team');
+  return labMatcher([...team.map((member) => member.data.name), ...site.labAuthors, ...site.pi.spellings]);
+}
 
 /**
- * Every paper of src/data/publications.json, in the order of the file. A lab member is anyone
- * on the Team page, current or former, plus the names the config adds.
+ * The papers the pages show, in the order of src/data/publications.json: every record but those
+ * an admin hid in the Site tab of /members (src/data/publications-decisions.json).
  */
 export async function loadPapers(): Promise<Paper[]> {
-  const team = await getCollection('team');
-  const isLab = labMatcher([...team.map((member) => member.data.name), ...site.labAuthors, ...site.pi.spellings]);
-  return records.map((record) => toPaper(record, isLab));
+  const isLab = await loadLabMatcher();
+  return visibleRecords(records, decisions).map((record) => toPaper(record, isLab));
 }
 
 /** Every news post of src/content/news. */

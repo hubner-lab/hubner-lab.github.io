@@ -10,8 +10,9 @@ import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import {
-  authorPieces, authorsText, citationsLabel, doiFromUrl, foldAuthors, foldLine, foldText, groupByYear, isPreprint,
-  labMatcher, matchesTerms, nameKey, paperLink, searchFold, searchTerms, splitAuthors, toPaper, totals, yearCounts,
+  authorPieces, authorsText, citationsLabel, decisionsOf, doiFromUrl, foldAuthors, foldLine, foldText, groupByYear, isPreprint,
+  labMatcher, matchesTerms, nameKey, paperLink, pendingOf, searchFold, searchTerms, splitAuthors, titleKey, toPaper, totals,
+  visibleRecords, yearCounts,
 } from '../../src/lib/publications.ts';
 import { defaults, site } from '../../src/site.config.ts';
 
@@ -193,8 +194,50 @@ test('doiFromUrl: no DOI is better than a wrong one', () => {
     'https://academic.oup.com/genetics/article/doi/10.1093/genetics/123456',
     // characters a link would have to escape
     'https://example.org/doi/10.1002/(SICI)1097-0010(199601)70:1%3C1::AID-JSFA451%3E3.0.CO;2-B',
+    // the prefix kept for examples: CABI's library numbers its records under it, and doi.org knows none of them
+    'https://www.cabidigitallibrary.org/doi/10.5555/20153085533',
+    'https://www.cabidigitallibrary.org/doi/full/10.5555/20153085533',
   ];
   for (const url of none) assert.equal(doiFromUrl(url), null, url);
+  // such a record keeps the link it has
+  assert.deepEqual(paperLink('https://www.cabidigitallibrary.org/doi/10.5555/20153085533'),
+    { href: 'https://www.cabidigitallibrary.org/doi/10.5555/20153085533', doi: null });
+});
+
+test('titleKey: the key that scripts/publications.py gives, on every example the two share', () => {
+  const pairs = JSON.parse(readFileSync(here('../publications/fixtures/keys.json'), 'utf8'));
+  assert.ok(pairs.length >= 5, 'tests/publications/fixtures/keys.json lost its examples');
+  for (const [title, key] of pairs) assert.equal(titleKey(title), key, JSON.stringify(title));
+});
+
+test('decisionsOf: four lists of references, whatever the file holds', () => {
+  const none = { accept: [], reject: [], add: [], hide: [] };
+  for (const bad of [null, undefined, 7, 'text', [], {}, { hide: 't:akey' }, { hide: { 0: 't:akey' } }]) assert.deepEqual(decisionsOf(bad), none, JSON.stringify(bad));
+  assert.deepEqual(decisionsOf({ v: 1, accept: ['oa:W1'], reject: [], add: ['doi:10.1/x', 7, null], hide: ['t:akey'], more: ['x'] }),
+    { accept: ['oa:W1'], reject: [], add: ['doi:10.1/x'], hide: ['t:akey'] });
+});
+
+test('visibleRecords: a paper an admin hid is left out, by the key of its title, and nothing else is', () => {
+  const records = [{ title: 'Hybridization and extinction' }, { title: 'A second paper' }, { title: 'HYBRIDIZATION  and  Extinction!' }];
+  assert.equal(visibleRecords(records, { hide: [] }), records, 'nothing is not shown: the list itself');
+  assert.deepEqual(visibleRecords(records, { hide: ['t:hybridizationandextinction'] }), [{ title: 'A second paper' }], 'every record with that key goes');
+  assert.deepEqual(visibleRecords(records, { hide: ['t:asecondpaper', 't:notonthelist'] }).length, 2);
+  // the other kinds of answer, and a reference of another kind, leave the list alone
+  assert.equal(visibleRecords(records, { accept: ['t:asecondpaper'], reject: ['t:asecondpaper'], add: ['t:asecondpaper'], hide: ['doi:10.1/x', 'asecondpaper'] }).length, 3);
+  for (const bad of [null, 7, 'text', [], { hide: 't:asecondpaper' }]) assert.equal(visibleRecords(records, bad).length, 3, JSON.stringify(bad));
+  assert.equal(records.length, 3, 'the list it was given changed');
+});
+
+test('pendingOf: the papers that wait and the DOIs that were not found, whatever the file holds', () => {
+  const paper = { ref: 'oa:W1', year: 2014, title: 'A waiting paper', authors: 'Ann Smith and Bo Li', venue: '', url: 'https://example.org/a', citations: 1, openalex: 'W1', reason: 'why' };
+  const read = pendingOf({ v: 1, papers: [paper, { ref: 'oa:W2' }, 'text', { ...paper, year: '2014' }, { ...paper, ref: 'oa:W3', authors: 7, reason: null }],
+    unresolved: [{ doi: '10.1/x', reason: 'not found' }, { doi: '10.1/y' }, 7] });
+  assert.deepEqual(read.papers, [
+    { ref: 'oa:W1', year: 2014, title: 'A waiting paper', authors: 'Ann Smith and Bo Li', venue: '', url: 'https://example.org/a', reason: 'why' },
+    { ref: 'oa:W3', year: 2014, title: 'A waiting paper', authors: '', venue: '', url: 'https://example.org/a', reason: '' },
+  ]);
+  assert.deepEqual(read.unresolved, [{ doi: '10.1/x', reason: 'not found' }]);
+  for (const bad of [null, 7, 'text', [], {}, { papers: 7, unresolved: {} }]) assert.deepEqual(pendingOf(bad), { papers: [], unresolved: [] }, JSON.stringify(bad));
 });
 
 test('paperLink: a DOI the record stores wins over the link, and stands in for a missing link', () => {
@@ -300,7 +343,10 @@ test('search: accents, case, dashes and apostrophes do not matter; every word mu
 
 // ------------------------------------------------------------------------------ 2. the real data
 
-const records = JSON.parse(readFileSync(here('../../src/data/publications.json'), 'utf8'));
+// The page shows the records of the list but those an admin hid in the Site tab of /members.
+const allRecords = JSON.parse(readFileSync(here('../../src/data/publications.json'), 'utf8'));
+const decisions = JSON.parse(readFileSync(here('../../src/data/publications-decisions.json'), 'utf8'));
+const records = visibleRecords(allRecords, decisions);
 const teamDir = here('../../src/content/team/');
 const teamNames = readdirSync(teamDir).filter((f) => f.endsWith('.md')).map((f) => {
   const name = /^name:\s*(.+?)\s*$/m.exec(readFileSync(path.join(teamDir, f), 'utf8'))?.[1];
@@ -309,6 +355,20 @@ const teamNames = readdirSync(teamDir).filter((f) => f.endsWith('.md')).map((f) 
 });
 const isLab = labMatcher([...teamNames, ...site.labAuthors, ...site.pi.spellings]);
 const papers = records.map((r) => toPaper(r, isLab));
+
+test('data: the answers file is four sorted lists of references, as the sync job writes it', (t) => {
+  assert.deepEqual(Object.keys(decisions), ['accept', 'add', 'hide', 'reject', 'v'], 'publications-decisions.json: other keys, or another order');
+  assert.equal(decisions.v, 1);
+  const shape = { accept: /^(doi:10\.\d{4,9}\/\S+|oa:W\d{1,15})$/, reject: /^(doi:10\.\d{4,9}\/\S+|oa:W\d{1,15})$/, add: /^doi:10\.\d{4,9}\/\S+$/, hide: /^t:[a-z0-9]{1,300}$/ };
+  for (const [kind, pattern] of Object.entries(shape)) {
+    assert.ok(Array.isArray(decisions[kind]), `${kind} is not a list`);
+    for (const ref of decisions[kind]) assert.match(ref, pattern, `${kind}: ${JSON.stringify(ref)}`);
+    assert.deepEqual(decisions[kind], [...new Set(decisions[kind])].sort(), `${kind} is not sorted, or names a paper twice`);
+  }
+  assert.ok(records.length > 0, 'every paper of the list is hidden');
+  t.diagnostic(`answers: ${allRecords.length - records.length} of ${allRecords.length} papers not shown; ` +
+    `${decisions.accept.length} ours, ${decisions.reject.length} not ours, ${decisions.add.length} added by DOI`);
+});
 
 test('data: every record becomes a paper with a year, a title and at least one author', () => {
   assert.ok(papers.length > 0, 'publications.json is empty');

@@ -20,6 +20,86 @@ export interface PublicationRecord {
   openalex?: string;
 }
 
+// ---------------------------------------------------------------------------------- the answers of the admins
+
+/**
+ * The key of a paper's title: lower case, with everything but a-z and 0-9 dropped. An answer
+ * that hides a paper names it by this key (`t:<key>`). It gives what `_key` of
+ * scripts/publications.py and `seenKey` of feed.ts give; the three are held to one list of
+ * examples (tests/publications/fixtures/keys.json).
+ */
+export function titleKey(title: string): string {
+  return title.toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+/**
+ * What the admins answered in the Site tab of /members, as the sync job writes it to
+ * src/data/publications-decisions.json: the references of each kind. `accept`, `reject` and
+ * `add` are carried out by scripts/publications.py; `hide` is read here, when the site is built.
+ */
+export interface Decisions {
+  accept: string[];
+  reject: string[];
+  add: string[];
+  hide: string[];
+}
+
+const strings = (value: unknown): string[] => (Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : []);
+
+/** The answers a decisions file holds. Whatever it is, the result is four lists of strings. */
+export function decisionsOf(data: unknown): Decisions {
+  const d = (typeof data === 'object' && data !== null ? data : {}) as Record<string, unknown>;
+  return { accept: strings(d.accept), reject: strings(d.reject), add: strings(d.add), hide: strings(d.hide) };
+}
+
+/**
+ * The records the pages show: all but those an admin chose not to show. A record that is left
+ * out stays in the file, so "show again" brings it back as it was.
+ */
+export function visibleRecords<T extends { title: string }>(records: T[], decisions: unknown): T[] {
+  const out = new Set(decisionsOf(decisions).hide);
+  return out.size === 0 ? records : records.filter((record) => !out.has(`t:${titleKey(record.title)}`));
+}
+
+/** A paper that waits for an admin's "ours" or "not ours" (src/data/publications-pending.json). */
+export interface PendingPaper {
+  /** What an answer names the paper by: "doi:<doi>" or "oa:<OpenAlex id>". */
+  ref: string;
+  year: number;
+  title: string;
+  authors: string;
+  venue: string;
+  url: string;
+  /** Why the publications job did not list it by itself. */
+  reason: string;
+}
+
+/** A DOI an admin added that the job could not turn into a paper. */
+export interface UnresolvedDoi {
+  doi: string;
+  reason: string;
+}
+
+const text = (value: unknown) => (typeof value === 'string' ? value : '');
+
+/** What the waiting file holds. An entry of another shape is left out; a file of another shape holds nothing. */
+export function pendingOf(data: unknown): { papers: PendingPaper[]; unresolved: UnresolvedDoi[] } {
+  const d = (typeof data === 'object' && data !== null ? data : {}) as Record<string, unknown>;
+  const entries = (value: unknown) =>
+    (Array.isArray(value) ? value : []).filter((v): v is Record<string, unknown> => typeof v === 'object' && v !== null);
+  return {
+    papers: entries(d.papers)
+      .filter((p) => typeof p.ref === 'string' && typeof p.title === 'string' && Number.isInteger(p.year))
+      .map((p) => ({
+        ref: p.ref as string, year: p.year as number, title: p.title as string,
+        authors: text(p.authors), venue: text(p.venue), url: text(p.url), reason: text(p.reason),
+      })),
+    unresolved: entries(d.unresolved)
+      .filter((u) => typeof u.doi === 'string' && typeof u.reason === 'string')
+      .map((u) => ({ doi: u.doi as string, reason: u.reason as string })),
+  };
+}
+
 // ---------------------------------------------------------------------------------- names
 
 /** Lower case with the accents off, for comparing: "Hübner" and "Hubner" are one word. */
@@ -163,6 +243,9 @@ export function doiFromUrl(url: string): string | null {
     const found = /(?:^|\/)(10\.\d{4,9})\/(.+)$/.exec(text);
     if (!found) continue;
     const [, registrant = '', rest = ''] = found;
+    // 10.5555 is the prefix kept for examples. CABI's library writes its record numbers under it
+    // (/doi/10.5555/20153085533), and doi.org knows none of them: the stored link is the one that works.
+    if (registrant === '10.5555') continue;
     let suffix = rest.replace(/\/+$/, '');
 
     // What publishers put after the DOI.

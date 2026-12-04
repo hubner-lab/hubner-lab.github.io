@@ -11,7 +11,7 @@ import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { buildFeed, dayDate, formatDay, isDay, latest, seenDay, seenKey } from '../../src/lib/feed.ts';
-import { authorsText, foldLine, labMatcher, toPaper } from '../../src/lib/publications.ts';
+import { authorsText, foldLine, labMatcher, toPaper, visibleRecords } from '../../src/lib/publications.ts';
 import { site } from '../../src/site.config.ts';
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
@@ -180,7 +180,9 @@ const teamNames = readdirSync(teamDir).filter((f) => f.endsWith('.md')).map((f) 
   assert.ok(name, `${f} has no name`);
   return name.replace(/^(['"])(.*)\1$/, '$2');
 });
-const papers = records.map((r) => toPaper(r, labMatcher([...teamNames, ...site.labAuthors, ...site.pi.spellings])));
+// The pages show the papers of the list but those an admin hid in the Site tab of /members.
+const decisions = JSON.parse(readFileSync(here('../../src/data/publications-decisions.json'), 'utf8'));
+const papers = visibleRecords(records, decisions).map((r) => toPaper(r, labMatcher([...teamNames, ...site.labAuthors, ...site.pi.spellings])));
 
 test('data: the dates file maps a key to a day or to null, and no day is in the future', () => {
   assert.ok(seen && typeof seen === 'object' && !Array.isArray(seen), 'publications-seen.json is not a map');
