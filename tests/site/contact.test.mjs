@@ -127,7 +127,8 @@ test('the map has its credit and a link that opens the place', () => {
   assert.equal(about.credit, '© OpenStreetMap contributors');
   const open = all.filter((a) => has(a.tag, 'data-map-open'));
   assert.equal(open.length, 1, 'one link that opens the place');
-  assert.equal(open[0].href, site.map.osmUrl);
+  // the address as a browser reads it: an "&" between two parameters is written escaped in the markup
+  assert.equal(unescape(open[0].href), site.map.osmUrl);
   assert.match(site.map.osmUrl, /^https:\/\/www\.openstreetmap\.org\//, 'the place opens on openstreetmap.org');
   assert.match(open[0].text, /OpenStreetMap/);
 });

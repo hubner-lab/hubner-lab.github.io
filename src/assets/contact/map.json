@@ -1,6 +1,6 @@
 {
-  "lat": 33.1957972,
-  "lon": 35.5757431,
+  "lat": 33.2299892,
+  "lon": 35.5821841,
   "zoom": 15,
   "shown": {
     "width": 600,
@@ -12,17 +12,17 @@
       "scale": 1,
       "width": 600,
       "height": 300,
-      "tiles": "zoom 15, x 19621 to 19623, y 13177 to 13178"
+      "tiles": "zoom 15, x 19621 to 19623, y 13173 to 13174"
     },
     {
       "file": "map-2x.png",
       "scale": 2,
       "width": 1200,
       "height": 600,
-      "tiles": "zoom 16, x 39242 to 39246, y 26354 to 26356"
+      "tiles": "zoom 16, x 39243 to 39247, y 26346 to 26349"
     }
   ],
   "source": "https://tile.openstreetmap.org",
-  "fetched": "2026-11-16",
+  "fetched": "2026-12-04",
   "credit": "© OpenStreetMap contributors"
 }

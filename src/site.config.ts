@@ -126,14 +126,16 @@ export const defaults: SiteConfig = {
 
   labAuthors: [],
 
-  // OpenStreetMap node 4408244054, "Migal Galilee Technological Center", read on 2026-11-15.
-  // Zoom 15 shows the southern industrial zone of the town between road 90 and the fields.
+  // The place the owner named on 2026-12-04 (a Google Maps link to "MIGAL Research Institute
+  // (new building)"): a building on the eastern campus of Tel-Hai, north of Kiryat Shmona.
+  // OpenStreetMap has the campus (way 581401408, "Tel Chai College, Eastern Campus") and no
+  // object for the building, so the link opens openstreetmap.org with a marker on the point.
   map: {
-    lat: 33.1957972,
-    lon: 35.5757431,
+    lat: 33.2299892,
+    lon: 35.5821841,
     zoom: 15,
-    label: 'Migal – Galilee Research Institute, Kiryat Shmona',
-    osmUrl: 'https://www.openstreetmap.org/node/4408244054',
+    label: 'Tel-Hai University, eastern campus, Upper Galilee',
+    osmUrl: 'https://www.openstreetmap.org/?mlat=33.2299892&mlon=35.5821841#map=17/33.2299892/35.5821841',
   },
 
   themeColor: { dark: '#221208', light: '#F7F6F1' },
