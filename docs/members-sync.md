@@ -101,7 +101,7 @@ A refused kind writes nothing. The other kinds are carried out: the job commits 
 
 ## Scheduling
 
-The workflow runs every hour (`schedule: - cron: '17 * * * *'`, since 2026-12-03) and by hand ("Run workflow"). GitHub starts a scheduled run late when it is busy, and pauses the schedule of a repository that had no activity for 60 days: the Actions page then shows a notice with a button to switch it back on.
+The workflow is scheduled every hour (`schedule: - cron: '17 * * * *'`, since 2026-12-03) and runs by hand ("Run workflow"). GitHub starts a scheduled run when it has room, not at the minute: in this repository the four-hour schedule of the old publications job ran about three times a day in November 2026, and in the first thirteen hours after the hourly schedule went onto `main` (2026-12-03 19:46 UTC to 2026-12-04 08:48 UTC) GitHub started no scheduled run at all, of this job or of the daily publications job. Until the schedule is seen to fire, a change saved in the portal reaches the site when somebody starts the job by hand. To see which runs were scheduled: `gh run list --workflow members-sync.yml --event schedule`. GitHub also pauses the schedule of a repository that had no activity for 60 days: the Actions page then shows a notice with a button to switch it back on.
 
 A scheduled run has no inputs: it writes, and it never passes `--allow-shrink`.
 
@@ -110,3 +110,14 @@ A scheduled run has no inputs: it writes, and it never passes `--allow-shrink`.
 When the sync changed a file, the job installs the dependencies, builds the site and runs the Node tests of the README's command block on the result. Only a green check is committed and deployed; a red one leaves `main` and the site as they were, and the run is red. The input `check` of a manual run forces the check even when nothing changed (to see that it still passes on GitHub's machine).
 
 The two matching edits are in place since 2026-11-15: the publications job (`publications.yml`, in the place of the Scholar job since 2026-12) shares the concurrency group `main-writer`, and both bots deploy the tip of `main` (`ref: main`), never a pinned commit, so neither can publish a tree that lacks the other's commit.
+
+## The daily publications job
+
+`publications.yml` runs `scripts/publications.py` once a day (`cron: '41 3 * * *'`) and by hand, with the inputs `dry_run` (report only) and `seed` (the first run of a list: add every new paper, without a first-seen day). It reads the PI's ORCID record and the PI's works in OpenAlex, three requests at most, with a generic client name, no key and no contact address, and both before anything is written.
+
+- A listed paper it can match takes its citation count from OpenAlex and has an empty DOI, OpenAlex id, venue or link filled; its title and authors are never rewritten. A listed preprint becomes its article when the article appears. Nothing else ever leaves the list.
+- A new paper goes onto the list by itself when it is in the ORCID record, when a lab member other than the PI is among its authors, or when an admin answered "ours". Every other new paper goes into `src/data/publications-pending.json` and waits for an answer in the Site tab; so do more than five new papers that arrive in one run.
+- After its merge it carries the answers out as the hourly step does, and asks again for the DOIs an admin added that nobody knew.
+- A source that is down or refuses (403, 429) leaves every file as it is: a warning, a green run. An answer of the wrong shape, an empty one or a count that does not add up: an error, a red run, no file touched.
+- It writes `publications.json`, `publications-pending.json` and `publications-seen.json` (the day each paper was first seen: a paper of this year or the last is news on that day), commits them and deploys. Unlike the hourly job it does not build and test before its commit; a paper the site's tests would refuse is held back by the script itself (`why_not_listable`).
+- Tests: `python3 -m unittest discover -s tests/publications -v`; `tests/publications/fixtures/real/` holds the answers of the two sources as they were on 2026-12-03.

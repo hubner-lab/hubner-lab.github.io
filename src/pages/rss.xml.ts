@@ -1,5 +1,5 @@
 // /rss.xml: the news of the lab for a feed reader. The same list as the News page: the posts,
-// and the papers with the day the Scholar bot first listed them (src/lib/feed.ts).
+// and the papers with the day the publications job first listed them (src/lib/feed.ts).
 import rss, { type RSSFeedItem } from '@astrojs/rss';
 import type { APIContext } from 'astro';
 import { dayDate, type DatedItem } from '../lib/feed';

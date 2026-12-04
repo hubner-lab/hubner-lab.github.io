@@ -1,5 +1,5 @@
 // The news of the lab as one list: the posts in src/content/news, and the papers that the
-// Scholar bot saw arrive (src/data/publications-seen.json holds the day it first listed each
+// publications job saw arrive (src/data/publications-seen.json holds the day it first listed each
 // one). The home page shows the top of the list, the News page all of it, and /rss.xml is the
 // same list for a feed reader.
 // Pure functions. The only import is a type, which is gone before the code runs, so the tests

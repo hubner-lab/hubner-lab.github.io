@@ -1,21 +1,158 @@
-# Content guide for Hübner Lab website
+# Content guide for the Hübner Lab website
 
-This guide covers what you will edit most: news posts, team members, publications, and the facts
-the pages share (contact, affiliations, funders, the "Join us" block).
-No code knowledge required — everything is plain text files.
+Almost everything the site says is edited in the members portal, <https://hubner-lab.github.io/members>,
+with a Google sign-in and no GitHub account. This guide says what is edited where, when a change
+reaches the site, and what still needs the owner of the site. The details of every form are in
+`docs/members-admin.md`.
 
----
+## What is edited where
 
-## Adding a news post
+| What | Where | Who |
+|---|---|---|
+| News posts | portal, "Site" tab, News | an admin |
+| The name of the lab, the menu labels, the PI's name, title and email, the address, the institutes, the funders, the "Join us" band, extra bold author names | portal, "Site" tab, Shared facts | an admin |
+| The texts of the home page and of the Research page | portal, "Site" tab, Page texts | an admin |
+| Publications: papers that wait for "ours / not ours", a paper added by its DOI, a paper that should not be shown | portal, "Site" tab, Publications | an admin |
+| A person's own card on the Team page | portal, "My card" | every lab member, then an admin approves |
+| People who do not keep a card themselves (alumni and others) | portal, "Admin queue", People without an account | an admin |
+| The citation counts and new papers | nobody: a job reads the PI's ORCID record and OpenAlex once a day | |
+| Pictures, the map, the addresses of the pages, the list of admins | files and consoles | the owner of the site (see the end of this guide) |
 
-The usual way is the form: sign in at `/members` as an admin, open the "Site" tab and press
-"New post" (`docs/members-admin.md`, "The Site tab: news"). No file and no GitHub account are
-needed, and the post is on the site within the hour.
+An admin is a person whose address is on the admin list of the portal's database. The owner of
+the site adds one (`docs/members-admin.md`, "Who is an admin").
 
-A post can still be written by hand as a file, which is the only way to a post with headings,
-pictures or tables. Create a file in `src/content/news/` named `YYYY-MM-DD-short-title.md`.
+## When a change reaches the site
 
-**Example:** `src/content/news/2026-09-01-new-paper-barley.md`
+Nothing typed in the portal changes the site at once. A saved form is a document in the portal's
+database; a job on GitHub ("Sync team cards from the members portal") copies it into this
+repository, checks that the site still builds, and publishes the site again.
+
+- The job is scheduled every hour. GitHub starts scheduled jobs when it has room for them, which
+  can be much later than the hour, so "within the hour" is the usual case and not a promise.
+- To publish at once: the admin queue and the News and Publications sections of the "Site" tab
+  have a link ("Publish now", "Update now") that opens the job on GitHub; press **Run workflow**
+  there. One run publishes everything that waits, of every kind. This needs a GitHub account
+  with write access to the repository.
+- The portal says where a change stands ("waiting for the site", "on the site") and warns when
+  something has waited more than 90 minutes.
+- After the job, a browser may show the old page for up to ten minutes: reload with Ctrl+Shift+R.
+
+## News
+
+"Site" tab, **New post**: a title, a day, a one-sentence summary, tags and the text, with a
+preview beside the form.
+
+- **Save draft** keeps the post for the admins. **Save and publish** makes it public. A published
+  post can be changed, unpublished (it stays in the portal) or deleted.
+- The address of a post, `/news/<day>-<title>/`, is set when it is first published and never
+  changes afterwards.
+- The text is plain writing with a few marks: an empty line starts a paragraph, lines that start
+  with `- ` or `1. ` are a list, `**bold**`, `*italics*`, a link as `[words](https://…)` or just
+  the address. Pictures, headings and tables are not possible in the form.
+- The summary is the line under the title in the "Latest" list of the home page, on the News
+  page and in the RSS feed (`/rss.xml`). One sentence under 120 characters reads best.
+
+**New papers appear in the news by themselves.** You do not write a post for a new paper. When
+the publications job lists a paper of this year or the last for the first time, the paper stands
+as "New paper" on the News page, in the "Latest" list and in the feed, with that day. The home
+page shows six rows: the newest posts and new papers together and, while these are fewer than six,
+the most recent of the other papers.
+
+## Team members
+
+Members write their own cards.
+
+1. The member signs in at `/members` with Google, fills in the card (name, position, a short
+   text, interests, links, a photo) and presses **Submit for approval**.
+2. An admin opens the **Admin queue** tab and approves the card, or asks for changes.
+3. The card is on the Team page after the next update of the site.
+
+- **Alumni** is a position like the others: the member, or an admin with "Edit", chooses it in
+  the list "Position". The person then stands in the Alumni group, without a year.
+- **People without an account** (alumni, and anyone who will not keep a card) are kept by an
+  admin in the group of that name in the admin queue: add a person or adopt an existing entry,
+  fill in the record, publish it.
+- The Team page has two groups, Current members and Alumni. A card shows the photo, the name,
+  the position (or a job title of the person's own), the text, the interests, the links and
+  "Since 2023". Whatever is not filled in is left out.
+
+## Publications
+
+The list looks after itself. Once a day a job reads the PI's ORCID record and OpenAlex: it
+updates the citation counts, fills in DOIs, turns a preprint into its article when the article
+appears, and adds new papers. Nothing ever leaves the list by itself.
+
+What the job cannot decide is answered in the "Site" tab, **Publications**:
+
+- **Waiting for an answer**: a new paper that is not in the ORCID record and has no other lab
+  member among its authors. "Ours, add it" puts it onto the list; "Not ours" leaves it out for
+  good.
+- **Add a paper by its DOI**: for a paper the job does not find. Type the DOI or paste its
+  address at doi.org.
+- **Papers on the list**: "Hide" takes a paper off the Publications page, the news and the
+  totals; "Show again" brings it back. Nothing is deleted.
+- **Answers**: what was answered so far; every answer can be taken back.
+
+**Lab members in bold.** In an author list the page prints in bold everyone who is on the Team
+page, current or former. A lab member who is not on the Team page gets bold when the name is
+added under "Lab members not on the Team page" in the Shared facts, spelled as the papers spell
+it.
+
+The most reliable way to get a new paper onto the list without an answer is to add it to the
+PI's ORCID record: the job trusts that record.
+
+## Shared facts
+
+"Site" tab, **Shared facts**: the name of the lab, the title and the description of the site,
+the five menu labels, the PI's name, academic title and email, the postal address and the town,
+the institutes and the funders (a name, a short name, a link), the "Join us" band with its switch,
+heading and text, and the extra names for bold on the Publications page.
+
+- There is no draft. The box "What a save changes on the site" lists every difference against
+  the live site while you type, and **Save and publish** makes it public.
+- The title of the home page must contain the name of the lab. The menu keeps its five addresses;
+  only the words change.
+- Three pictures do not follow a changed name or address by themselves: the moving dot strip of
+  the home page, the picture a shared link shows, and the map of the Contact page. Tell the
+  owner of the site.
+
+## Page texts
+
+"Site" tab, **Page texts**: on the home page the title over the wheat field, the tagline, the
+mission heading and its paragraph; on the Research page the title, the lead, the three questions
+(a title, a text, the species) and the study systems (a common name and a Latin name).
+
+- No draft here either: the form lists what a save changes, and the box "How the texts are set"
+  shows the result.
+- Italics mean the Latin name of a species and nothing else. A name is in italics when it is a
+  species of a question, the Latin name of a study system, or marked in a text with stars
+  (`*Hordeum spontaneum*`); it is then in italics wherever it stands.
+- There are exactly three questions, each with its picture by place, and three to twelve study
+  systems.
+
+## What still needs the owner of the site
+
+These are files of the repository or settings of a console, and need a GitHub account or the
+Firebase console.
+
+| What | Where |
+|---|---|
+| A new admin, or one fewer | the admin list in the Firebase console (`docs/members-admin.md`, "Who is an admin") |
+| The pictures of the Research page | the three files in `src/assets/research/` |
+| The hero video and its poster | `public/botanical/`, `src/assets/hero/` (`README.md`, "Pictures and video made by hand") |
+| The map of the Contact page | `map` in `src/site.config.ts`, then `node scripts/contact-map.mjs` and a commit of the three files it writes |
+| The picture a shared link shows | `public/og.jpg` (`README.md` says how to make it again) |
+| The addresses of the pages, a new page | `nav` in `src/site.config.ts` and the files in `src/pages/` |
+| A news post with headings, pictures or tables | a Markdown file in `src/content/news/` (below) |
+| A new spelling of the PI's name in author lists | `pi.spellings` in `src/site.config.ts`; a paper that needs it waits in the portal with that reason |
+| Taking a paper out of the news while it stays on the list | its day in `src/data/publications-seen.json` replaced by `null` |
+| Removing a paper from the list for good | "Hide" in the portal is the way: a record deleted from `src/data/publications.json` by hand comes back with the next daily refresh when the sources still name the PI as its author |
+| The starting values of the facts and the texts | `src/site.config.ts`, `src/site.texts.ts`: what a form saves is laid over them |
+| A red run of the update job | `docs/members-admin.md`, "When the sync job is red" |
+
+### A news post as a file
+
+Create `src/content/news/YYYY-MM-DD-short-title.md`. The file name is the address of the post.
 
 ```markdown
 ---
@@ -25,218 +162,60 @@ tags: [publication, barley, adaptation]
 summary: One sentence about the post.
 ---
 
-Full text of the post goes here. Standard Markdown works: **bold**, *italic*,
-[links](https://example.com), headings, bullet lists, quotes, tables, etc.
+Full text of the post. Standard Markdown works: **bold**, *italic*,
+[links](https://example.com), headings, bullet lists, quotes, tables.
 ```
 
-- The post gets its own page; the file name is its address (`/news/2026-09-01-new-paper-barley/`).
-- The `summary` is the line under the title in three places: the "Latest" list on the home page,
-  the News page, and the RSS feed (`/rss.xml`). One sentence, under 120 characters, reads best.
-  Without a summary the post is listed by its title alone.
-- The `date` decides the order and is the day the lists show. The `tags` appear as small labels
-  on the post's page.
+A post written this way is listed in the portal under "Written by hand"; "Move into the portal"
+turns it into a post of the form, where headings, pictures and tables would show as the
+characters that were typed.
 
-### New papers appear in the news by themselves
+### A team entry as a file
 
-You do not write a post for a new paper. When the publications job (below) lists a paper for the
-first time, it notes the day in `src/data/publications-seen.json`. From then on the paper stands
-as "New paper" on the News page, in the "Latest" list of the home page and in the RSS feed, with
-that day.
-
-- The home page shows six rows: the newest news posts and new papers together and, while these
-  are fewer than six, the most recent of the other papers.
-- To take a paper out of the news, replace its day in `src/data/publications-seen.json` by `null`.
-  The job never changes an entry that is already in the file. The paper stays on the
-  Publications page.
-
----
-
-## Updating team members
-
-Team members write their own cards in the members portal: <https://hubner-lab.github.io/members>.
-
-1. The member signs in with Google, fills in the card, adds a photo and presses
-   **Submit for approval**.
-2. An admin opens the **Admin queue** tab on the same page and approves the card
-   (`docs/members-admin.md`).
-3. The job "Sync team cards from the members portal" copies the approved card into this repository
-   and the site rebuilds. It runs by itself every hour; **Publish now** in the admin queue opens
-   the job on GitHub for a run at once.
-
-A file in `src/content/team/` with a `uid:` line belongs to the portal. Do not edit it by hand: the
-next sync overwrites the edit. Change the card in the portal instead. The same holds for the photos
-in `src/assets/team/`.
-
-**To mark someone as alumni:** Alumni is a position, like Postdoc or PhD Student. The member (or an
-admin, with "Edit") chooses "Alumni" in the list "Position" of the card. After the next approval the
-person stands in the Alumni group of the page. Nothing is asked about leaving: the card says
-"Alumni" and no year.
-
-### What the Team page shows
-
-Two groups, **Current members** and **Alumni**, each with its count. Both are grids of the same
-card, one per person.
-
-- A card shows the photo, the name, the title, the short text in full, the research interests, the
-  links (Email, ORCID, Google Scholar, GitHub) and "Since 2023" from the year the person joined.
-  Whatever is not filled in is left out. Without a photo the card shows the person's two initials.
-- The title is the name of the person's position: Principal Investigator, Postdoc, PhD Student,
-  Graduate Student, MSc Student, Undergraduate Student, Staff, Visitor or Alumni. A job title of
-  the person's own (`role`), where one is written, is printed in its place.
-- **Current members**: the principal investigator first, then by position.
-- **Alumni**: everyone whose position is Alumni. The card's title reads "Alumni" and the year
-  joined is not printed.
-
-### People who will not use the portal
-
-Alumni, and anyone else who does not keep their own card, are kept by an admin in the portal: the
-group **People without an account** of the **Admin queue** tab. The admin adopts an existing
-hand-written entry or adds a person, fills in the record (the name, the position, which is "Alumni"
-for someone who has left, and a photo if wanted) and publishes it. The record reaches the site
-like a member's card. See "People without an account" in `docs/members-admin.md`.
-
-### Hand-written entries
-
-A file written by hand stays possible, for someone nobody keeps in the portal. A file without `uid:`
-is never touched by the sync, unless a portal card or record with the same file name is published
-later; that card then replaces it.
-
-**Example:** `src/content/team/jane-doe.md`
+A file in `src/content/team/` with a `uid:` line belongs to the portal: do not edit it, the next
+update overwrites it. A file without `uid:` is written by hand and is never touched, unless a
+card or record with the same file name is published later.
 
 ```markdown
 ---
 name: Jane Doe
-group: phd        # the position: pi, postdoc, phd, grad, msc, staff, undergrad, visitor or alumni
-order: 3          # optional: pins the place inside the position (lower = first)
+group: phd        # pi, postdoc, phd, grad, msc, staff, undergrad, visitor or alumni
+order: 3          # optional: the place inside the position (lower = first)
 interests: [wild barley, local adaptation]
 email: jane@example.org
 orcid: 0000-0001-2345-6789
 scholar: GOOGLE_SCHOLAR_ID        # the value after "user=" in the profile link
-github: janedoe                   # the user name
+github: janedoe
 yearJoined: 2023
 photo: ../../assets/team/jane-doe.jpg
 ---
-Short bio paragraph (1–3 sentences). The card shows it in full.
+Short text, one to three sentences.
 ```
 
-Only `name` and `group` are required. The card's title is the name of the position ("PhD Student"
-here). Add `role: Research Programmer` only for a job title the position's name does not say: it is
-printed in place of that name. For someone who has left, set `group: alumni`: the person moves to
-the Alumni group, and the year joined is no longer printed.
+Only `name` and `group` are required. `role: Research Programmer` is for a job title that the
+name of the position does not say. A photo is a square JPG in `src/assets/team/` (the portal makes
+640 x 640 px). A key the site does not know, or a photo file that is missing, stops the build,
+and the previous version of the site stays online until it is fixed.
 
-**To add a photo:** place a square JPG (640×640 px is what the portal produces) in
-`src/assets/team/` and point `photo:` at it as in the example. The old `public/team/` folder is no
-longer read.
+### Publishing a change of a file
 
-A key the site does not know, or a photo file that is missing, stops the build with an error, so a
-typo cannot go live unnoticed. The previous version of the site stays online until it is fixed.
-
----
-
-## Publications
-
-Publications are updated automatically from Google Scholar by a scheduled GitHub Action that runs
-every four hours. Google Scholar turns away about two attempts in three, so a new paper usually
-arrives within a day. You should not need to edit `src/data/publications.json` manually.
-
-If you need to trigger an immediate update:
-1. Go to the repository on GitHub
-2. Click **Actions** → **Update publications from Google Scholar**
-3. Click **Run workflow**
-
-**Lab members in bold.** In an author list the page prints in bold everyone who is on the Team
-page, current or former. An author who was a lab member and is not on the Team page gets bold
-when the name is added to `labAuthors` in `src/site.config.ts`, spelled as the papers spell it:
-
-```ts
-labAuthors: ['Jane Doe'],
-```
-
----
-
-## Facts the pages share
-
-Most of these facts are edited in a form now: sign in at `/members` as an admin, open the "Site"
-tab, "Shared facts" (`docs/members-admin.md`, "The Site tab: shared facts"). What the form saves
-is laid over the values of the file described below, so the file holds the starting values and
-whatever the form does not offer: the address of the site, the map, the colours, the social image.
-
-One file holds what several pages print: `src/site.config.ts`. Change a value there and every
-page follows.
-
-| What | Where in the file | Where it shows |
-|---|---|---|
-| The PI's name, title and email | `pi` | Contact page, footer |
-| The postal address | `address` | Contact page (with a "Copy" button) |
-| The two institutes | `affiliations` | hero of the home page, footer, Contact page |
-| Funders | `funders` | footer, beside the institutes |
-| The "Join us" block | `joinUs` | home page and Contact page |
-| Lab members who are not on the Team page | `labAuthors` | bold names on the Publications page |
-| The place on the map | `map` | Contact page |
-| The pages of the navigation | `nav` | top bar, phone menu, footer |
-
-**To add funders:** fill the list. The footer's column then reads "Affiliations and funding".
-
-```ts
-funders: [
-  { name: 'Example Foundation', url: 'https://example.org' },
-],
-```
-
-**To switch the "Join us" block on:** write the lab's own wording into `title` and `text` (what
-stands there is a draft), then set `enabled: true`. The block appears at the end of the home page
-and of the Contact page. `enabled: false` hides it again.
-
-**To move the map:** change `lat` and `lon` (and `osmUrl`, the link the map opens) under `map`,
-then run `node scripts/contact-map.mjs` and commit the three files it writes into
-`src/assets/contact/`. The map is a picture, so it does not follow the numbers by itself; the
-tests fail until the picture matches.
-
----
-
-## Research and home page texts
-
-These texts are edited in a form now: sign in at `/members` as an admin, open the "Site" tab,
-"Page texts" (`docs/members-admin.md`, "The Site tab: page texts"). The texts the repository
-holds, which the form starts from, are in `src/site.texts.ts`; the page files below hold the
-layout, the pictures and the headings that are not texts of the form.
-
-- **Research page**: the text of the three themes is in `src/pages/research.astro`; their pictures
-  are the three files in `src/assets/research/` (replace a file to change a picture).
-- **Study systems**: the list `systems` at the top of `src/pages/research.astro`. A species is one
-  line with its common name and its Latin name, which the page prints in italics:
-
-  ```ts
-  { name: 'Sunflower', latin: 'Helianthus annuus' },
-  ```
-
-- **Home page**: the title, the line under it and the two buttons are in
-  `src/components/Hero.astro`; the mission paragraph is in `src/pages/index.astro`.
-
----
-
-## Deploying changes
-
-Any change pushed to the `main` branch on GitHub automatically triggers a rebuild and deploy
-to GitHub Pages (usually takes 2–3 minutes). You can push changes directly via the GitHub web
-editor by clicking the pencil icon on any file.
-
----
+A change pushed to the `main` branch on GitHub rebuilds and publishes the site in two to three
+minutes. Two jobs also commit there (the publications job once a day, the update job every
+hour): run `git pull --ff-only` first.
 
 ## File locations at a glance
 
 | What | Where |
 |---|---|
-| News posts | `src/content/news/*.md` |
-| Team members | the members portal; files in `src/content/team/*.md` |
-| Team photos | `src/assets/team/*.jpg` |
-| Portal and sync guides | `docs/members-admin.md`, `docs/members-sync.md` |
-| Publications (auto) | `src/data/publications.json` |
-| The day each paper was first listed (auto) | `src/data/publications-seen.json` |
-| Contact, affiliations, funders, "Join us", lab authors, map point | `src/site.config.ts` |
+| News posts | the portal; files in `src/content/news/*.md` |
+| Team members and their photos | the portal; files in `src/content/team/*.md`, `src/assets/team/*.jpg` |
+| What an admin saved in Shared facts and Page texts | `src/data/site/facts.json`, `src/data/site/texts.json` (written by the update job) |
+| The values those are laid over | `src/site.config.ts`, `src/site.texts.ts` |
+| Publications | `src/data/publications.json` (written by the publications job) |
+| Papers that wait, and DOIs that were not found | `src/data/publications-pending.json` |
+| The answers of the admins about publications | `src/data/publications-decisions.json` (written by the update job) |
+| The day each paper was first listed | `src/data/publications-seen.json` |
 | The map picture | `src/assets/contact/`, drawn by `scripts/contact-map.mjs` |
-| Research text and study systems | `src/pages/research.astro` |
 | Research pictures | `src/assets/research/` |
-| Home page texts | `src/components/Hero.astro`, `src/pages/index.astro` |
-| The picture a shared link shows | `public/og.jpg` (how to remake it: `README.md`) |
-| Filling the first-seen days from history | `scripts/backfill_seen.py` |
+| The picture a shared link shows | `public/og.jpg` |
+| Guides | `docs/members-admin.md` (the portal for admins), `docs/members-sync.md` (the jobs), `README.md` (the code) |

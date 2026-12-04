@@ -1,7 +1,7 @@
 // node --test tests/site/publications.test.mjs   (the last group needs `pnpm build` first)
 // The Publications page in three groups:
 //   1. the library src/lib/publications.ts on small made-up cases;
-//   2. the same library on the real data: the records the Scholar bot wrote, the names on the
+//   2. the same library on the real data: the records the publications job wrote, the names on the
 //      Team page and the spellings in src/site.config.ts;
 //   3. the built page: every paper is in the markup, the controls that need a script are marked.
 import { test } from 'node:test';

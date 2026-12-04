@@ -44,8 +44,8 @@ the build.
 | `src/assets/` | pictures the build resizes and compresses: the hero poster, the research pictures, the contact map, people's photos |
 | `src/members/`, `firebase/` | the members portal (`/members`) and its security rules |
 | `public/` | files served as they are: the hero video, the social image, `robots.txt`, the icons |
-| `scripts/` | the jobs and the tools: `publications.py`, `backfill_seen.py`, `members_sync.py` with its parts `portal_rest.py`, `sync_news.py` and `sync_site.py`, `contact-map.mjs`, `social-image.mjs` |
-| `tests/` | `site/` (the built pages), `team/`, `portal/`, `rules/`, `scholar/`, `sync/`, `shared/` (lists of documents that more than one test reads) |
+| `scripts/` | the jobs and the tools: `publications.py`, `backfill_seen.py`, `members_sync.py` with its parts `portal_rest.py`, `sync_news.py`, `sync_site.py` and `sync_pubs.py`, `contact-map.mjs`, `social-image.mjs` |
+| `tests/` | `site/` (the built pages), `team/`, `portal/`, `rules/`, `publications/`, `sync/`, `shared/` (lists of documents that more than one test reads) |
 | `.github/workflows/` | `deploy.yml` (release), `ci.yml` (build check on other branches), `publications.yml`, `members-sync.yml` |
 | `design/` | sources that the build does not read: the design picker and the social image |
 
@@ -60,7 +60,11 @@ the build.
   in the ORCID record nor written with another lab member waits in
   `src/data/publications-pending.json` for an admin's "ours / not ours". Nothing leaves the list
   by itself. The same job records in `src/data/publications-seen.json` the day it first saw each
-  paper; a paper with such a day appears as "New paper" in the news by itself.
+  paper; a paper with such a day appears as "New paper" in the news by itself. An admin answers
+  in the "Site" tab of `/members` ("ours / not ours", a paper added by its DOI, a paper that is
+  not shown); the answers arrive as `src/data/publications-decisions.json`, the hourly job
+  carries them out (`publications.py --apply-only`), and a hidden paper is left out when the
+  pages are built (`visibleRecords()` in `src/lib/publications.ts`).
 - **People**: the files in `src/content/team/` and the photos in `src/assets/team/`. They are
   written by hand, or copied from the members portal by the job "Sync team cards from the members
   portal" (`scripts/members_sync.py`). The site never reads the portal's database.

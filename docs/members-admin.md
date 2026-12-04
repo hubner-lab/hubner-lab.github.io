@@ -93,7 +93,7 @@ The slug is the card's file name in the repository (`src/content/team/<slug>.md`
 
 Approving a card does not change the site by itself. The job "Sync team cards from the members portal" copies approved cards into the repository and deploys the site.
 
-- The job runs by itself every hour, at about 17 minutes past (GitHub may start it some minutes late). An approved card appears within the hour.
+- The job is scheduled every hour, at 17 minutes past. GitHub starts a scheduled job when it has room, which can be hours later, and in the first night after the schedule was set up (2026-12-03) it started none. So "within the hour", here and in the portal, is the plan and not a promise: when something should be on the site now, start the job by hand as described next.
 - "Publish now" in the queue opens that job on GitHub; press "Run workflow" there to skip the wait. A minute or two later the card is live. This needs write access to the repository.
 - Before it commits, the job builds the site and runs the site's tests on what it fetched. If that fails it commits nothing and the run is red: the site stays as it was.
 - If an approved card has waited more than 90 minutes, the queue shows a warning: open the job and look at its last run.
