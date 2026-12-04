@@ -102,7 +102,7 @@ Approving a card does not change the site by itself. The job "Sync team cards fr
 
 ## The Site tab: news
 
-An admin has a third tab, "Site". Its first section is the news of the lab (more sections follow: shared facts, page texts, publications).
+An admin has a third tab, "Site", with four sections: the news of the lab, the shared facts, the page texts and the publications. The first is the news.
 
 - **New post** opens the form: title, day, summary (the line under the title in the lists and in the feed), tags, and the text. The preview beside the form shows the text as the site will set it.
 - The text is plain writing with a few marks: an empty line starts a new paragraph, a new line inside a paragraph is a line break, a line that starts with `- ` or `1. ` is a list item, `**bold**`, `*italics*`, a link as `[words](https://…)` or just the address (also `mailto:` and a path of this site such as `/team/`). Anything else, a tag or a picture included, is shown as the characters that were typed. A backslash before `*` or `[` writes that character itself. Pictures are not possible.
@@ -135,6 +135,17 @@ The third section of the "Site" tab holds the texts of two pages. Home page: the
 - A heading, the title of a question and a common name are written without italics, so they cannot contain a name that is in italics elsewhere; the form says which one.
 - Every text is one paragraph. The three questions keep their pictures by place: the first card shows the tree, the second the seedling, the third the ears of wheat. The number of questions is three; the study systems are three to twelve, in the order of the form.
 
+## The Site tab: publications
+
+The list of the Publications page looks after itself: once a day a job reads the PI's ORCID record and OpenAlex, updates the citation counts and adds new papers. The fourth section of the "Site" tab is for what the job cannot decide. Every answer is carried out at the next update of the site, within the hour ("Update now" opens the update job on GitHub).
+
+- **Waiting for an answer.** A new paper that is not in the PI's ORCID record and has no other lab member among its authors waits here, with its authors (lab members in bold), the reason and a link. **Ours, add it** puts it onto the list; **Not ours** leaves it out, and the job does not ask about it again. "Not ours" is also the answer for a paper that is on the list already under another title. Until the site has updated, "Take the answer back" undoes the answer.
+- **Add a paper by its DOI.** For a paper the daily refresh does not find. Type the DOI (`10.1111/eva.12367`) or paste its address at doi.org. The update job looks it up and puts the paper onto the list. A DOI nobody knows stays among the answers as "not on the list" with the reason, and the job asks again once a day: take the answer back to stop that.
+- **Papers on the list.** Every paper, with a search box. **Hide** takes a paper off the Publications page, the news rows and the totals. Nothing is deleted: a paper that is not shown stands first in this list, and **Show again** brings it back as it was.
+- **Answers.** What was answered so far, the latest first, each with where it stands and "Take the answer back". Taking "not ours" back brings the paper to the waiting list again with the next daily refresh. Taking "ours" or an added DOI back after the paper went onto the list does not remove the paper: nothing leaves the list by itself, so hide it instead.
+- A paper that was answered "ours" and still waits has a reason that starts with "it cannot go onto the list by itself": its record names no author, or spells the PI's name in a way the site does not know. That one needs the owner of the site.
+- Taking back more than two answers before the site has updated stops the update job, because that is also what a wrong or emptied database looks like. The section says so, and the job then needs one run by hand with `allow_shrink` ticked.
+
 ## A member without a Google account
 
 The portal signs in with Google only (since December 2026; the email-and-password form was removed, and the Email/Password provider is switched off in the Firebase console). Any address can be made a Google account without Gmail, at <https://accounts.google.com/signup> ("Use your existing email"). For a person who will not sign in at all, keep a record: see "People without an account".
@@ -148,12 +159,14 @@ The details are in `docs/members-sync.md`, "When a run is red". In short:
 - **"N synced cards would be removed (limit 2)"**: the same question on a larger scale. Tick `allow_shrink` only when the removals are intended. A record replaced by the member's own card counts as a removal here, although the person stays on the page.
 - **"Members sync failed"**: Firestore could not be reached. Nothing was written; run it again later.
 - **"Skipped site document site/facts"** (or `site/texts`): the saved facts or page texts failed the job's check (the warning says which field). The site keeps what it had; save the form again with the field corrected.
+- **"N answers about publications would be dropped (limit 2)"**: more than two answers were taken back in the Publications section since the last update. If that was intended, run the job by hand with `allow_shrink` ticked; it holds for the cards and the news in that run too, so look at the other messages first.
+- **"Answers about publications not carried out"**: the step that puts accepted papers onto the list failed; the rest was published. Tell the owner of the site.
 - The same three messages exist for news posts ("Skipped news post", "0 published news posts while N synced file(s) exist", "N synced news posts would be removed"). For news the last two only appear when three or more posts would go at once: one or two are removed without a question. A refusal of the news does not hold back the cards, and the other way round: the rest is published, and the run is red so that somebody looks.
 
 A red run never damages the live site: the previous deployment stays in place.
 
 ## What is stored where
 
-- Firebase (Spark plan, free): the working copies of the cards and photos, the published copies, the news posts (a working copy the admins see, and a public copy while the post is published), and the admin list. If the free daily quota is used up, only the portal and the sync pause; the public site is not affected.
+- Firebase (Spark plan, free): the working copies of the cards and photos, the published copies, the news posts (a working copy the admins see, and a public copy while the post is published), the shared facts and the page texts, the answers about publications (public, without the name of who answered), and the admin list. If the free daily quota is used up, only the portal and the sync pause; the public site is not affected.
 - This repository: every published card as a file, and the photos. An approved card is public and stays in the repository's public history even after it is taken down.
 - The security rules are in `firebase/firestore.rules`. The copy in the Firebase console (Firestore, Rules) is the one that is enforced: after changing the file, run its tests and paste it there again. The tests need the Firebase CLI and Java 21: `pnpm --dir tests/rules install`, then `firebase emulators:exec --only firestore --project demo-members "node --test tests/rules"`.

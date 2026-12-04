@@ -5,11 +5,15 @@
 // included. `news_published/<id>` is the public copy the sync job reads; it exists only while the
 // post is published and always carries the slug of its working copy.
 import {
-  Timestamp, collection, doc, getDoc, getDocs, runTransaction, serverTimestamp, setDoc, writeBatch, type Firestore, type Transaction,
+  Timestamp, collection, deleteDoc, doc, getDoc, getDocs, runTransaction, serverTimestamp, setDoc, writeBatch, type Firestore, type Transaction,
 } from 'firebase/firestore/lite';
+// Types only: the publications library itself stays out of the script of /members (see papers.json.ts).
+import type { Decisions, UnresolvedDoi } from '../lib/publications';
 import { checkFacts, checkTexts, FACTS_KEYS, normalizeFacts, normalizeTexts, TEXTS_KEYS, type Facts, type Texts } from '../lib/sitecontent';
 import { contentRev, type Doc } from './adminCards';
-import { isNewsSlug, NEWS_KEYS, type NewsValues } from './siteLimits';
+import {
+  DECISION_KINDS, decisionId, decisionLabel, isDecisionRef, isNewsSlug, NEWS_KEYS, type DecisionKind, type NewsValues,
+} from './siteLimits';
 
 export interface NewsRow {
   id: string;
@@ -237,4 +241,110 @@ export async function saveTexts(db: Firestore, texts: Texts): Promise<string> {
   const rev = await contentRev(content);
   await setDoc(doc(db, 'site/texts'), { ...content, v: 1, rev, updatedAt: serverTimestamp() });
   return rev;
+}
+
+// ---------------------------------------------------------------- answers about publications
+
+/** One answer of an admin, as the database holds it. */
+export interface DecisionRow {
+  id: string;
+  kind: DecisionKind;
+  /** "doi:<doi>", "oa:<OpenAlex id>" or "t:<title key>". */
+  ref: string;
+  /** A label for the people who read the list: the title of the paper, or the DOI that was added. */
+  title: string;
+  decidedAt: Timestamp | null;
+}
+
+/** Every answer in the database, the latest first. A document the tab does not understand is left out. */
+export async function loadDecisions(db: Firestore): Promise<DecisionRow[]> {
+  const snap = await getDocs(collection(db, 'pub_decisions'));
+  const rows: DecisionRow[] = [];
+  for (const d of snap.docs) {
+    const data = d.data() as Doc;
+    const kind = DECISION_KINDS.find((k) => k === data.kind);
+    if (data.v !== 1 || kind === undefined || !isDecisionRef(kind, data.ref)) continue;
+    rows.push({ id: d.id, kind, ref: data.ref, title: str(data.title), decidedAt: data.decidedAt instanceof Timestamp ? data.decidedAt : null });
+  }
+  const ms = (r: DecisionRow) => r.decidedAt?.toMillis() ?? 0;
+  return rows.sort((a, b) => ms(b) - ms(a) || a.ref.localeCompare(b.ref));
+}
+
+/**
+ * Save an answer. It is public at once, and the update job carries it out at its next run.
+ * "Ours" and "not ours" for one paper are one document, so the later answer replaces the earlier.
+ */
+export async function saveDecision(db: Firestore, kind: DecisionKind, ref: string, title: string): Promise<string> {
+  if (!isDecisionRef(kind, ref)) throw new Error('bad-ref');
+  const id = await decisionId(kind, ref);
+  await setDoc(doc(db, `pub_decisions/${id}`), { v: 1, kind, ref, title: decisionLabel(title), decidedAt: serverTimestamp() });
+  return id;
+}
+
+/** Take an answer back. */
+export async function deleteDecision(db: Firestore, id: string) {
+  await deleteDoc(doc(db, `pub_decisions/${id}`));
+}
+
+/** A paper that waits for an answer, as /members/papers.json lists it. */
+export interface WaitingPaper {
+  ref: string;
+  year: number;
+  title: string;
+  authors: Array<{ name: string; lab: boolean }>;
+  venue: string;
+  /** A web address, or "". */
+  url: string;
+  reason: string;
+}
+
+/** A record of the list, as /members/papers.json lists it. */
+export interface ListedPaper {
+  key: string;
+  year: number;
+  title: string;
+  /** The first author, with "et al." when there are more. */
+  who: string;
+  /** Title, authors and year as the search compares them. */
+  find: string;
+  doi: string;
+  openalex: string;
+}
+
+/** What the built site knows about its publications. */
+export interface PapersInfo {
+  waiting: WaitingPaper[];
+  unresolved: UnresolvedDoi[];
+  listed: ListedPaper[];
+  /** The answers the site was built with. */
+  decisions: Decisions;
+}
+
+/** /members/papers.json of the built site. Null when it cannot be read or is not what the tab expects. */
+export async function loadPapersInfo(url: string): Promise<PapersInfo | null> {
+  try {
+    const r = await fetch(url, { cache: 'no-store' });
+    if (!r.ok) return null;
+    const data = (await r.json()) as { waiting?: unknown; unresolved?: unknown; listed?: unknown; decisions?: unknown };
+    if (!Array.isArray(data?.waiting) || !Array.isArray(data.unresolved) || !Array.isArray(data.listed)) return null;
+    const entries = (list: unknown[]) => list.filter((v): v is Record<string, unknown> => typeof v === 'object' && v !== null);
+    const refs = (list: unknown) => (Array.isArray(list) ? list.filter((v): v is string => typeof v === 'string') : []);
+    const answered = (typeof data.decisions === 'object' && data.decisions !== null ? data.decisions : {}) as Record<string, unknown>;
+    return {
+      waiting: entries(data.waiting)
+        .filter((p) => typeof p.ref === 'string' && typeof p.title === 'string' && typeof p.year === 'number')
+        .map((p) => ({
+          ref: p.ref as string, year: p.year as number, title: p.title as string, venue: str(p.venue), reason: str(p.reason),
+          url: /^https?:\/\//.test(str(p.url)) ? str(p.url) : '',
+          authors: entries(Array.isArray(p.authors) ? p.authors : []).map((a) => ({ name: str(a.name), lab: a.lab === true })).filter((a) => a.name !== ''),
+        })),
+      unresolved: entries(data.unresolved).filter((u) => typeof u.doi === 'string').map((u) => ({ doi: u.doi as string, reason: str(u.reason) })),
+      listed: entries(data.listed)
+        .filter((p) => typeof p.key === 'string' && typeof p.title === 'string' && typeof p.year === 'number')
+        .map((p) => ({ key: p.key as string, year: p.year as number, title: p.title as string, who: str(p.who), find: str(p.find), doi: str(p.doi), openalex: str(p.openalex) })),
+      decisions: { accept: refs(answered.accept), reject: refs(answered.reject), add: refs(answered.add), hide: refs(answered.hide) },
+    };
+  } catch {
+    return null;
+  }
 }

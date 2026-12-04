@@ -9,6 +9,9 @@
 // 6. /members/site.json tells the Site tab which news addresses are in use, which posts are
 //    still written by hand (with their text) and which the sync wrote; together they are the
 //    posts of the News page. /members has the Site tab and the element its preview copies.
+// 7. /members/papers.json tells the Site tab which papers wait for an answer, which DOIs were
+//    not found, what the list holds and which answers the site was built with; the Publications
+//    page shows the list without the papers an admin hid.
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -199,6 +202,56 @@ test_site_json: {
   assert.match(m, /<div id="m-prose" hidden><div class="prose"[^>]*><\/div><\/div>/, '/members lost the empty Prose element the news preview copies');
   // The tab is built by the script for an admin: no draft, no form of it is in the page itself.
   assert.ok(!m.includes('m-newsform') && !m.includes('class="m-facts"'), '/members carries a form of the Site tab in its markup');
+}
+
+test_papers_json: {
+  const { searchFold, titleKey } = await import('../../src/lib/publications.ts');
+  const data = (name) => JSON.parse(readFileSync(new URL(`../../src/data/${name}`, import.meta.url), 'utf8'));
+  const papers = JSON.parse(readFileSync(path.join(dist, 'members/papers.json'), 'utf8'));
+  assert.deepEqual(Object.keys(papers).sort(), ['decisions', 'listed', 'unresolved', 'v', 'waiting'], '/members/papers.json: other keys');
+  assert.equal(papers.v, 1);
+
+  // The list: every record of the file, a hidden one included, by the key of its title.
+  const records = data('publications.json');
+  assert.equal(papers.listed.length, records.length, 'papers.json: listed is not every record of the list');
+  papers.listed.forEach((p, i) => {
+    assert.deepEqual(Object.keys(p).sort(), ['doi', 'find', 'key', 'openalex', 'title', 'who', 'year'], `papers.json: listed[${i}] has other keys`);
+    // the text the tab's search box looks in, and the name beside the title
+    assert.equal(p.find, searchFold(`${records[i].title} ${records[i].authors} ${records[i].year}`), `papers.json: the search text of "${p.title}"`);
+    assert.ok(records[i].authors.startsWith(p.who.replace(/ et al\.$/, '')), `papers.json: "${p.who}" is not the first author of "${p.title}"`);
+    assert.equal(p.title, records[i].title);
+    assert.equal(p.key, titleKey(records[i].title), `papers.json: the key of "${p.title}"`);
+    assert.equal(p.year, records[i].year);
+    assert.ok(p.doi === '' || /^10\.\d{4,9}\/\S+$/.test(p.doi), `papers.json: "${p.title}" has a DOI that is none`);
+    assert.equal(p.openalex, records[i].openalex ?? '');
+  });
+
+  // The papers that wait and the DOIs that were not found: those of the waiting file.
+  const pending = data('publications-pending.json');
+  assert.deepEqual(papers.waiting.map((w) => w.ref), pending.papers.map((w) => w.ref), 'papers.json: waiting is not the waiting file');
+  for (const w of papers.waiting) {
+    assert.deepEqual(Object.keys(w).sort(), ['authors', 'reason', 'ref', 'title', 'url', 'venue', 'year'], `papers.json: ${w.ref} has other keys`);
+    assert.match(w.ref, /^(doi:10\.|oa:W)/, `papers.json: ${w.ref} is no reference an answer can name`);
+    assert.ok(typeof w.title === 'string' && w.title !== '' && Number.isInteger(w.year) && typeof w.reason === 'string' && w.reason !== '', `papers.json: ${w.ref} lacks a title, a year or a reason`);
+    assert.ok(w.url === '' || /^https?:\/\//.test(w.url), `papers.json: ${w.ref} has a link that is no web address`);
+    assert.ok(Array.isArray(w.authors) && w.authors.every((a) => typeof a.name === 'string' && a.name !== '' && typeof a.lab === 'boolean'), `papers.json: the authors of ${w.ref}`);
+  }
+  assert.deepEqual(papers.unresolved, pending.unresolved, 'papers.json: unresolved is not that of the waiting file');
+
+  // The answers the site was built with, and what they do to the page.
+  const decisions = data('publications-decisions.json');
+  assert.deepEqual(papers.decisions, { accept: decisions.accept, reject: decisions.reject, add: decisions.add, hide: decisions.hide }, 'papers.json: decisions is not the answers file');
+  const hidden = new Set(decisions.hide);
+  const shown = papers.listed.filter((p) => !hidden.has(`t:${p.key}`)).length;
+  const rows = (html('publications/index.html').match(/<li\b[^>]*\sdata-pub(?=[\s=>])/g) ?? []).length;
+  assert.equal(rows, shown, 'the Publications page does not show the list without the papers an admin hid');
+
+  // The section is built by the script for an admin: nothing of it is in the page itself.
+  const m = html('members/index.html');
+  assert.ok(!m.includes('data-waiting') && !m.includes('data-answer'), '/members carries the Publications section in its markup');
+  // The script of /members shares no file with the script of the Publications page: that page
+  // keeps its script in its own markup and loads none.
+  assert.ok(!/<script[^>]+src=/.test(html('publications/index.html')), 'the Publications page loads a script file: the portal took a module of it into a shared file');
 }
 
 console.log(`portal bundle ok: SDK in ${sdkFiles.length} file(s), all reachable only from /members`);

@@ -289,6 +289,24 @@ const currentYear = new Date().getFullYear();
   @media (min-width: 48rem) { .m-sysrow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; } }
   .m-textpreview { display: flex; flex-direction: column; gap: .6rem; font-size: var(--text-small); color: var(--color-ink); overflow-wrap: anywhere; }
   .m-pvline .m-req { text-transform: uppercase; letter-spacing: .06em; }
+  /* Site tab: the publications. A paper that waits and an answer are boxes; the list is one box of lines that scrolls. */
+  .m-papers .m-flash { margin: .6rem 0 .85rem; max-width: 48rem; }
+  .m-paper { display: flex; flex-direction: column; gap: .45rem; padding: .85rem 1rem; }
+  .m-paper > .m-small { max-width: none; }
+  .m-papertitle { font-weight: 600; color: var(--color-ink); overflow-wrap: anywhere; }
+  .m-doirow { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; max-width: 36rem; margin-bottom: .5rem; }
+  .m-doirow > .m-input { flex: 1 1 14rem; width: auto; }
+  .m-paperlist { list-style: none; margin: .5rem 0 0; padding: 0; max-width: 48rem; max-height: 30rem; overflow-y: auto;
+    border: 1px solid color-mix(in srgb, var(--color-muted) 25%, transparent); border-radius: .75rem; background: var(--color-surface); }
+  .m-paperline { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem 1rem; padding: .6rem 1rem;
+    font-size: var(--text-small); color: var(--color-ink); border-top: 1px solid color-mix(in srgb, var(--color-muted) 18%, transparent); }
+  .m-paperline:first-child { border-top: 0; }
+  .m-paperline[hidden] { display: none; }
+  .m-papername { min-width: 0; overflow-wrap: anywhere; }
+  .m-paperstate { display: block; }
+  .m-paperdo { display: flex; align-items: center; gap: .6rem; flex: 0 0 auto; }
+  .m-paperline > .m-link { flex: 0 0 auto; }
+  @media (max-width: 640px) { .m-paperline { flex-direction: column; } }
   .m-changes { padding: 1rem; border: 1px solid color-mix(in srgb, var(--color-accent) 35%, transparent); border-radius: .75rem; background: var(--color-surface); }
   #m-file, .m-file { max-width: 100%; }
   .m-file { font-size: var(--text-small); }

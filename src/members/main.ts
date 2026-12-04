@@ -241,6 +241,7 @@ function markDirty() {
 const SYNC_URL = `${import.meta.env.BASE_URL}members/synced.json`.replace('//', '/');
 const HANDWRITTEN_URL = `${import.meta.env.BASE_URL}members/handwritten.json`.replace('//', '/');
 const SITE_URL = `${import.meta.env.BASE_URL}members/site.json`.replace('//', '/');
+const PAPERS_URL = `${import.meta.env.BASE_URL}members/papers.json`.replace('//', '/');
 
 async function renderStatus() {
   const box = $('m-status');
@@ -332,7 +333,7 @@ async function setupAdmin(user: User) {
     db: backend!.db, syncedUrl: SYNC_URL, handwrittenUrl: HANDWRITTEN_URL, onError: showError, describe: messageFor,
   });
   siteApi = mountSite($('m-site'), {
-    db: backend!.db, siteUrl: SITE_URL, syncWorkflow: SYNC_WORKFLOW, waitWarnMs: WAIT_WARN_MS, onError: showError, describe: messageFor,
+    db: backend!.db, siteUrl: SITE_URL, papersUrl: PAPERS_URL, syncWorkflow: SYNC_WORKFLOW, waitWarnMs: WAIT_WARN_MS, onError: showError, describe: messageFor,
     prose: $('m-prose')?.firstElementChild ?? null,
   });
   $('m-tabs').removeAttribute('hidden');

@@ -19,6 +19,8 @@ export interface SiteContext {
   db: Firestore;
   /** The address of /members/site.json. */
   siteUrl: string;
+  /** The address of /members/papers.json. */
+  papersUrl: string;
   /** The page of the update job on GitHub. */
   syncWorkflow: string;
   /** How long a published change may wait for the site before the tab warns. */
