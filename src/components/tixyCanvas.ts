@@ -25,6 +25,7 @@ export interface TixyCanvasOptions {
   wordSpeed?: number;    // wordmark time increment (default 0.012)
   ambientSpeed?: number; // (unused)
   cell?: number;         // size of one dot cell in CSS px (default 9)
+  cellWide?: number;     // strip: the cell size in a window of 640px or more (default: `cell`)
   layout?: 'hero' | 'strip';
 }
 
@@ -305,8 +306,12 @@ export function startTixyCanvas(opts: TixyCanvasOptions): () => void {
     canvas,
     wordSpeed = 0.012,
   } = opts;
-  const cell  = opts.cell ?? TARGET_CELL_PX;
+  const baseCell = opts.cell ?? TARGET_CELL_PX;
   const strip = opts.layout === 'strip';
+  // A strip may have larger dots in a wide window; the breakpoint is the one of the page's layout.
+  const wide = strip && opts.cellWide ? window.matchMedia('(width >= 40rem)') : null;
+  const cellNow = () => (wide?.matches ? opts.cellWide! : baseCell);
+  let cell = cellNow();
   const text  = (opts.text ?? 'Hübner Lab').trim();
 
   // Grid caps — prop values become the upper bound; actual live values shrink
@@ -565,8 +570,10 @@ export function startTixyCanvas(opts: TixyCanvasOptions): () => void {
     await document.fonts.load(wordFont(100), text);
     const room = canvas.parentElement?.clientWidth ?? 0;
     if (run !== stripRun || room <= 0) return;
-    const next = stripGeometry(text, cell, maxRows, room);
-    if (wordMasks && next.cols === cols && next.rows === rows) return; // same grid as before
+    const nextCell = cellNow();
+    const next = stripGeometry(text, nextCell, maxRows, room);
+    if (wordMasks && next.cols === cols && next.rows === rows && nextCell === cell) return; // same grid as before
+    cell = nextCell;
     cols = next.cols;
     rows = next.rows;
     canvas.style.width  = `${cols * cell}px`;

@@ -10,6 +10,8 @@ interface Props {
   layout?: 'hero' | 'strip';
   /** The size of one dot cell in px. */
   cell?: number;
+  /** strip: the size of one dot cell in a window of 640px or more, when it differs. */
+  cellWide?: number;
   /** strip: its height in cells. hero: the most rows of the grid. */
   rows?: number;
   /** hero: the most columns of the grid. */
@@ -21,7 +23,7 @@ interface Props {
   [key: `data-${string}`]: unknown;
 }
 
-const { text = 'Hübner Lab', layout = 'hero', cell, rows, cols, wordSpeed = 0.0225, class: className, ...rest } = Astro.props;
+const { text = 'Hübner Lab', layout = 'hero', cell, cellWide, rows, cols, wordSpeed = 0.0225, class: className, ...rest } = Astro.props;
 ---
 
 <canvas
@@ -30,6 +32,7 @@ const { text = 'Hübner Lab', layout = 'hero', cell, rows, cols, wordSpeed = 0.0
   data-tixy-text={text}
   data-tixy-layout={layout}
   data-tixy-cell={cell}
+  data-tixy-cell-wide={cellWide}
   data-tixy-rows={rows}
   data-tixy-cols={cols}
   data-tixy-word-speed={wordSpeed}
@@ -61,6 +64,7 @@ const { text = 'Hübner Lab', layout = 'hero', cell, rows, cols, wordSpeed = 0.0
       text: d.tixyText,
       layout: d.tixyLayout === 'strip' ? 'strip' : 'hero',
       cell: number(d.tixyCell),
+      cellWide: number(d.tixyCellWide),
       rows: number(d.tixyRows),
       cols: number(d.tixyCols),
       wordSpeed: number(d.tixyWordSpeed),

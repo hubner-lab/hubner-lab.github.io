@@ -263,6 +263,24 @@ const wideRule = (selector) => {
   assert.fail(`unbalanced braces after "${selector}" in the block for 640px and up`);
 };
 
+test('hero, from 640px: the name stands half-way between the top edge and the text, and the text keeps its place without it', () => {
+  // Four rows: a fixed one and a free one above the text, the text, a free one below it. The
+  // two free rows are equal, so the text stands half the fixed row below the middle of the
+  // picture, whether the name is drawn or not (without a script it is not).
+  const rows = /grid-template-rows:\s*([^;]+);/.exec(wideRule('.inner'))?.[1].trim();
+  assert.equal(rows, '110px minmax(0, 1fr) auto minmax(28px, 1fr)', 'the four rows of the hero from 640px up');
+  assert.match(wideRule('.inner'), /display:\s*grid/, 'the rows need a grid');
+  assert.match(wideRule('.inner'), /padding-block:\s*0/, 'padding above the rows would push the name off the middle of the space above the text');
+  // the name takes the two rows above the text and stands in their middle; the text is the third row
+  const dots = wideRule('.dots');
+  assert.match(dots, /grid-row:\s*1 \/ 3/, 'the name must span the whole space above the text');
+  assert.match(dots, /align-self:\s*center/, 'the name must stand in the middle of that space');
+  assert.match(dots, /justify-content:\s*center/, 'the name must stand on the centre axis');
+  const margins = /margin-block:\s*([\d.]+)px/.exec(dots)?.[1];
+  assert.ok(Number(margins) >= 16, 'the name needs room above and below, the same on both sides');
+  assert.match(wideRule('.foot'), /grid-row:\s*3/, 'the text block must be the third row, with or without the name');
+});
+
 test('hero, from 640px: the centred block stands on a band of the scrim that is whole under every line', (t) => {
   // the band keeps the least opacity from the first line to the last
   const scrim = wideRule('.foot::before');

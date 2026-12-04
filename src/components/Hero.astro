@@ -4,8 +4,9 @@
 // texts of src/site.texts.ts; a Latin name in the tagline is set in italics.
 //
 // Two arrangements. Under 640px the name stands at the top left and the text block at the bottom
-// left. From 640px up everything is one block on the centre axis, in the middle of the picture,
-// and the field stays clear above and below it.
+// left. From 640px up everything stands on the centre axis: the text block a little below the
+// middle of the picture, and the name, larger there, in the middle of the space between the top
+// edge of the hero and the first line of the text. The field stays clear around both.
 //
 // What loads. The poster image, always. The video only when the visitor allows motion and has
 // not asked to save data: the script below adds its sources and plays it then. The markup holds
@@ -47,7 +48,7 @@ const affiliations = site.affiliations.map((a) => a.name).join(' · ');
 
   <div class="inner wrap">
     <div class="dots" data-js-only>
-      <TixyCanvas text="HÜBNER LAB" layout="strip" cell={4} rows={22} />
+      <TixyCanvas text="HÜBNER LAB" layout="strip" cell={4} cellWide={6} rows={22} />
     </div>
 
     <div class="foot">
@@ -248,23 +249,36 @@ const affiliations = site.affiliations.map((a) => a.name).join(' · ');
     outline-color: var(--color-on-media);
   }
 
-  /* From 640px up: one block on the centre axis, in the middle of the picture: the name in dots,
-     the affiliations, the title in two lines, the tagline, the buttons. The field stays clear
-     above and below the block, so the hero is a little taller. */
+  /* From 640px up: everything on the centre axis: the name in dots, then the affiliations, the
+     title in two lines, the tagline, the buttons. The field stays clear above and below, so the
+     hero is a little taller.
+     Four rows. The text block is the third. The space above it (the first two rows) is 110px
+     more than the space below it (the fourth), so the text stands 55px below the middle of the
+     picture; the name is centred in that upper space, half-way between the top edge and the
+     first line. The rows are there with or without the name, so a page without scripts, which
+     draws no name, has the text in the same place. */
   @media (width >= 40rem) {
     .hero {
       min-height: 690px;
     }
     .inner {
-      justify-content: center;   /* the name and the text together, in the middle */
-      gap: 30px;
+      display: grid;
+      grid-template-rows: 110px minmax(0, 1fr) auto minmax(28px, 1fr);
+      gap: 0;
+      padding-block: 0;
     }
+    /* As wide as the column: the strip takes its room from this box, and stands in its middle. */
     .dots {
+      grid-row: 1 / 3;
+      align-self: center;
       display: flex;
       justify-content: center;
+      min-height: 132px;         /* the height of the strip here: 22 rows of 6px dots */
+      margin-block: 24px;        /* the least room above and below the name */
     }
     .foot {
       --text-col: 46rem;         /* the widest line: the title in two lines */
+      grid-row: 3;
       margin-top: 0;
       align-items: center;
       text-align: center;
