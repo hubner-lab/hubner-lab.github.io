@@ -5,6 +5,7 @@
 - All commits push to that repository: `git push hubnerlab main`
 - A push to `main` triggers the GitHub Actions deploy to the live site (`hubner-lab.github.io`)
 - Two bots also commit to `main` (`publications.yml` once a day, `members-sync.yml` every hour): run `git pull --ff-only hubnerlab main` before committing.
+- **Start the update job without asking (standing yes, 2026-12-04).** Whenever something saved in the members portal has to reach the site (a published post, saved facts or texts, an approved card, an answer about publications), or a new step of the job has to be seen on GitHub, run `gh workflow run members-sync.yml --repo hubner-lab/hubner-lab.github.io --ref main` yourself, wait for the run, and read the bot's commit and the live page. Do not ask first and do not hand the step to me. First read the public documents from outside and say in the report what the run published; a run publishes everything saved since the last one. The yes does not cover `allow_shrink`: that input still asks first.
 
 ## Active Obsidian Project
 - Project: HubnerLabWebSite
