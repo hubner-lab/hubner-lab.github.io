@@ -33,6 +33,8 @@ export interface SiteConfig {
   description: string;
   /** Where the site is served. The same value is `site` in astro.config.mjs. */
   url: string;
+  /** The lab's GitHub page: the button in the header (src/components/Nav.astro). */
+  github: string;
   /** The lab's time zone: the dates the site prints are days there, not on the build machine. */
   timeZone: string;
   /** The pages in the navigation, in order. Built paths end with a slash. */
@@ -87,6 +89,7 @@ export const defaults: SiteConfig = {
   title: 'Hübner Lab | Evolutionary and landscape genomics',
   description: 'Hübner Lab — evolutionary and landscape genomics at Tel-Hai College and Migal.',
   url: 'https://hubner-lab.github.io',
+  github: 'https://github.com/hubner-lab',
   timeZone: 'Asia/Jerusalem',
 
   nav: [
