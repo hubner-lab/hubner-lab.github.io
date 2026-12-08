@@ -145,7 +145,7 @@
     "authors": "Yang Dong and Shengchang Duan and Qiuju Xia and Zhenchang Liang and Xiao Dong and Kristine Margaryan and Mirza Musayev and Svitlana Goryslavets and Goran Zdunić and Pierre-François Bert and Thierry Lacombe and Erika Maul and Peter Nick and Kakha Bitskinashvili and György Dénes Bisztray and Elyashiv Drori and Gabriella De Lorenzis and Jorge Cunha and Carmen Florentina Popescu and Rosa Arroyo-Garcia and Claire Arnold and Ali Ergül and Yifan Zhu and Chao Ma and Shufen Wang and Siqi Liu and Liu Tang and Chunping Wang and Dawei Li and Yunbing Pan and Jingxian Li and Ling Yang and Xuzhen Li and Guisheng Xiang and Zijiang Yang and Baozheng Chen and Zhanwu Dai and Yi Wang and Arsen Arakelyan and Varis Kuliyev and Gennady Spotar and Nabil Girollet and Serge Delrot and Nathalie Ollat and Patrice This and Cécile Marchal and Gautier Sarah and Valérie Laucou and Roberto Bacilieri and Franco Röckel and Pingyin Guan and Andreas Jung and Michael Riemann and Levan Ujmajuridze and Tekle Zakalashvili and David Maghradze and Maria Höhn and Gizella Jahnke and Erzsébet Kiss and Tamás Deák and Oshrit Rahimi and Sariel Hübner and Fabrizio Grassi and Francesco Mercati and Francesco Sunseri and José Eiras-Dias and Anamaria Mirabela Dumitru and David Carrasco and Alberto Rodriguez-Izquierdo and Gregorio Muñoz and Tamer Uysal and Cengiz Özer and Kemal Kazan and Meilong Xu and Yunyue Wang and Shusheng Zhu and Jiang Lu and Maoxiang Zhao and Lei Wang and Songtao Jiu and Ying Zhang and Lei Sun and Huanming Yang and Ehud Weiss and Shiping Wang and Youyong Zhu and Shaohua Li and Jun Sheng and Wei Chen",
     "venue": "Science",
     "url": "https://www.science.org/doi/abs/10.1126/science.add8655",
-    "citations": 371,
+    "citations": 355,
     "doi": "10.1126/science.add8655",
     "openalex": "W4322764206"
   },
@@ -175,7 +175,7 @@
     "authors": "Valentyna Klymiuk and Teketel Haile and Jennifer Ens and Krystalee Wiebe and Amidou N’Diaye and Andrii Fatiukha and Tamar Krugman and Roi Ben-David and Sariel Hübner and Sylvie Cloutier and Curtis J Pozniak",
     "venue": "Frontiers in Plant Science",
     "url": "https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2023.1145371/full",
-    "citations": 15,
+    "citations": 12,
     "doi": "10.3389/fpls.2023.1145371",
     "openalex": "W4324146529"
   },
@@ -205,7 +205,7 @@
     "authors": "Sariel Hübner",
     "venue": "Current Opinion in Plant Biology",
     "url": "https://www.sciencedirect.com/science/article/pii/S1369526622000243",
-    "citations": 32,
+    "citations": 27,
     "doi": "10.1016/j.pbi.2022.102195",
     "openalex": "W4213364861"
   },
@@ -215,7 +215,7 @@
     "authors": "Aviya Fadida-Myers and Dana Fuerst and Aviv Tzuberi and Shailesh Yadav and Kamal Nashef and Rajib Roychowdhury and Carolina Paola Sansaloni and Sariel Hübner and Roi Ben-David",
     "venue": "Plants",
     "url": "https://www.mdpi.com/2223-7747/11/11/1460",
-    "citations": 16,
+    "citations": 15,
     "doi": "10.3390/plants11111460",
     "openalex": "W4282004104"
   },
@@ -279,7 +279,7 @@
     "authors": "Dana Sisou and Yaakov Tadmor and Dina Plakhine and Hammam Ziadna and Sariel Hübner and Hanan Eizenberg",
     "venue": "Plants",
     "url": "https://www.mdpi.com/2223-7747/10/9/1810",
-    "citations": 36,
+    "citations": 37,
     "doi": "10.3390/plants10091810",
     "openalex": "W3196683356"
   },
@@ -345,7 +345,7 @@
     "authors": "Rajiv Sharma and Salar Shaaf and Kerstin Neumann and Yu Go and Martin Mascher and Michal David and Adnan Al-Yassin and Hakan Özkan and Tom Blake and Sariel Hübner and Nora P Castañeda-Álvarez and Stefania Grando and Salvatore Ceccarelli and Michael Baum and Andreas Graner and George Coupland and Klaus Pillen and Ehud Weiss and Ian J Mackay and Wayne Powell and Benjamin Kilian",
     "venue": "bioRxiv",
     "url": "https://www.biorxiv.org/content/10.1101/2020.07.02.185488.abstract",
-    "citations": 16,
+    "citations": 15,
     "doi": "10.1101/2020.07.02.185488",
     "openalex": "W3038646051"
   },
@@ -363,7 +363,7 @@
     "authors": "Sariel Hübner and Natalia Bercovich and Marco Todesco and Jennifer R Mandel and Jens Odenheimer and Emanuel Ziegler and Joon S Lee and Gregory J Baute and Gregory L Owens and Christopher J Grassa and Daniel P Ebert and Katherine L Ostevik and Brook T Moyers and Sarah Yakimowski and Rishi R Masalia and Lexuan Gao and Irina Ćalić and John E Bowers and Nolan C Kane and Dirk ZH Swanevelder and Timo Kubach and Stephane Muños and Nicolas B Langlade and John M Burke and Loren H Rieseberg",
     "venue": "Nature plants",
     "url": "https://www.nature.com/articles/s41477-018-0329-0",
-    "citations": 326,
+    "citations": 273,
     "doi": "10.1038/s41477-018-0329-0",
     "openalex": "W2905278757"
   },
@@ -373,7 +373,7 @@
     "authors": "Gregory L Owens and Gregory J Baute and Sariel Hubner and Loren H Rieseberg",
     "venue": "Evolutionary Applications",
     "url": "https://onlinelibrary.wiley.com/doi/abs/10.1111/eva.12603",
-    "citations": 34,
+    "citations": 33,
     "doi": "10.1111/eva.12603",
     "openalex": "W2790653149"
   },
@@ -401,7 +401,7 @@
     "authors": "Hélène Badouin and Jérôme Gouzy and Christopher J Grassa and Florent Murat and S Evan Staton and Ludovic Cottret and Christine Lelandais-Brière and Gregory L Owens and Sébastien Carrère and Baptiste Mayjonade and Ludovic Legrand and Navdeep Gill and Nolan C Kane and John E Bowers and Sariel Hubner and Arnaud Bellec and Aurélie Bérard and Helene Berges and Nicolas Blanchet and Marie-Claude Boniface and Dominique Brunel and Olivier Catrice and Nadia Chaidir and Clotilde Claudel and Cecile Donnadieu and Thomas Faraut and Ghislain Fievet and Nicolas Helmstetter and Matthew King and Steven J Knapp and Zhao Lai and Marie-Christine Le Paslier and Yannick Lippi and Lolita Lorenzon and Jennifer R Mandel and Gwenola Marage and Gwenaëlle Marchand and Elodie Marquand and Emmanuelle Bret-Mestries and Evan Morien and Savithri Nambeesan and Thuy Nguyen and Prune Pegot-Espagnet and Nicolas Pouilly and Frances Raftis and Erika Sallet and Thomas Schiex and Justine Thomas and Céline Vandecasteele and Didier Vares and Felicity Vear and Sonia Vautrin and Martin Crespi and Brigitte Mangin and John M Burke and Jerome Salse and Stéphane Muños and Patrick Vincourt and Loren H Rieseberg and Nicolas B Langlade",
     "venue": "Nature",
     "url": "https://www.nature.com/articles/nature22380",
-    "citations": 944,
+    "citations": 847,
     "doi": "10.1038/nature22380",
     "openalex": "W2616265326"
   },
@@ -411,7 +411,7 @@
     "authors": "Marco Todesco and Mariana A Pascual and Gregory L Owens and Katherine L Ostevik and Brook T Moyers and Sariel Hübner and Sylvia M Heredia and Min A Hahn and Celine Caseys and Dan G Bock and Loren H Rieseberg",
     "venue": "Evolutionary Applications",
     "url": "https://onlinelibrary.wiley.com/doi/abs/10.1111/eva.12367",
-    "citations": 981,
+    "citations": 953,
     "doi": "10.1111/eva.12367",
     "openalex": "W2287803853"
   },
@@ -421,7 +421,7 @@
     "authors": "Dan G Bock and Celine Caseys and Roger D Cousens and Min A Hahn and Sylvia M Heredia and Sariel Hübner and Kathryn G Turner and Kenneth D Whitney and Loren H Rieseberg",
     "venue": "Molecular Ecology",
     "url": "https://onlinelibrary.wiley.com/doi/abs/10.1002/9781119072799.ch20",
-    "citations": 515,
+    "citations": 502,
     "doi": "10.1111/mec.13032",
     "openalex": "W2106700562"
   },
@@ -431,7 +431,7 @@
     "authors": "Martin Mascher and Verena J Schuenemann and Uri Davidovich and Nimrod Marom and Axel Himmelbach and Sariel Hübner and Abraham Korol and Michal David and Ella Reiter and Simone Riehl and Mona Schreiber and Samuel H Vohr and Richard E Green and Ian K Dawson and Joanne Russell and Benjamin Kilian and Gary J Muehlbauer and Robbie Waugh and Tzion Fahima and Johannes Krause and Ehud Weiss and Nils Stein",
     "venue": "Nature Genetics",
     "url": "https://www.nature.com/articles/ng.3611",
-    "citations": 192,
+    "citations": 182,
     "doi": "10.1038/ng.3611",
     "openalex": "W2475605691"
   },
@@ -449,7 +449,7 @@
     "authors": "Eduard Fadeev and Fabio De Pascale and Alessandro Vezzi and Sariel Hübner and Dikla Aharonovich and Daniel Sher",
     "venue": "Frontiers in microbiology",
     "url": "https://www.frontiersin.org/journals/microbiology/articles/10.3389/fmicb.2016.00248/full",
-    "citations": 28,
+    "citations": 27,
     "doi": "10.3389/fmicb.2016.00248",
     "openalex": "W2335719645"
   },
@@ -477,7 +477,7 @@
     "authors": "Lidor Shaar-Moshe and Sariel Hübner and Zvi Peleg",
     "venue": "BMC plant biology",
     "url": "https://link.springer.com/article/10.1186/s12870-015-0493-6",
-    "citations": 136,
+    "citations": 111,
     "doi": "10.1186/s12870-015-0493-6",
     "openalex": "W2092775357"
   },
@@ -487,7 +487,7 @@
     "authors": "Sariel Hübner and Abraham B Korol and Karl J Schmid",
     "venue": "BMC plant biology",
     "url": "https://link.springer.com/article/10.1186/s12870-015-0528-z",
-    "citations": 79,
+    "citations": 70,
     "doi": "10.1186/s12870-015-0528-z",
     "openalex": "W1515028586"
   },
