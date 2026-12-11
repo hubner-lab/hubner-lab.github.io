@@ -117,7 +117,7 @@ def plan(docs, repo, allow_shrink):
     # 2. Guards. An empty collection is what a wrong project or an emptied
     # database looks like, and also what taking the last answer back looks
     # like. Up to MAX_REMOVALS answers go without a question, an empty read
-    # included (as for the news posts): an admin must be able to undo an answer
+    # included: an admin must be able to undo an answer
     # from the portal alone, and what a wrong project could do this way is show
     # two hidden papers again until the next good run. More needs --allow-shrink.
     gone = [ident for ident in old_ids if ident not in fetched]

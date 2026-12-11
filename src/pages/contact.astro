@@ -28,9 +28,10 @@ const links = [
   { label: 'Google Scholar', href: `https://scholar.google.com/citations?user=${site.pi.scholar}` },
   ...site.affiliations.flatMap(({ name, url }) => (url ? [{ label: name, href: url }] : [])),
 ];
+const institutes = site.affiliations.map((a) => a.name).join(' and ');
 ---
 
-<Base title="Contact" description={`Contact the ${site.name} at Tel-Hai College and Migal, Israel.`}>
+<Base title="Contact" description={`Contact the ${site.name} at ${institutes}, Israel.`}>
   <div class="wrap">
     <SectionHeader as="h1" eyebrow="Contact" title="Get in touch" class="head reveal" />
 
@@ -111,7 +112,13 @@ const links = [
 
     <p class="sr-only" role="status" data-copy-status></p>
 
-    <JoinUs mail class="join" />
+    <JoinUs class="join" />
+
+    <section class="ibcc" aria-labelledby="ibcc-title" data-ibcc>
+      <h2 id="ibcc-title">IBCC</h2>
+      <p>We are part of IBCC, a collaboration of seven academic, governmental and conservation institutes working to preserve the biodiversity of Israel. It is building an open, cloud-based database of that diversity, from molecules to ecosystems.</p>
+      <p><a href="https://ibcc.co.il/" target="_blank" rel="noopener noreferrer">ibcc.co.il<span class="sr-only"> (opens in a new tab)</span></a></p>
+    </section>
   </div>
 </Base>
 
@@ -120,6 +127,18 @@ const links = [
 </script>
 
 <style>
+  .ibcc {
+    max-width: 43.75rem;
+    margin-top: var(--spacing-section);
+  }
+  .ibcc h2 {
+    font-size: var(--text-h3);
+    margin-bottom: 8px;
+  }
+  .ibcc p {
+    color: var(--color-muted);
+    margin-top: 6px;
+  }
   .head {
     padding-top: var(--spacing-section);
   }

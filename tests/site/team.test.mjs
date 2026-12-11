@@ -140,7 +140,8 @@ test('page: two groups, the members of the lab and the former members, each with
   for (const g of groups) {
     assert.ok(g.people.length > 0, `the group "${g.title}" is empty and should not be on the page`);
     assert.equal(g.count, g.people.length, `"${g.title}" says ${g.count} and lists ${g.people.length}`);
-    assert.ok(g.people.every((p) => p.tag.startsWith('<article')), `"${g.title}": every person is a card`);
+    const tag = g.key === 'alumni' ? '<li' : '<article';
+    assert.ok(g.people.every((p) => p.tag.startsWith(tag)), `"${g.title}": every person is ${g.key === 'alumni' ? 'a name in the list' : 'a card'}`);
   }
   const all = openTags(main, '[a-z0-9]+').filter((m) => has(m[0], 'data-person')).length;
   assert.equal(groups.reduce((n, g) => n + g.people.length, 0), all, 'a person stands outside the two groups');
@@ -162,7 +163,13 @@ test('page: a card shows the fields of its person, and only the ones that are fi
   const want = people();
   const byName = new Map([...want.current, ...want.alumni].map((p) => [p.name, p]));
   let checked = 0, photos = 0;
-  for (const card of groups.flatMap((g) => g.people)) {
+  // The former members are names only: nothing else of theirs is on the page.
+  for (const person of groups.filter((g) => g.key === 'alumni').flatMap((g) => g.people)) {
+    assert.ok(byName.has(person.name), `${person.name} is on the page and in no team file`);
+    assert.equal(text(person.html), person.name, `${person.name}: a former member is the name alone`);
+    checked++;
+  }
+  for (const card of groups.filter((g) => g.key !== 'alumni').flatMap((g) => g.people)) {
     const slot = (name) => hook(card.html, name);
     assert.ok(!/\shidden(?=[\s=>])/.test(card.html), `${card.name}: a slot is hidden on the Team page; an empty slot is left out there`);
     for (const name of ['name', 'role', 'photo']) assert.ok(slot(name), `${card.name}: no data-f="${name}"`);

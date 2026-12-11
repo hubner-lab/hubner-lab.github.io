@@ -109,7 +109,7 @@ function reach(page) {
 const reached = new Map(pages.map((p) => [p, reach(p)]));
 
 test('the build has the public pages', () => {
-  for (const p of ['index.html', 'research/index.html', 'team/index.html', 'publications/index.html', 'news/index.html', 'contact/index.html']) {
+  for (const p of ['index.html', 'research/index.html', 'team/index.html', 'publications/index.html', 'gallery/index.html', 'contact/index.html']) {
     assert.ok(publicPages.includes(p), `dist/${p} is missing`);
   }
 });

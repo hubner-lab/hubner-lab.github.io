@@ -2,8 +2,8 @@
 """
 Copy what the members portal published from Firestore into the repo: approved
 member cards (`published`) become src/content/team/<slug>.md and
-src/assets/team/<slug>.jpg; news posts (`news_published`) become
-src/content/news/<slug>.md (scripts/sync_news.py); the shared facts and the
+src/assets/team/<slug>.jpg; photos of the Gallery (`gallery_published`) become
+src/content/gallery/ and src/assets/gallery/ (scripts/sync_gallery.py); the shared facts and the
 page texts (`site/facts`, `site/texts`) become src/data/site/*.json
 (scripts/sync_site.py); the answers about publications (`pub_decisions`)
 become src/data/publications-decisions.json (scripts/sync_pubs.py).
@@ -31,7 +31,7 @@ from pathlib import Path
 # The parts of the job sit beside this file; a test loads it by its path.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import sync_news  # noqa: E402
+import sync_gallery  # noqa: E402
 import sync_pubs  # noqa: E402
 import sync_site  # noqa: E402
 from portal_rest import (  # noqa: E402,F401  (re-exported: the tests and the docs name them here)
@@ -433,7 +433,7 @@ def main(argv=None):
     ap.add_argument("--dry-run", action="store_true", help="report what would change, write nothing")
     ap.add_argument("--fixture", metavar="DIR", help="read saved REST responses from DIR instead of the network")
     ap.add_argument("--base-url", default=DEFAULT_BASE_URL, help="replace the Firestore host (e.g. the emulator)")
-    ap.add_argument("--allow-shrink", action="store_true", help=f"accept the removal of more than {MAX_REMOVALS} cards, news posts or answers about publications, or of the last card")
+    ap.add_argument("--allow-shrink", action="store_true", help=f"accept the removal of more than {MAX_REMOVALS} cards, gallery photos or answers about publications, or of the last card")
     ap.add_argument("--repo", default=str(Path(__file__).resolve().parent.parent), help="repo root (default: the repo this script sits in)")
     args = ap.parse_args(argv)
 
@@ -455,7 +455,7 @@ def main(argv=None):
         # a failed request ends the run with nothing changed.
         card_docs = source.list("published")
         # A set of saved responses covers the kinds it holds; the network has them all.
-        news_docs = source.list("news_published") if source.has("news_published") else None
+        gallery_docs = source.list("gallery_published") if source.has("gallery_published") else None
         decision_docs = source.list("pub_decisions") if source.has("pub_decisions") else None
         # A site document that was never saved does not exist: that is no failure.
         site_docs = {}
@@ -465,8 +465,8 @@ def main(argv=None):
             except NotFound:
                 site_docs[name] = None
         plans = [plan_cards(card_docs, source, Tree(repo), args.allow_shrink, date.today().year + 1)]
-        if news_docs is not None:
-            plans.append(sync_news.plan(news_docs, sync_news.NewsTree(repo), args.allow_shrink))
+        if gallery_docs is not None:
+            plans.append(sync_gallery.plan(gallery_docs, source, sync_gallery.GalleryTree(repo), args.allow_shrink, jpeg_size))
         plans.append(sync_site.plan(site_docs, repo))
         if decision_docs is not None:
             plans.append(sync_pubs.plan(decision_docs, repo, args.allow_shrink))

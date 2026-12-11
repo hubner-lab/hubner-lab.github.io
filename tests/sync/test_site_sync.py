@@ -59,11 +59,9 @@ class Base(unittest.TestCase):
         (self.repo / "src" / "data").mkdir(parents=True)
         (self.repo / "src" / "data" / "firebase-config.json").write_text('{"projectId": "demo-members"}\n')
         (self.repo / "src" / "content" / "team").mkdir(parents=True)
-        (self.repo / "src" / "content" / "news").mkdir(parents=True)
         self.file = self.repo / "src" / "data" / "site" / "facts.json"
         self.fix = self.root / "fixture"
         mf.build(self.fix, [])
-        mf.build_news(self.fix, [])
         self.facts = mf.base_facts()
         self.texts = None   # no texts document, unless a test saves one
         self.build()
@@ -185,15 +183,13 @@ class TestGuards(Base):
         self.assertIn("::warning::Skipped site document site/facts: title does not contain the name of the lab", out)
         self.assertEqual(self.output("skipped"), 1)   # the workflow turns the run red on this
 
-    def test_an_invalid_document_does_not_stop_the_cards_and_the_news(self):
+    def test_an_invalid_document_does_not_stop_the_cards(self):
         mf.build(self.fix, mf.base_specs())
-        mf.build_news(self.fix, mf.base_news_specs())
         self.build(v=2)
         code, out = self.sync()
         self.assertEqual(code, 0, out)
         self.assertFalse(self.file.exists())
         self.assertIn("4 added", out)
-        self.assertIn("3 added", out)
         self.assertIn("unsupported schema version v", out)
 
     def test_nothing_but_the_one_file_is_touched(self):

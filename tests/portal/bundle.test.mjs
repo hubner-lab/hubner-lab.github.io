@@ -6,9 +6,8 @@
 //    and every photo it names is in the build with the bytes of its source file.
 // 5. src/data/firebase-config.json holds the four public values of the web app and nothing else,
 //    and only /members loads them.
-// 6. /members/site.json tells the Site tab which news addresses are in use, which posts are
-//    still written by hand (with their text) and which the sync wrote; together they are the
-//    posts of the News page. /members has the Site tab and the element its preview copies.
+// 6. /members/site.json tells the Site tab which shared facts and page texts the site shows now.
+//    /members has the Site tab.
 // 7. /members/papers.json tells the Site tab which papers wait for an answer, which DOIs were
 //    not found, what the list holds and which answers the site was built with; the Publications
 //    page shows the list without the papers an admin hid.
@@ -149,31 +148,13 @@ test_config: {
 
 test_site_json: {
   const site = JSON.parse(readFileSync(path.join(dist, 'members/site.json'), 'utf8'));
-  assert.deepEqual(Object.keys(site).sort(), ['facts', 'news', 'texts', 'v'], '/members/site.json: other keys than v, news, facts and texts');
+  assert.deepEqual(Object.keys(site).sort(), ['facts', 'gallery', 'texts', 'v'], '/members/site.json: other keys than v, gallery, facts and texts');
   assert.equal(site.v, 1);
-  const { slugs, handwritten, synced } = site.news;
-  assert.deepEqual(Object.keys(site.news).sort(), ['handwritten', 'slugs', 'synced'], '/members/site.json: news has other keys');
-  assert.ok(Array.isArray(slugs) && Array.isArray(handwritten) && synced && typeof synced === 'object' && !Array.isArray(synced));
-  // The addresses in use are the post pages of the build, no more and no fewer.
-  const built = readdirSync(path.join(dist, 'news'), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort();
-  assert.deepEqual([...slugs].sort(), built, '/members/site.json: news.slugs is not the list of built post pages');
-  for (const post of handwritten) {
-    assert.deepEqual(Object.keys(post).sort(), ['date', 'slug', 'summary', 'tags', 'text', 'title'], `site.json: ${post.slug} has other keys`);
-    assert.ok(slugs.includes(post.slug), `site.json: the hand-written ${post.slug} is not among the addresses`);
-    for (const key of ['title', 'date', 'summary', 'tags', 'text']) assert.equal(typeof post[key], 'string', `site.json: ${post.slug}.${key}`);
-    assert.match(post.date, /^\d{4}-\d{2}-\d{2}$/, `site.json: ${post.slug} has no day`);
-    assert.ok(post.title.trim() !== '' && post.text.trim() !== '', `site.json: ${post.slug} has no title or no text`);
-    // its file has no `post` key: that is what makes it hand-written
-    const file = readFileSync(new URL(`../../src/content/news/${post.slug}.md`, import.meta.url), 'utf8');
-    assert.ok(!/^post:/m.test(file.split('\n---')[0]), `site.json: ${post.slug} is listed as hand-written but its file is a synced one`);
-  }
-  for (const [id, rev] of Object.entries(synced)) {
-    assert.match(id, /^[A-Za-z0-9_-]{1,64}$/, `site.json: bad post id ${JSON.stringify(id)}`);
+  assert.deepEqual(Object.keys(site.gallery), ['synced'], '/members/site.json: gallery has other keys');
+  for (const [id, rev] of Object.entries(site.gallery.synced)) {
+    assert.match(id, /^[A-Za-z0-9_-]{1,64}$/, `site.json: bad photo id ${JSON.stringify(id)}`);
     assert.match(rev, /^[0-9a-f]{16}$/, `site.json: ${id} has no rev`);
   }
-  // Every post is hand-written or synced, never both and never neither.
-  assert.equal(handwritten.length + Object.keys(synced).length, slugs.length, 'site.json: hand-written and synced posts do not add up to the posts of the site');
-
   // The shared facts the pages show now, in the shape of the document the form saves, and the
   // rev of the file they came from: that of src/data/site/facts.json, or "" without one.
   assert.deepEqual(Object.keys(site.facts).sort(), ['live', 'rev'], '/members/site.json: facts has other keys');
@@ -199,9 +180,8 @@ test_site_json: {
   const m = html('members/index.html');
   assert.match(m, /id="m-tab-site"[^>]*>Site</, '/members has no Site tab');
   assert.match(m, /id="m-site" hidden/, '/members has no hidden #m-site for the tab to fill');
-  assert.match(m, /<div id="m-prose" hidden><div class="prose"[^>]*><\/div><\/div>/, '/members lost the empty Prose element the news preview copies');
   // The tab is built by the script for an admin: no draft, no form of it is in the page itself.
-  assert.ok(!m.includes('m-newsform') && !m.includes('class="m-facts"'), '/members carries a form of the Site tab in its markup');
+  assert.ok(!m.includes('class="m-facts"'), '/members carries a form of the Site tab in its markup');
 }
 
 test_papers_json: {

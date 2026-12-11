@@ -1,5 +1,5 @@
 // Run after `pnpm build`: node --test tests/site/contact.test.mjs
-// The built Contact page, and the "Join us" band it shares with the home page:
+// The built Contact page and its "Join Us" button:
 //   1. the facts are those of src/site.config.ts: the PI, the email, the address, the links;
 //   2. the two copy buttons carry exactly the email and the address, and are shown only when a
 //      script can serve them;
@@ -7,7 +7,7 @@
 //      a link that opens the place; the page asks no other site for anything, and has no frame;
 //   4. the picture shows the place of site.config.ts: src/assets/contact/map.json records what
 //      scripts/contact-map.mjs drew, and the pin stands on the centre of the picture;
-//   5. the "Join us" band is on the home page and here exactly when the config switches it on.
+//   5. the "Join Us" button is here, and nowhere else, exactly when the config switches it on.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
@@ -192,31 +192,22 @@ test('the pin stands on the centre of the frame, where the picture keeps the poi
   assert.match(rule('.frame'), /height:\s*var\(--map-height\)/);
 });
 
-// ------------------------------------------------------------------------------ 5. the "Join us" band
+// ------------------------------------------------------------------------------ 5. the "Join Us" button
 
-test('the "Join us" band is on the home and contact pages exactly when the config says so', () => {
+test('the "Join Us" button is on the Contact page, and only there, exactly when the config says so', () => {
   const walk = (dir) =>
     readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
       e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)],
     );
-  const withBand = walk(dist)
+  const withButton = walk(dist)
     .filter((f) => f.endsWith('.html'))
     .filter((f) => /\sdata-join-us(?=[\s=>])/.test(readFileSync(f, 'utf8')))
-    .map((f) => path.relative(dist, f).split(path.sep).join('/'))
-    .sort();
-  if (!site.joinUs.enabled) {
-    assert.deepEqual(withBand, [], 'joinUs.enabled is false and the band is on a page');
-    return;
-  }
-  assert.deepEqual(withBand, ['contact/index.html', 'index.html'], 'the pages that carry the band');
-  assert.ok(site.joinUs.title.trim() && site.joinUs.text.trim(), 'the band is switched on without a title or a text');
-  for (const page of withBand) {
-    const band = /<section\b[^>]*\sdata-join-us\b[^>]*>([\s\S]*?)<\/section>/.exec(readFileSync(path.join(dist, page), 'utf8'))?.[1] ?? '';
-    assert.equal(text(/<h2\b[^>]*>([\s\S]*?)<\/h2>/.exec(band)?.[1] ?? ''), site.joinUs.title, `${page}: the title of the band`);
-    assert.ok(text(band).includes(site.joinUs.text), `${page}: the text of the band`);
-    const [button, ...more] = links(band);
-    assert.ok(button && more.length === 0, `${page}: the band has one button`);
-    // from the home page the button leads to the Contact page; there, it writes to the PI
-    assert.equal(button.href, page === 'index.html' ? '/contact/' : `mailto:${site.pi.email}`, `${page}: where the button leads`);
-  }
+    .map((f) => path.relative(dist, f).split(path.sep).join('/'));
+  assert.deepEqual(withButton, site.joinUs.enabled ? ['contact/index.html'] : [], 'the pages that carry the button');
+  if (!site.joinUs.enabled) return;
+  const part = /<p\b[^>]*\sdata-join-us\b[^>]*>([\s\S]*?)<\/p>/.exec(html)?.[1] ?? '';
+  const [button, ...more] = links(part);
+  assert.ok(button && more.length === 0, 'one button');
+  assert.equal(text(part), site.joinUs.title, 'the words of the button');
+  assert.equal(button.href, `mailto:${site.pi.email}`, 'it writes to the PI');
 });

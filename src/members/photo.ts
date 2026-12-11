@@ -1,6 +1,8 @@
 // Square photo: pan + zoom crop, stepped downscale to 640 x 640, JPEG quality lowered until the
 // result fits. Re-encoding through a canvas also strips EXIF (location, camera, orientation tags).
 
+import { GALLERY_IMAGE, gallerySize } from './siteLimits';
+
 export const PHOTO_SIZE = 640;
 export const PHOTO_MAX_BYTES = 200 * 1024;
 
@@ -204,4 +206,54 @@ export function createCropper(view: HTMLCanvasElement, zoomInput: HTMLInputEleme
       return { bytes, rev, url: URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'image/jpeg' })) };
     },
   };
+}
+
+/** A photo of the Gallery, ready to store: its own shape, within the limits of GALLERY_IMAGE. */
+export interface GalleryPicture {
+  bytes: Uint8Array;
+  rev: string;
+  url: string; // object URL for the preview
+  w: number;
+  h: number;
+}
+
+/**
+ * A picture file made into a Gallery photo: turned as the camera says, brought down to 1600 px
+ * and 300 KB, and drawn anew, which strips the camera data. Throws with a sentence that says
+ * what is wrong.
+ */
+export async function galleryPicture(file: Blob): Promise<GalleryPicture> {
+  let bitmap: ImageBitmap;
+  try {
+    bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  } catch {
+    throw new Error('This file cannot be read as a picture. Use a JPEG or a PNG.');
+  }
+  try {
+    const size = gallerySize(bitmap.width, bitmap.height);
+    if (size === null) {
+      throw new Error(`The picture is ${bitmap.width} x ${bitmap.height} px. It needs at least ${GALLERY_IMAGE.minSide} px on its long side and no side more than twice the other: crop it first.`);
+    }
+    // Quality first, then the size: a very detailed picture is stored a little smaller.
+    for (let scale = 1; scale >= 0.5; scale *= 0.85) {
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(size.w * scale);
+      canvas.height = Math.round(size.h * scale);
+      const ctx = canvas.getContext('2d')!;
+      ctx.fillStyle = '#fff';   // a transparent PNG gets white, not black
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      for (let q = 0.85; q >= 0.5; q -= 0.07) {
+        const blob = await toBlob(canvas, q);
+        if (blob.size <= GALLERY_IMAGE.bytes) {
+          const bytes = new Uint8Array(await blob.arrayBuffer());
+          return { bytes, rev: await revOf(bytes), url: URL.createObjectURL(blob), w: canvas.width, h: canvas.height };
+        }
+      }
+    }
+    throw new Error('The picture is too detailed to fit in 300 KB. Try another one.');
+  } finally {
+    bitmap.close();
+  }
 }

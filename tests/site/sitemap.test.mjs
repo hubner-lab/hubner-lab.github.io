@@ -51,7 +51,7 @@ test('the sitemap lists every page that may be found, by its canonical address, 
     const hidden = /<meta\b[^>]*\bname="robots"[^>]*\bcontent="[^"]*noindex/.test(html);
     return canonical && !hidden ? [canonical] : [];
   });
-  assert.ok(expected.length >= 7, `only ${expected.length} pages of the build may be found: ${expected.join(', ')}`);
+  assert.ok(expected.length >= 6, `only ${expected.length} pages of the build may be found: ${expected.join(', ')}`);
   const got = listed();
   assert.deepEqual([...got].sort(), [...expected].sort());
   assert.equal(new Set(got).size, got.length, 'an address is listed twice');

@@ -1,7 +1,10 @@
 ---
-// The site footer: who to contact, the pages, the institutes (and the funders once the config
-// names any), then a base line with the copyright and the day the site was last built.
+// The site footer: who to contact, the pages, the logos of IBCC and Tel-Hai (and the funders once
+// the config names any), then a base line with the copyright and the day the site was last built.
 import { site } from '../site.config';
+import ibcc from '../assets/logos/ibcc.svg';
+import ibccInk from '../assets/logos/ibcc-ink.svg';
+import telhai from '../assets/logos/telhai.svg';
 
 const strip = (p: string) => p.replace(/^\/+|\/+$/g, '');
 const here = strip(Astro.url.pathname);
@@ -15,7 +18,6 @@ const built = new Date();
 const builtIso = built.toLocaleDateString('en-CA', { timeZone: site.timeZone });
 const builtLabel = built.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: site.timeZone });
 const institutes = site.affiliations.map((a) => a.short ?? a.name).join(' & ');
-const organisations = [...site.affiliations, ...site.funders];
 ---
 
 <footer class="site-footer">
@@ -40,13 +42,33 @@ const organisations = [...site.affiliations, ...site.funders];
         </ul>
       </nav>
 
-      <div>
-        <h2>{site.funders.length > 0 ? 'Affiliations and funding' : 'Affiliations'}</h2>
-        <ul>
-          {organisations.map(({ name, url }) => (
-            <li>{url ? <a href={url} target="_blank" rel="noopener noreferrer">{name}</a> : name}</li>
-          ))}
+      <div class="partners">
+        {/* Logos only, no heading and no names beside them. They are fixed here: the facts
+            of the portal have no field for a picture. */}
+        <ul class="logos" data-logos>
+          <li>
+            <a href="https://ibcc.co.il/" target="_blank" rel="noopener noreferrer">
+              {/* The IBCC lettering is white: the light theme shows a copy lettered in ink. */}
+              <img class="on-dark" src={ibcc.src} alt="IBCC" width="120" height="40" loading="lazy" />
+              <img class="on-light" src={ibccInk.src} alt="IBCC" width="120" height="40" loading="lazy" />
+            </a>
+          </li>
+          <li>
+            <a class="plate" href="https://www.telhai.ac.il/" target="_blank" rel="noopener noreferrer">
+              <img src={telhai.src} alt="Tel-Hai University" width="152" height="40" loading="lazy" />
+            </a>
+          </li>
         </ul>
+        {site.funders.length > 0 && (
+          <>
+            <h2>Funding</h2>
+            <ul>
+              {site.funders.map(({ name, url }) => (
+                <li>{url ? <a href={url} target="_blank" rel="noopener noreferrer">{name}</a> : name}</li>
+              ))}
+            </ul>
+          </>
+        )}
       </div>
     </div>
 
@@ -95,6 +117,36 @@ const organisations = [...site.affiliations, ...site.funders];
   }
   a.email {
     color: var(--color-link);
+  }
+  .logos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 16px;
+  }
+  .logos img {
+    height: 40px;
+    width: auto;
+  }
+  /* The Tel-Hai logo has dark lettering and keeps its own colours: on the dark theme it stands
+     on a light plate. */
+  .plate {
+    display: block;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: #F7F6F1;
+  }
+  .on-light,
+  :global(:root[data-theme="light"]) .on-dark {
+    display: none;
+  }
+  :global(:root[data-theme="light"]) .on-light {
+    display: inline;
+  }
+  :global(:root[data-theme="light"]) .plate {
+    padding: 0;
+    background: none;
   }
   .base {
     display: flex;

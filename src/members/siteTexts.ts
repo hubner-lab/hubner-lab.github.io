@@ -11,7 +11,7 @@ import {
   checkTexts, italicNames, normalizeTexts, TEXTS_MAX, type Question, type StudySystem, type Texts, type TextsErrors, type TextsKey,
 } from '../lib/sitecontent';
 import { button, h } from './dom';
-import type { SiteContext } from './siteNews';
+import type { SiteContext } from './site';
 import { loadSiteInfo, loadTexts, saveTexts, type SiteInfo } from './siteStore';
 
 const LABELS: Record<TextsKey, string> = {

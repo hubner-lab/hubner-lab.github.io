@@ -14,7 +14,7 @@
   "city": "Kiryat Shmona, Israel",
   "description": "Hübner Lab — evolutionary and landscape genomics at Tel-Hai College and Migal.",
   "funders": [],
-  "joinEnabled": false,
+  "joinEnabled": true,
   "joinText": "We welcome enquiries from students and postdocs interested in plant genomics. Write to the PI to start a conversation.",
   "joinTitle": "Join the lab",
   "labAuthors": "",
@@ -23,13 +23,13 @@
     "Research",
     "Team",
     "Publications",
-    "News",
+    "Gallery",
     "Contact"
   ],
   "piEmail": "sariel.hubner@migal.org.il",
   "piName": "Sariel Hübner",
   "piTitle": "Associate Professor",
-  "rev": "9f322da20cd8c0c4",
+  "rev": "ff1046b6b4a07c8a",
   "title": "Hübner Lab | Evolutionary and landscape genomics",
   "v": 1
 }

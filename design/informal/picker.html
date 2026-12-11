@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hübner Lab refresh picker</title>
+<meta name="claude:search" content="A design picker for the Hübner Lab website: variants of page headers, home picture tiles, a photo gallery, a Join Us block, logos and an alumni list, with drafted pictures to keep or redraw. The viewer picks one of each and writes notes.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+/* layout: one column of choices; each choice is a grid of variant cards holding live mock-ups of the site */
+:root { --bg:#f4f3ef; --card:#ffffff; --text:#14181d; --soft:#5a5f66; --rule:#d9d6cd; --mark:#2f6b45;
+  --serif:'Source Serif 4',Georgia,serif; --sans:'Source Sans 3',system-ui,sans-serif; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme:dark; --bg:#14110f; --card:#1d1a17; --text:#ebe7df; --soft:#a8a29a; --rule:#35302a; --mark:#7cc08e; } }
+:root[data-theme="dark"] { color-scheme:dark; --bg:#14110f; --card:#1d1a17; --text:#ebe7df; --soft:#a8a29a; --rule:#35302a; --mark:#7cc08e; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 var(--sans); }
+main { max-width:1180px; margin:0 auto; padding:24px 16px 96px; }
+h1,h2 { font-family:var(--serif); text-wrap:balance; line-height:1.2; }
+h1 { font-size:30px; margin:0 0 8px; }
+h2 { font-size:22px; margin:0 0 4px; }
+.soft { color:var(--soft); max-width:70ch; margin:0 0 12px; }
+.bar { position:sticky; top:0; z-index:5; background:var(--bg); border-bottom:1px solid var(--rule); padding:10px 16px; display:flex; gap:12px; flex-wrap:wrap; align-items:center; justify-content:space-between; }
+button { font:600 14px var(--sans); color:var(--text); background:var(--card); border:1px solid var(--rule); border-radius:999px; padding:6px 14px; cursor:pointer; }
+button[aria-pressed="true"] { background:var(--mark); border-color:var(--mark); color:var(--bg); }
+button:focus-visible, textarea:focus-visible, a:focus-visible { outline:2px solid var(--mark); outline-offset:2px; }
+section.choice { margin-top:44px; border-top:1px solid var(--rule); padding-top:20px; }
+.grid { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr)); }
+.grid.wide { grid-template-columns:1fr; }
+.v { background:var(--card); border:2px solid var(--rule); border-radius:14px; overflow:hidden; display:flex; flex-direction:column; min-width:0; }
+.v.on { border-color:var(--mark); }
+.v header { display:flex; gap:8px; align-items:center; padding:10px 12px; flex-wrap:wrap; }
+.v header b { font-size:15px; }
+.tag { font-size:12px; border:1px solid var(--mark); color:var(--mark); border-radius:999px; padding:0 8px; }
+.v p.why { margin:0; padding:8px 12px; color:var(--soft); font-size:14px; flex:1; }
+.v footer { padding:0 12px 12px; }
+textarea { width:100%; margin-top:12px; font:14px var(--sans); color:var(--text); background:var(--card); border:1px solid var(--rule); border-radius:8px; padding:8px; }
+.rows { display:grid; gap:10px; }
+.row { display:flex; gap:12px; flex-wrap:wrap; align-items:center; background:var(--card); border:1px solid var(--rule); border-radius:12px; padding:10px 12px; }
+.row img { width:220px; max-width:100%; border-radius:8px; display:block; }
+.row .what { flex:1; min-width:200px; }
+.seg { display:flex; gap:6px; flex-wrap:wrap; }
+/* the site, as its own tokens */
+.site { --paper:#221208; --surface:#2E1A0E; --ink:#ECE6DA; --muted:#A99D8B; --link:#7FB0E8; --gold:#D4B05E; --leaf:#6FAE7C; --line:rgba(236,230,218,.16); background:var(--paper); color:var(--ink); padding:16px; min-height:200px; font-size:14px; }
+.site.light { --paper:#F7F6F1; --surface:#FFFFFF; --ink:#0B0F14; --muted:#4A3E2F; --link:#1E5FBF; --gold:#8C6A16; --leaf:#3E6B4A; --line:rgba(11,15,20,.16); }
+.site h3 { font:700 24px/1.15 var(--serif); margin:0 0 6px; text-wrap:balance; }
+.site h4 { font:600 16px/1.2 var(--serif); margin:0; }
+.site .eyebrow { font:700 11px var(--sans); letter-spacing:.12em; text-transform:uppercase; color:var(--gold); margin:0 0 4px; }
+.site p { margin:0 0 8px; }
+.site .m { color:var(--muted); }
+.site img { max-width:100%; display:block; }
+.btn { display:inline-block; background:var(--gold); color:var(--paper); font-weight:700; border-radius:999px; padding:6px 16px; }
+.band img { width:100%; height:120px; object-fit:cover; border-radius:14px; margin-bottom:12px; }
+.over { position:relative; border-radius:14px; overflow:hidden; }
+.over img { width:100%; height:170px; object-fit:cover; }
+.over div { position:absolute; inset:auto 0 0 0; padding:40px 14px 10px; background:linear-gradient(transparent,rgba(20,10,4,.88) 55%); color:#F6F1E6; }
+.over div p { margin:0; }
+.side { display:flex; gap:12px; align-items:center; }
+.side > div { flex:1; }
+.side img { width:42%; aspect-ratio:16/10; object-fit:cover; object-position:right; border-radius:14px; }
+.tiles { display:grid; gap:8px; grid-template-columns:1fr 1fr; }
+.tile { position:relative; border-radius:14px; overflow:hidden; }
+.tile img { width:100%; height:92px; object-fit:cover; }
+.tile span { position:absolute; left:0; right:0; bottom:0; padding:18px 10px 6px; background:linear-gradient(transparent,rgba(20,10,4,.9)); color:#F6F1E6; font:600 15px var(--serif); }
+.strip { display:flex; gap:8px; overflow-x:auto; }
+.strip img { width:150px; height:100px; object-fit:cover; border-radius:10px; flex:none; }
+.mosaic { display:grid; gap:6px; grid-template-columns:2fr 1fr 1fr; grid-auto-rows:76px; }
+.mosaic img { width:100%; height:100%; object-fit:cover; border-radius:10px; }
+.mosaic img:first-child { grid-row:span 2; }
+.even { display:grid; gap:6px; grid-template-columns:repeat(3,1fr); }
+.even img { width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:8px; }
+.masonry { columns:3; column-gap:6px; }
+.masonry img { width:100%; margin-bottom:6px; border-radius:8px; break-inside:avoid; }
+.caps { display:grid; gap:8px; grid-template-columns:1fr 1fr; }
+.caps figure { margin:0; background:var(--surface); border-radius:14px; overflow:hidden; }
+.caps img { width:100%; height:90px; object-fit:cover; }
+.caps figcaption { padding:6px 10px; font-size:13px; }
+.zoom { cursor:zoom-in; padding:0; border:0; background:none; border-radius:8px; }
+dialog { border:0; padding:0; background:#1b0e06; color:#F6F1E6; max-width:min(900px,94vw); border-radius:14px; }
+dialog img { width:100%; display:block; }
+dialog p { margin:0; padding:10px 14px; display:flex; justify-content:space-between; gap:12px; align-items:center; }
+dialog::backdrop { background:rgba(0,0,0,.8); }
+.card { background:var(--surface); border-radius:20px; padding:16px; }
+.panel { display:flex; gap:10px; }
+.panel > div:first-child { flex:1.3; }
+.panel > div:last-child { flex:1; border-left:4px solid var(--leaf); background:var(--surface); border-radius:0 14px 14px 0; padding:12px; }
+.steps { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:8px 0 12px; }
+.steps div { background:var(--surface); border-radius:14px; padding:10px; }
+.steps b { color:var(--gold); font:700 20px var(--serif); display:block; }
+.logos { display:flex; gap:18px; flex-wrap:wrap; align-items:center; }
+.logos img { height:40px; }
+.logos.mono img { filter:brightness(0) invert(1); opacity:.85; }
+.site.light .logos.mono img { filter:brightness(0); }
+.site .logos .on-light, .site.light .logos .on-dark { display:none; }
+.site.light .logos .on-light { display:block; }
+.ph { border:1px dashed var(--muted); border-radius:8px; padding:8px 12px; font-size:12px; color:var(--muted); }
+.foot { border-top:1px solid var(--line); padding-top:12px; display:grid; grid-template-columns:1fr 1fr 1.3fr; gap:12px; font-size:13px; }
+.inline { line-height:2; }
+.cols { columns:3; margin:0; padding:0; list-style:none; }
+.chips { display:flex; flex-wrap:wrap; gap:6px; }
+.chips span { background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:3px 12px; }
+.navbar { display:flex; gap:14px; align-items:center; flex-wrap:wrap; border-bottom:1px solid var(--line); padding-bottom:8px; margin-bottom:12px; }
+.navbar b { font:700 16px var(--serif); margin-right:auto; }
+.navbar span { display:flex; gap:6px; align-items:center; }
+.navbar span img, .sheet div img { width:28px; height:28px; border-radius:50%; object-fit:cover; }
+.sheet { background:var(--surface); border-radius:14px; padding:6px 12px; max-width:260px; }
+.sheet div { display:flex; gap:10px; align-items:center; padding:7px 0; border-bottom:1px solid var(--line); font-weight:600; }
+.sheet div img { width:44px; height:34px; border-radius:8px; }
+.sheet div:last-child { border:0; }
+.cap { font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin:0 0 6px; }
+.tone dt { font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--gold); margin-top:10px; }
+.tone dd { margin:0; }
+@media (max-width:480px) { .side,.panel { flex-direction:column; } .side img { width:100%; } .steps,.foot { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="bar">
+  <span id="count" aria-live="polite">Nothing picked yet</span>
+  <div class="seg">
+    <button type="button" id="theme" aria-pressed="false">Show mock-ups in light</button>
+    <button type="button" id="copy">Copy choices</button>
+  </div>
+</div>
+<main>
+  <h1>Hübner Lab: a less formal site</h1>
+  <p class="soft">Pick one variant in each block and write a note wherever something is almost right. Picks save by themselves. Research is not here: it gets its own design talk. The pictures are drafts drawn by Gemini; they show plants and landscapes, not our lab or our fields. The Gallery will hold real photos only, and the drawn pictures stand in for them in these mock-ups.</p>
+  <p class="soft" id="saved">Connecting to storage.</p>
+  <div id="choices"></div>
+</main>
+<dialog id="box"><img alt="" id="boximg"><p><span id="boxcap"></span><button type="button" id="boxclose">Close</button></p></dialog>
+<script>
+'use strict';
+const D = /*DATA*/{};
+const I = (n) => 'img/' + n + '.jpg';
+const img = (n, alt) => '<img src="' + I(n) + '" alt="' + (alt || '') + '">';
+const head = (eyebrow, title, lead) => '<p class="eyebrow">' + eyebrow + '</p><h3>' + title + '</h3>' + (lead ? '<p class="m">' + lead + '</p>' : '');
+const teamLead = 'Genomicists, bioinformaticians and ecologists at Tel-Hai University.';
+
+const tiles = (list) => '<div class="tiles">' + list.map(([n, t]) => '<div class="tile">' + img(n) + '<span>' + t + '</span></div>').join('') + '</div>';
+const shots = [['photo-seedlings', 'Seedlings in the greenhouse'], ['photo-research', 'Wild barley on a hillside'], ['photo-team', 'Harvest time'], ['photo-sunflower', 'Sunflower head'], ['photo-gallery', 'Spring meadow'], ['photo-publications', 'Grain and seed envelopes']];
+const zoomable = (cls) => '<div class="' + cls + '">' + shots.map(([n, c]) => '<button type="button" class="zoom" data-zoom="' + n + '" data-cap="' + c + '">' + img(n, c) + '</button>').join('') + '</div>';
+const latest = '<p class="eyebrow" style="margin-top:12px">Latest papers</p><p>Intraspecific genome size variation in <i>Hordeum</i> species</p>';
+
+const tone = (hero, team, pubs, contact) => '<dl class="tone"><dt>Home</dt><dd>' + hero + '</dd><dt>Team</dt><dd>' + team + '</dd><dt>Publications</dt><dd>' + pubs + '</dd><dt>Contact</dt><dd>' + contact + '</dd></dl>';
+
+const logoTel = '<span class="ph">Tel-Hai logo (from telhai.ac.il, added when built)</span>';
+const logos = (mono) => '<div class="logos' + (mono ? ' mono' : '') + '"><img class="on-dark" src="' + D.ibcc + '" alt="IBCC"><img class="on-light" src="' + D.ibccInk + '" alt="IBCC">' + logoTel + '</div>';
+const foot = (mono) => '<div class="foot"><div><b>Contact</b><br><span class="m">Sariel Hübner<br>Tel-Hai University</span></div><div><b>Explore</b><br><span class="m">Research<br>Team<br>Publications<br>Gallery</span></div><div><b>Affiliations</b><div style="margin-top:8px">' + logos(mono) + '</div></div></div>';
+
+const join = 'We are looking for curious students who like plants, data, or both. Come and talk to us.';
+
+const MENU = [['photo-research', 'Research'], ['photo-team', 'Team'], ['photo-publications', 'Publications'], ['photo-gallery', 'Gallery'], ['photo-contact', 'Contact']];
+const bar = (pics) => '<p class="cap">Computer</p><div class="navbar"><b>Hübner Lab</b>' + MENU.map(([n, t]) => '<span>' + (pics ? img(n) : '') + t + '</span>').join('') + '</div>';
+const sheet = (pics) => '<p class="cap">Phone, menu open</p><div class="sheet">' + MENU.map(([n, t]) => '<div>' + (pics ? img(n) : '') + t + '</div>').join('') + '</div>';
+
+const CHOICES = [
+  { id: 'menu', title: 'Pictures in the menu', problem: 'The menu is words only.', v: [
+    ['A', 'Words only', 'As today. The home page tiles below can still act as a picture menu.', bar(false) + sheet(false), true],
+    ['B', 'Pictures in the phone menu', 'The computer bar stays as it is; the phone menu gets a picture per page.', bar(false) + sheet(true)],
+    ['C', 'Pictures in both', 'A small round picture beside each name. Busier at the top of every page.', bar(true) + sheet(true)],
+  ]},
+  { id: 'style', title: 'Picture style', problem: 'The only pictures now are three small research images and portraits that are mostly initials.', v: [
+    ['A', 'Photographs', 'Real-looking cutouts on the soil background. Closest to your hero video.', over('photo-spikes'), true],
+    ['B', 'Botanical engraving', 'Reads as science and as a natural history book. Calm.', over('style-engraving')],
+    ['C', 'Watercolour', 'The warmest and least formal.', over('style-watercolour')],
+    ['D', 'Field and genome diagram', 'Says genomics at a glance, but looks the most like stock art.', over('style-diagram')],
+  ]},
+  { id: 'header', title: 'Page headers', problem: 'Every inner page opens with text only.', v: [
+    ['A', 'Text only', 'As today.', head('Team', 'People', teamLead)],
+    ['B', 'Wide band above the title', 'A picture per page, text stays on a plain ground, so it is always readable.', '<div class="band">' + img('photo-team') + '</div>' + head('Team', 'People', teamLead), true],
+    ['C', 'Title over the picture', 'The most visual. Needs calm pictures.', '<div class="over">' + img('photo-gallery') + '<div><p class="eyebrow">Gallery</p><h3>Life in the lab</h3></div></div>'],
+    ['D', 'Picture beside the title', 'Light touch, works with a cutout.', '<div class="side"><div>' + head('Publications', 'Publications', D.papers + ' papers since ' + D.first + '.') + '</div>' + img('photo-spikes') + '</div>'],
+  ]},
+  { id: 'home', title: 'Home page under the video', problem: 'Mission text and a list; nothing to look at or to click into.', v: [
+    ['A', 'Text and latest papers', 'As today, minus News.', head('Mission', 'How plants adapt', 'Population genomics, landscape ecology and quantitative genetics.') + latest],
+    ['B', 'Picture tiles as a menu', 'Four big doors into the site. This is the images-as-menu idea.', tiles([['photo-research', 'Research'], ['photo-team', 'Team'], ['photo-publications', 'Publications'], ['photo-gallery', 'Gallery']]) + latest, true],
+    ['C', 'Photo strip from the Gallery', 'Newest photos in a row that scrolls sideways.', '<p class="eyebrow">From the lab</p><div class="strip">' + shots.map((s) => img(s[0], s[1])).join('') + '</div>' + latest],
+    ['D', 'Mosaic', 'One large and four small photos. Needs five good real photos.', '<div class="mosaic">' + shots.slice(0, 5).map((s) => img(s[0], s[1])).join('') + '</div>' + latest],
+  ]},
+  { id: 'gallery', title: 'Gallery page', problem: 'New page. Click a picture to try how it opens.', v: [
+    ['A', 'Even grid', 'Tidy; every photo is cropped to the same shape.', head('Gallery', 'Life in the lab') + zoomable('even'), true],
+    ['B', 'Masonry', 'Photos keep their own shape; looks like an album.', head('Gallery', 'Life in the lab') + zoomable('masonry')],
+    ['C', 'Cards with captions', 'Captions always visible; fewer photos per screen.', head('Gallery', 'Life in the lab') + '<div class="caps">' + shots.slice(0, 4).map(([n, c]) => '<figure>' + img(n, c) + '<figcaption>' + c + '</figcaption></figure>').join('') + '</div>'],
+  ]},
+  { id: 'open', title: 'Opening a photo', problem: 'What a click on a Gallery photo does.', v: [
+    ['A', 'Large view over the page', 'The photo with its caption and a Close button. Click any photo above to try it.', '<button type="button" class="zoom" data-zoom="photo-seedlings" data-cap="Seedlings in the greenhouse" style="width:55%">' + img('photo-seedlings', 'Seedlings in the greenhouse') + '</button><p class="m">Click the photo to try it.</p>', true],
+    ['B', 'Plain link to the photo', 'The browser shows the file alone; Back returns. No script.', '<div style="background:#000;border-radius:8px;padding:10px;width:55%">' + img('photo-seedlings', 'Seedlings in the greenhouse') + '</div><p class="m">A new page with only the photo, as the browser shows a file.</p>'],
+  ]},
+  { id: 'tone', title: 'How the pages talk', problem: 'The wording is formal everywhere.', v: [
+    ['A', 'As today', '', tone('Decoding the genomic basis of plant adaptation, speciation, and domestication.', 'A multidisciplinary team of genomicists, bioinformaticians, and ecologists.', D.papers + ' papers, ' + D.citations + ' citations, ' + D.first + ' to ' + D.last + '.', 'Get in touch')],
+    ['B', 'Friendly', 'Plain words, still a lab.', tone('How do plants adapt, split into species and become crops? We read their genomes to find out.', 'The people behind the genomes: geneticists, bioinformaticians and ecologists.', D.papers + ' papers since ' + D.first + ', cited ' + D.citations + ' times.', 'Say hello'), true],
+    ['C', 'Playful', 'The most personal.', tone('We ask wild plants how they survived, and their genomes answer.', 'Meet the people who count wheat, barley and base pairs.', 'What we found out so far: ' + D.papers + ' papers and counting.', 'Come visit us')],
+  ]},
+  { id: 'join', title: 'Join Us on the Contact page', problem: 'It is switched off today. It moves to Contact and speaks to new students.', wide: true, v: [
+    ['A', 'Banded card', 'One card under the address and map.', '<div class="card"><h4>Join the lab</h4><p class="m">' + join + '</p><span class="btn">Write to us</span></div>', true],
+    ['B', 'Side panel', 'Sits beside the contact details.', '<div class="panel"><div>' + head('Contact', 'Get in touch', 'Sariel Hübner, Tel-Hai University, Upper Galilee') + '</div><div><h4>For students</h4><p class="m">' + join + '</p><span class="btn">Write to us</span></div></div>'],
+    ['C', 'Section with three steps', 'Tells a student what happens next. You would need to confirm the steps.', '<h4>Thinking of an MSc or PhD with us?</h4><div class="steps"><div><b>1</b>Read a paper or two of ours</div><div><b>2</b>Write to us about what caught you</div><div><b>3</b>Visit the lab</div></div><span class="btn">Write to us</span>'],
+  ]},
+  { id: 'logos', title: 'Logos of IBCC and Tel-Hai', problem: 'No logos today; affiliations are a line of text.', wide: true, v: [
+    ['A', 'Footer, one colour', 'Quiet, readable on both themes.', foot(true), true],
+    ['B', 'Footer, own colours', 'The helix keeps its green and brown.', foot(false)],
+    ['C', 'Strip on Contact and footer', 'A labelled row on Contact as well.', '<p class="eyebrow">We are part of</p>' + logos(true) + '<div style="height:14px"></div>' + foot(true)],
+  ]},
+  { id: 'ibcc', title: 'IBCC text on Contact', problem: 'IBCC is not named anywhere on the site. Both drafts use only what ibcc.co.il says; correct them in the note.', v: [
+    ['A', 'Two sentences', '', '<h4>IBCC</h4><p class="m">We are part of IBCC, a collaboration of seven academic, governmental and conservation institutes working to preserve the biodiversity of Israel. It is building an open, cloud-based database of that diversity, from molecules to ecosystems.</p><span style="color:var(--link)">ibcc.co.il</span>', true],
+    ['B', 'One sentence', '', '<h4>IBCC</h4><p class="m">We take part in <span style="color:var(--link)">IBCC</span>, a seven-institute effort to document and protect the biodiversity of Israel.</p>'],
+  ]},
+  { id: 'alumni', title: 'Alumni list', problem: 'Alumni take the same large cards as current members. You asked for names only.', v: [
+    ['A', 'One flowing line', 'Smallest.', '<h4>Alumni</h4><p class="inline">' + D.alumni.join(' &middot; ') + '</p>'],
+    ['B', 'Columns', 'Easy to scan; grows downwards.', '<h4>Alumni</h4><ul class="cols inline">' + D.alumni.map((n) => '<li>' + n + '</li>').join('') + '</ul>', true],
+    ['C', 'Chips', 'A little more playful.', '<h4 style="margin-bottom:8px">Alumni</h4><div class="chips">' + D.alumni.map((n) => '<span>' + n + '</span>').join('') + '</div>'],
+  ]},
+];
+
+function over(n) { return '<div class="over">' + img(n) + '<div><p class="eyebrow">Research</p><h3>The genomics of plant evolution</h3></div></div>'; }
+
+const EXTRAS = [
+  ['strip', 'Life-in-the-lab photo strip on the home page', 'In addition to the home choice above.'],
+  ['map', 'Fieldwork map', 'Where the wild samples come from. Needs the coordinates or the sites from you.'],
+  ['icons', '"What we work on" picture row', 'One small round picture per species, linking to Research.'],
+  ['species', 'Species pictures beside the study-system names', 'On the Research page. Each drawing needs a botanist\'s eye: drafts can get a species wrong.'],
+  ['now', 'A "now in the lab" line on the home page', 'One sentence an admin changes in the portal, for example what is being sequenced this month.'],
+];
+const PICTURES = [
+  ['photo-spikes', 'Wheat spikes (header, hero accents)'], ['photo-research', 'Hillside, for Research'], ['photo-team', 'Wheat field, for Team'], ['photo-publications', 'Grain and envelopes, for Publications'],
+  ['photo-gallery', 'Spring meadow, for Gallery'], ['photo-contact', 'Valley, for Contact (not a real place)'], ['photo-sunflower', 'Sunflower, species picture'], ['photo-seedlings', 'Greenhouse (looks real, is not ours)'],
+];
+const EXTRA_STATES = [['yes', 'Yes'], ['no', 'No']];
+const PIC_STATES = [['keep', 'Keep'], ['redraw', 'Redraw'], ['drop', 'Drop']];
+
+const empty = () => ({ v: 1, picks: {}, pictures: {}, extras: {}, notes: {}, updatedAt: '' });
+let state = empty();
+const $ = (s) => document.querySelector(s);
+
+function clean(raw) {
+  const s = empty();
+  if (!raw || typeof raw !== 'object') return s;
+  ['picks', 'pictures', 'extras', 'notes'].forEach((k) => {
+    Object.entries(raw[k] || {}).forEach(([a, b]) => { if (typeof b === 'string') s[k][a] = b.slice(0, 2000); });
+  });
+  s.updatedAt = typeof raw.updatedAt === 'string' ? raw.updatedAt : '';
+  return s;
+}
+
+const note = (id, title) => '<textarea id="note-' + id + '" data-note="' + id + '" rows="2" aria-label="Note for ' + title + '" placeholder="Note: what to change"></textarea>';
+function render() {
+  const choice = (c) => '<section class="choice"><h2>' + c.title + '</h2><p class="soft">' + c.problem + '</p><div class="grid' + (c.wide ? ' wide' : '') + '">' +
+    c.v.map(([k, name, why, html, sug]) => '<article class="v" data-c="' + c.id + '" data-k="' + k + '"><header><b>' + k + '. ' + name + '</b>' + (sug ? '<span class="tag">Suggested</span>' : '') + '</header><div class="site">' + html + '</div><p class="why">' + why + '</p><footer><button type="button" data-pick="' + c.id + '" data-key="' + k + '">Pick ' + k + '</button></footer></article>').join('') +
+    '</div>' + note(c.id, c.title) + '</section>';
+  const list = (id, title, text, bag, items, states, thumb) => '<section class="choice"><h2>' + title + '</h2><p class="soft">' + text + '</p><div class="rows">' +
+    items.map(([key, label, why]) => '<div class="row">' + (thumb ? img(key, label) : '') + '<div class="what"><b>' + label + '</b>' + (why ? '<br><span class="soft">' + why + '</span>' : '') + '</div><div class="seg">' + states.map(([s, t]) => '<button type="button" data-bag="' + bag + '" data-item="' + key + '" data-val="' + s + '">' + t + '</button>').join('') + '</div></div>').join('') +
+    '</div>' + note(id, title) + '</section>';
+  $('#choices').innerHTML = CHOICES.map(choice).join('') +
+    list('extras', 'New things to add', 'None of these was asked for. Say yes or no to each.', 'extras', EXTRAS, EXTRA_STATES) +
+    list('pictures', 'The drawn pictures', 'Keep, redraw or drop each. For a redraw, say in the note what should be different.', 'pictures', PICTURES, PIC_STATES, true);
+}
+
+function paint() {
+  document.querySelectorAll('[data-pick]').forEach((b) => {
+    const on = state.picks[b.dataset.pick] === b.dataset.key;
+    b.setAttribute('aria-pressed', on);
+    b.textContent = on ? 'Picked' : 'Pick ' + b.dataset.key;
+    b.closest('.v').classList.toggle('on', on);
+  });
+  document.querySelectorAll('[data-bag]').forEach((b) => b.setAttribute('aria-pressed', state[b.dataset.bag][b.dataset.item] === b.dataset.val));
+  document.querySelectorAll('[data-note]').forEach((t) => { if (t !== document.activeElement) t.value = state.notes[t.dataset.note] || ''; });
+  const n = CHOICES.filter((c) => state.picks[c.id]).length;
+  $('#count').textContent = n + ' of ' + CHOICES.length + ' picked';
+}
+
+/* saving: one document, choices/main, one write at a time, only on change */
+let ref = null, timer = 0, writing = false, dirty = false, touched = false;
+function save() {
+  touched = true; dirty = true;
+  state.updatedAt = new Date().toISOString();
+  try { localStorage.setItem('hubner-informal', JSON.stringify(state)); } catch (e) { /* private window */ }
+  clearTimeout(timer);
+  timer = setTimeout(flush, 700);
+}
+async function flush() {
+  if (!ref || writing || !dirty) return;
+  writing = true; dirty = false;
+  try { await ref.set(JSON.parse(JSON.stringify(state))); $('#saved').textContent = 'Saved.'; }
+  catch (e) { dirty = true; $('#saved').textContent = 'Not saved. Press "Copy choices" and paste them into the chat.'; }
+  writing = false;
+  if (dirty) timer = setTimeout(flush, 4000);
+}
+async function connect() {
+  try { state = clean(JSON.parse(localStorage.getItem('hubner-informal'))); paint(); } catch (e) { /* nothing kept here */ }
+  const wait = (p) => Promise.race([p, new Promise((r) => setTimeout(() => r(null), 10000))]);
+  let db = null;
+  try { db = window.claude ? await wait(window.claude.use('db')) : null; } catch (e) { db = null; }
+  if (!db) { $('#saved').textContent = 'No shared storage in this view. Press "Copy choices" and paste them into the chat.'; return; }
+  const doc = db.doc('choices/main');
+  try {
+    const snap = await wait(doc.get());
+    if (!snap) throw new Error('no answer');
+    if (snap.exists && !touched) { state = clean(snap.data()); paint(); }
+    ref = doc;
+    $('#saved').textContent = 'Picks save by themselves.';
+    flush();
+  } catch (e) { $('#saved').textContent = 'Storage did not answer. Reload, or use "Copy choices".'; }
+}
+
+document.addEventListener('click', (e) => {
+  const z = e.target.closest('[data-zoom]');
+  if (z) { $('#boximg').src = I(z.dataset.zoom); $('#boximg').alt = z.dataset.cap; $('#boxcap').textContent = z.dataset.cap; $('#box').showModal(); return; }
+  const p = e.target.closest('[data-pick]');
+  if (p) { const c = p.dataset.pick; if (state.picks[c] === p.dataset.key) delete state.picks[c]; else state.picks[c] = p.dataset.key; paint(); save(); return; }
+  const l = e.target.closest('[data-bag]');
+  if (l) { const bag = state[l.dataset.bag], k = l.dataset.item; if (bag[k] === l.dataset.val) delete bag[k]; else bag[k] = l.dataset.val; paint(); save(); }
+});
+document.addEventListener('input', (e) => { if (e.target.dataset.note) { state.notes[e.target.dataset.note] = e.target.value.slice(0, 2000); save(); } });
+$('#boxclose').addEventListener('click', () => $('#box').close());
+$('#theme').addEventListener('click', (e) => {
+  const light = e.target.getAttribute('aria-pressed') !== 'true';
+  e.target.setAttribute('aria-pressed', light);
+  document.querySelectorAll('.site').forEach((s) => s.classList.toggle('light', light));
+});
+$('#copy').addEventListener('click', async (e) => {
+  const text = JSON.stringify(state, null, 1);
+  try { await navigator.clipboard.writeText(text); e.target.textContent = 'Copied'; }
+  catch (err) { $('#saved').textContent = text; }
+});
+
+render(); paint(); connect();
+</script>
+</body>
+</html>

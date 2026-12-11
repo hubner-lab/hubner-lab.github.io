@@ -1,7 +1,7 @@
 name: Sync team cards from the members portal
 
 # Copies what the members portal published into the repository: team cards,
-# news posts, the shared facts, the page texts and the answers about
+# the photos of the Gallery, the shared facts, the page texts and the answers about
 # publications, and carries those answers out. Every hour, and by hand (see
 # docs/members-sync.md). A scheduled run has no inputs: it writes, and it
 # never accepts a shrink.
@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:      { description: 'Report only, write nothing', type: boolean, default: false }
-      allow_shrink: { description: 'Accept removal of more than 2 cards, news posts or answers about publications, or of the last card', type: boolean, default: false }
+      allow_shrink: { description: 'Accept removal of more than 2 cards, gallery photos or answers about publications, or of the last card', type: boolean, default: false }
       check:        { description: 'Build and test even when nothing changed', type: boolean, default: false }
 
 permissions:
@@ -41,7 +41,7 @@ jobs:
           [ "$ALLOW_SHRINK" = "true" ] && args+=(--allow-shrink)
           python3 scripts/members_sync.py "${args[@]}" || {
             code=$?
-            # A guard refused one kind (cards, news or answers) and the others were
+            # A guard refused one kind (cards, gallery or answers) and the others were
             # carried out in full: go on and commit them; the last job turns the run red.
             # Any other failure (Firestore unreachable, a crash) stops here.
             grep -qx 'refused=[1-9][0-9]*' "$GITHUB_OUTPUT" || exit "$code"
@@ -65,8 +65,8 @@ jobs:
         run: |
           # git add stops on a path that matches nothing, and src/assets/team
           # does not exist until the first card with a photo has been synced.
-          mkdir -p src/content/team src/assets/team src/content/news src/data/site
-          git add --all -- src/content/team src/assets/team src/content/news src/data/site
+          mkdir -p src/content/team src/assets/team src/content/gallery src/assets/gallery src/data/site
+          git add --all -- src/content/team src/assets/team src/content/gallery src/assets/gallery src/data/site
           # The answers, and what carrying them out changed: the list, the papers
           # that wait, and the day each paper was first seen.
           for f in src/data/publications-decisions.json src/data/publications.json src/data/publications-pending.json src/data/publications-seen.json; do
@@ -88,7 +88,7 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
           pnpm build
-          node --test "tests/site/*.test.mjs" tests/team/model.test.mjs tests/team/photos.test.mjs tests/portal/limits.test.mjs tests/portal/managed.test.mjs tests/portal/preview.test.mjs tests/portal/sitelimits.test.mjs
+          node --test "tests/site/*.test.mjs" tests/team/model.test.mjs tests/team/photos.test.mjs tests/portal/limits.test.mjs tests/portal/managed.test.mjs tests/portal/preview.test.mjs tests/portal/sitelimits.test.mjs tests/portal/gallery.test.mjs
           node tests/team/roster.test.mjs
           node tests/portal/bundle.test.mjs
 

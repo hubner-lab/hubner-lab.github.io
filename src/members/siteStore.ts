@@ -1,76 +1,25 @@
 // Firestore operations of the Site tab, and the reading of /members/site.json. The rules decide
 // who may call them (config/access); the page offers them only to an admin.
-//
-// A news post is two documents under one id. `news/<id>` is the working copy: admins only, drafts
-// included. `news_published/<id>` is the public copy the sync job reads; it exists only while the
-// post is published and always carries the slug of its working copy.
 import {
-  Timestamp, collection, deleteDoc, doc, getDoc, getDocs, runTransaction, serverTimestamp, setDoc, writeBatch, type Firestore, type Transaction,
+  Bytes, Timestamp, collection, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc, writeBatch, type Firestore,
 } from 'firebase/firestore/lite';
 // Types only: the publications library itself stays out of the script of /members (see papers.json.ts).
 import type { Decisions, UnresolvedDoi } from '../lib/publications';
 import { checkFacts, checkTexts, FACTS_KEYS, normalizeFacts, normalizeTexts, TEXTS_KEYS, type Facts, type Texts } from '../lib/sitecontent';
 import { contentRev, type Doc } from './adminCards';
-import {
-  DECISION_KINDS, decisionId, decisionLabel, isDecisionRef, isNewsSlug, NEWS_KEYS, type DecisionKind, type NewsValues,
-} from './siteLimits';
-
-export interface NewsRow {
-  id: string;
-  /** The working copy. */
-  post: Doc;
-  /** The public copy, while the post is published. */
-  published: Doc | null;
-  /** The hash of the working copy's five fields: equal to `published.rev` when nothing waits. */
-  rev: string;
-}
-
-/** A hand-written post of the repository, as /members/site.json lists it. */
-export interface HandwrittenPost extends NewsValues {
-  slug: string;
-}
+import { DECISION_KINDS, decisionId, decisionLabel, isDecisionRef, type DecisionKind, type GalleryValues } from './siteLimits';
 
 /** What the built site says about itself, for the Site tab. */
 export interface SiteInfo {
-  news: {
-    /** Every address under /news/ that a file of the repository holds. */
-    slugs: string[];
-    handwritten: HandwrittenPost[];
-    /** `{ id: rev }` of the posts the sync job wrote: what the site shows now. */
-    synced: Record<string, string>;
-  };
+  /** `{ id: rev }` of the photos the sync job wrote: what the site shows now. */
+  gallery: { synced: Record<string, string> };
   /** The shared facts the site shows now, and the `rev` of the file they came from ("" for none). */
   facts: { live: Facts; rev: string } | null;
   /** The texts of the home and Research pages the site shows now, and the `rev` of their file. */
   texts: { live: Texts; rev: string } | null;
 }
 
-/** The post was changed or deleted by somebody else after this page read it. */
-export class StalePostError extends Error {
-  constructor() {
-    super('post-changed');
-    this.name = 'StalePostError';
-  }
-}
-
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
-
-/** The five fields of a stored post, as strings. */
-export function valuesOf(post: Doc): NewsValues {
-  return Object.fromEntries(NEWS_KEYS.map((k) => [k, str(post[k])])) as NewsValues;
-}
-
-/** Every post with its public copy: the newest day first, then the latest change. */
-export async function loadNews(db: Firestore): Promise<NewsRow[]> {
-  const [posts, pubs] = await Promise.all([getDocs(collection(db, 'news')), getDocs(collection(db, 'news_published'))]);
-  const published = new Map(pubs.docs.map((d) => [d.id, d.data() as Doc]));
-  const ms = (p: Doc) => (p.updatedAt instanceof Timestamp ? p.updatedAt.toMillis() : 0);
-  const rows = await Promise.all(posts.docs.map(async (d) => {
-    const post = d.data() as Doc;
-    return { id: d.id, post, published: published.get(d.id) ?? null, rev: await contentRev(valuesOf(post)) };
-  }));
-  return rows.sort((a, b) => str(b.post.date).localeCompare(str(a.post.date)) || ms(b.post) - ms(a.post));
-}
 
 /** /members/site.json of the built site. Null when it cannot be read or is not what the tab expects. */
 export async function loadSiteInfo(url: string): Promise<SiteInfo | null> {
@@ -78,7 +27,7 @@ export async function loadSiteInfo(url: string): Promise<SiteInfo | null> {
     const r = await fetch(url, { cache: 'no-store' });
     if (!r.ok) return null;
     const data = (await r.json()) as {
-      news?: { slugs?: unknown; handwritten?: unknown; synced?: unknown };
+      gallery?: { synced?: unknown };
       facts?: { live?: unknown; rev?: unknown };
       texts?: { live?: unknown; rev?: unknown };
     };
@@ -91,115 +40,15 @@ export async function loadSiteInfo(url: string): Promise<SiteInfo | null> {
     const facts = typeof live === 'object' && live !== null && Object.keys(checkFacts(live as Record<string, unknown>)).length === 0
       ? { live: normalizeFacts(live as Facts), rev: typeof data.facts?.rev === 'string' ? data.facts.rev : '' }
       : null;
-    const news = data?.news;
-    if (!news || !Array.isArray(news.slugs) || !Array.isArray(news.handwritten) || typeof news.synced !== 'object' || news.synced === null) return null;
-    return {
-      news: {
-        slugs: news.slugs.filter((s): s is string => typeof s === 'string'),
-        handwritten: news.handwritten
-          .filter((p): p is Record<string, unknown> => typeof p === 'object' && p !== null && typeof (p as { slug?: unknown }).slug === 'string')
-          .map((p) => ({ slug: p.slug as string, ...valuesOf({ ...p, body: p.text }) })),
-        synced: Object.fromEntries(Object.entries(news.synced as Record<string, unknown>).filter(([, v]) => typeof v === 'string')) as Record<string, string>,
-      },
-      facts,
-      texts,
+    const synced = data?.gallery?.synced;
+    const gallery = {
+      synced: Object.fromEntries(Object.entries(typeof synced === 'object' && synced !== null ? synced : {})
+        .filter((e): e is [string, string] => typeof e[1] === 'string')),
     };
+    return { gallery, facts, texts };
   } catch {
     return null;
   }
-}
-
-/**
- * The working copy inside a transaction, when it is still what this page read: `seen` is its
- * `updatedAt` at that moment. Throws StalePostError otherwise.
- */
-async function current(tx: Transaction, db: Firestore, id: string, seen: Timestamp | null): Promise<Doc> {
-  const snap = await tx.get(doc(db, `news/${id}`));
-  if (!snap.exists()) throw new StalePostError();
-  const post = snap.data() as Doc;
-  if (seen === null || !(post.updatedAt instanceof Timestamp) || !post.updatedAt.isEqual(seen)) throw new StalePostError();
-  return post;
-}
-
-/** The working copy as it is written: the five fields, its state, and its slug once it has one. */
-const working = (content: NewsValues, status: string, slug: string) => ({
-  ...content,
-  status,
-  ...(slug ? { slug } : {}),
-  updatedAt: serverTimestamp(),
-});
-
-/** The public copy as it is written. */
-async function publicCopy(content: NewsValues, slug: string) {
-  return { ...content, v: 1, slug, rev: await contentRev(content), publishedAt: serverTimestamp() };
-}
-
-/**
- * Save the working copy and leave the public one as it is. A new post starts as a draft; a post
- * that exists keeps its state and its slug. Returns the id.
- */
-export async function saveNews(db: Firestore, id: string | null, seen: Timestamp | null, content: NewsValues): Promise<string> {
-  if (id === null) {
-    const ref = doc(collection(db, 'news'));
-    const batch = writeBatch(db);
-    batch.set(ref, working(content, 'draft', ''));
-    await batch.commit();
-    return ref.id;
-  }
-  await runTransaction(db, async (tx) => {
-    const post = await current(tx, db, id, seen);
-    tx.set(doc(db, `news/${id}`), working(content, str(post.status) || 'draft', str(post.slug)));
-  });
-  return id;
-}
-
-/**
- * Save and publish in one step: the working copy and its public copy are written together, so
- * the post is never public with another text than the one just saved. `slugFor` gives the
- * address for a post that has none yet; a post that was published before keeps its own.
- */
-export async function publishNews(
-  db: Firestore, id: string | null, seen: Timestamp | null, content: NewsValues, slugFor: () => string,
-): Promise<string> {
-  const ref = id === null ? doc(collection(db, 'news')) : doc(db, `news/${id}`);
-  await runTransaction(db, async (tx) => {
-    const slug = (id === null ? '' : str((await current(tx, db, id, seen)).slug)) || slugFor();
-    if (!isNewsSlug(slug)) throw new Error('bad-slug');
-    tx.set(ref, working(content, 'published', slug));
-    tx.set(doc(db, `news_published/${ref.id}`), await publicCopy(content, slug));
-  });
-  return ref.id;
-}
-
-/** Take a post off the site: the public copy goes, the working copy stays as it is. */
-export async function unpublishNews(db: Firestore, id: string, seen: Timestamp | null) {
-  await runTransaction(db, async (tx) => {
-    const post = await current(tx, db, id, seen);
-    tx.delete(doc(db, `news_published/${id}`));
-    tx.set(doc(db, `news/${id}`), working(valuesOf(post), 'unpublished', str(post.slug)));
-  });
-}
-
-/** Delete a post for good: both copies in one step, so no public copy is left without its working copy. */
-export async function deleteNews(db: Firestore, id: string) {
-  const batch = writeBatch(db);
-  batch.delete(doc(db, `news_published/${id}`));
-  batch.delete(doc(db, `news/${id}`));
-  await batch.commit();
-}
-
-/**
- * Move a hand-written post into the portal: a published post under the file's own slug, so the
- * sync job takes the file over and the address of the post stays what it is.
- */
-export async function adoptNews(db: Firestore, slug: string, content: NewsValues): Promise<string> {
-  if (!isNewsSlug(slug)) throw new Error('bad-slug');
-  const ref = doc(collection(db, 'news'));
-  const batch = writeBatch(db);
-  batch.set(ref, working(content, 'published', slug));
-  batch.set(doc(db, `news_published/${ref.id}`), await publicCopy(content, slug));
-  await batch.commit();
-  return ref.id;
 }
 
 // ---------------------------------------------------------------- the shared facts
@@ -347,4 +196,80 @@ export async function loadPapersInfo(url: string): Promise<PapersInfo | null> {
   } catch {
     return null;
   }
+}
+
+// ---------------------------------------------------------------- the Gallery
+
+export interface GalleryRow extends GalleryValues {
+  id: string;
+  status: string;
+  /** The hash of the picture. */
+  photoRev: string;
+  /** The `rev` of the public copy, or null while the photo is not published. */
+  publishedRev: string | null;
+  publishedAt: Timestamp | null;
+  /** The hash of what the working copy says: equal to `publishedRev` when nothing waits. */
+  rev: string;
+}
+
+/** What a copy of a photo says, in the order its hash is taken over. */
+const galleryFields = (v: GalleryValues, photoRev: string) => ({ caption: v.caption, alt: v.alt, date: v.date, photoRev });
+
+/** Every photo with its public copy, the newest day first. The pictures are not read here. */
+export async function loadGallery(db: Firestore): Promise<GalleryRow[]> {
+  const [items, pubs] = await Promise.all([getDocs(collection(db, 'gallery')), getDocs(collection(db, 'gallery_published'))]);
+  const published = new Map(pubs.docs.map((d) => [d.id, d.data() as Doc]));
+  const rows = await Promise.all(items.docs.map(async (d) => {
+    const item = d.data() as Doc;
+    const values = { caption: str(item.caption), alt: str(item.alt), date: str(item.date) };
+    const pub = published.get(d.id);
+    return {
+      id: d.id,
+      ...values,
+      status: str(item.status),
+      photoRev: str(item.photoRev),
+      publishedRev: pub ? str(pub.rev) : null,
+      publishedAt: pub?.publishedAt instanceof Timestamp ? pub.publishedAt : null,
+      rev: await contentRev(galleryFields(values, str(item.photoRev))),
+    };
+  }));
+  return rows.sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
+}
+
+/** The stored picture of a photo, or null when it has none. */
+export async function loadGalleryImage(db: Firestore, id: string): Promise<Uint8Array | null> {
+  const snap = await getDoc(doc(db, `gallery_images/${id}`));
+  const data = snap.exists() ? (snap.data() as Doc).data : null;
+  return data instanceof Bytes ? data.toUint8Array() : null;
+}
+
+/**
+ * Write the two copies of a photo in one step, and its picture with them when it is new. With
+ * `publish` the public copy is written; without it, it is removed.
+ */
+export async function saveGalleryPhoto(
+  db: Firestore, id: string | null, values: GalleryValues, photoRev: string, status: 'draft' | 'published' | 'unpublished',
+  picture: { bytes: Uint8Array; w: number; h: number } | null,
+): Promise<string> {
+  const ref = id === null ? doc(collection(db, 'gallery')) : doc(db, `gallery/${id}`);
+  const fields = galleryFields(values, photoRev);
+  const batch = writeBatch(db);
+  if (picture) {
+    batch.set(doc(db, `gallery_images/${ref.id}`), {
+      data: Bytes.fromUint8Array(picture.bytes), rev: photoRev, w: picture.w, h: picture.h, updatedAt: serverTimestamp(),
+    });
+  }
+  batch.set(ref, { ...fields, status, updatedAt: serverTimestamp() });
+  const pub = doc(db, `gallery_published/${ref.id}`);
+  if (status === 'published') batch.set(pub, { ...fields, v: 1, rev: await contentRev(fields), publishedAt: serverTimestamp() });
+  else batch.delete(pub);
+  await batch.commit();
+  return ref.id;
+}
+
+/** Delete a photo for good: the three documents in one step. */
+export async function deleteGalleryPhoto(db: Firestore, id: string) {
+  const batch = writeBatch(db);
+  for (const c of ['gallery_published', 'gallery', 'gallery_images']) batch.delete(doc(db, `${c}/${id}`));
+  await batch.commit();
 }

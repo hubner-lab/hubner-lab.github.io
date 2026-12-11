@@ -2,6 +2,8 @@
   "accept": [],
   "add": [],
   "hide": [],
-  "reject": [],
+  "reject": [
+    "oa:W3048553132"
+  ],
   "v": 1
 }

@@ -96,7 +96,7 @@ export const defaults: SiteConfig = {
     { href: '/research/', label: 'Research' },
     { href: '/team/', label: 'Team' },
     { href: '/publications/', label: 'Publications' },
-    { href: '/news/', label: 'News' },
+    { href: '/gallery/', label: 'Gallery' },
     { href: '/contact/', label: 'Contact' },
   ],
 
@@ -113,17 +113,17 @@ export const defaults: SiteConfig = {
   city: 'Kiryat Shmona, Israel',
 
   affiliations: [
-    { name: 'Tel-Hai College', url: 'https://www.tel-hai.ac.il' },
+    { name: 'Tel-Hai College', url: 'https://www.telhai.ac.il/' },
     { name: 'Migal – Galilee Research Institute', short: 'Migal', url: 'https://www.migal.org.il' },
   ],
 
   funders: [],
 
-  // The wording is the draft of the design mock-up: the PI's own text goes here before
-  // `enabled` is set to true.
+  // The button of the Contact page: `title` is its words. It is switched on in the Shared facts
+  // of the Site tab. `text` is kept for the form and shown nowhere.
   joinUs: {
     enabled: false,
-    title: 'Join the lab',
+    title: 'Join Us',
     text: 'We welcome enquiries from students and postdocs interested in plant genomics. Write to the PI to start a conversation.',
   },
 

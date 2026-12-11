@@ -5,7 +5,7 @@
   "main": "rules.test.mjs",
   "engines": { "node": ">=24" },
   "scripts": {
-    "test": "node --test rules.test.mjs"
+    "test": "node --test *.test.mjs"
   },
   "dependencies": {
     "@firebase/rules-unit-testing": "^6.0.0",

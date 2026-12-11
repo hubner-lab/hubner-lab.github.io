@@ -1,7 +1,6 @@
-// The news of the lab as one list: the posts in src/content/news, and the papers that the
-// publications job saw arrive (src/data/publications-seen.json holds the day it first listed each
-// one). The home page shows the top of the list, the News page all of it, and /rss.xml is the
-// same list for a feed reader.
+// The new papers of the lab: the "Latest" list of the home page. The publications job writes the
+// day it first listed each paper (src/data/publications-seen.json), and the list starts with
+// those that arrived last.
 // Pure functions. The only import is a type, which is gone before the code runs, so the tests
 // load this file in plain Node (tests/site/feed.test.mjs).
 import type { Paper } from './publications';
@@ -17,7 +16,7 @@ export function seenKey(title: string): string {
   return title.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
-/** The dates file: a day for a paper that arrived as news, null for one that was always there. */
+/** The dates file: a day for a paper that arrived as new, null for one that was always there. */
 export type SeenDates = Readonly<Record<string, string | null>>;
 
 /** A day as the dates file writes it, "2026-10-25", and a real day of the calendar. */
@@ -28,18 +27,13 @@ export function isDay(value: unknown): value is string {
 }
 
 /**
- * The day a paper became news: the day the bot first listed it. Null when the paper never was
- * news: its entry is null, it has no entry, or the entry is not a day.
+ * The day a paper arrived: the day the bot first listed it. Null when the paper never was new:
+ * its entry is null, it has no entry, or the entry is not a day.
  */
 export function seenDay(seen: SeenDates, title: string): string | null {
   // A name that every object has ("constructor") is never a day, so it needs no check of its own.
   const day: unknown = seen[seenKey(title)];
   return isDay(day) ? day : null;
-}
-
-/** The first moment of a day, for a feed that wants a date and a time. */
-export function dayDate(day: string): Date {
-  return new Date(`${day}T00:00:00Z`);
 }
 
 const DAY_FORMAT = {
@@ -49,36 +43,13 @@ const DAY_FORMAT = {
 
 /** A day for a reader: "25 Oct 2026", or "25 October 2026" with `long`. */
 export function formatDay(day: string, style: 'short' | 'long' = 'short'): string {
-  return DAY_FORMAT[style].format(dayDate(day));
+  return DAY_FORMAT[style].format(new Date(`${day}T00:00:00Z`));
 }
 
-// ---------------------------------------------------------------------------------- the items
-
-/** A news post, as the list needs it. */
-export interface NewsPost {
-  /** The id of the post in the collection: its page is /news/<slug>/. */
-  slug: string;
-  title: string;
-  date: Date;
-  summary?: string;
-}
-
-export interface NewsItem {
-  kind: 'news';
-  /** The day of the post. */
-  day: string;
-  /** The year of that day. */
-  year: number;
-  title: string;
-  /** The page of the post on this site. */
-  href: string;
-  /** Empty when the post has none. */
-  summary: string;
-}
+// ---------------------------------------------------------------------------------- the list
 
 export interface PaperItem {
-  kind: 'paper';
-  /** The day the bot first listed the paper. Null for a paper that never was news. */
+  /** The day the bot first listed the paper. Null for a paper that never was new. */
   day: string | null;
   /** The year of the paper, which can be the year before the one it was first listed in. */
   year: number;
@@ -88,27 +59,8 @@ export interface PaperItem {
   paper: Paper;
 }
 
-/** A paper that arrived as news: it has a day. */
-export type DatedPaper = PaperItem & { day: string };
-
-export type FeedItem = NewsItem | PaperItem;
-/** An item of the news: it has a day. */
-export type DatedItem = NewsItem | DatedPaper;
-
-function newsItem(post: NewsPost): NewsItem {
-  const day = post.date.toISOString().slice(0, 10);
-  return {
-    kind: 'news',
-    day,
-    year: Number(day.slice(0, 4)),
-    title: post.title,
-    href: `/news/${post.slug}/`,
-    summary: post.summary?.trim() ?? '',
-  };
-}
-
 function paperItem(paper: Paper, seen: SeenDates): PaperItem {
-  return { kind: 'paper', day: seenDay(seen, paper.title), year: paper.year, title: paper.title, key: seenKey(paper.title), paper };
+  return { day: seenDay(seen, paper.title), year: paper.year, title: paper.title, key: seenKey(paper.title), paper };
 }
 
 /** Every paper once, with its day: a title that the list holds twice counts the first time. */
@@ -122,38 +74,26 @@ function paperItems(papers: Paper[], seen: SeenDates): PaperItem[] {
   });
 }
 
-const hasDay = (item: PaperItem): item is DatedPaper => item.day !== null;
-
-// ---------------------------------------------------------------------------------- the lists
-
 /**
- * The news, newest first: every post, and every paper that has a first-seen day. On one day the
- * posts come first, in the order of their file names, then the papers in the order of the list.
- */
-export function buildFeed(posts: NewsPost[], papers: Paper[], seen: SeenDates): DatedItem[] {
-  const news = [...posts].sort((a, b) => (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0)).map(newsItem);
-  const arrived = paperItems(papers, seen).filter(hasDay);
-  // The sort keeps the order above for items of one day.
-  return [...news, ...arrived].sort((a, b) => (a.day < b.day ? 1 : a.day > b.day ? -1 : 0));
-}
-
-/**
- * The rows of the "Latest" list on the home page: the `count` newest items of the news. When
- * the news is shorter than that, the papers that never were news fill the list up, the newest
- * year first, in the order of the list.
+ * The rows of the "Latest" list on the home page: the `count` papers that arrived last. When
+ * fewer have arrived, the papers that never were new fill the list up, the newest year first,
+ * in the order of the list.
  *
- * The home page prints a year beside each row, not a day: the year of the post, or the year of
- * the paper. So the rows are put in the order of that year, and inside one year the news comes
- * first, newest first, then the papers that fill. A paper of December that the bot lists in
- * January is in the news of the new year, and stands here at the top of its own year.
+ * The home page prints the year of the paper beside each row, not the day it arrived. So the
+ * rows are put in the order of that year, and inside one year the papers that arrived come
+ * first, then those that fill. A paper of December that the bot lists in January stands at the
+ * top of its own year.
  */
-export function latest(posts: NewsPost[], papers: Paper[], seen: SeenDates, count = 6): FeedItem[] {
+export function latest(papers: Paper[], seen: SeenDates, count = 6): PaperItem[] {
   if (count <= 0) return [];
-  const rows: FeedItem[] = buildFeed(posts, papers, seen).slice(0, count);
+  const items = paperItems(papers, seen);
+  // The sorts keep the order of the list for items of one day, and of one year.
+  const rows = items
+    .filter((item) => item.day !== null)
+    .sort((a, b) => (a.day! < b.day! ? 1 : a.day! > b.day! ? -1 : 0))
+    .slice(0, count);
   if (rows.length < count) {
-    const fill = paperItems(papers, seen)
-      .filter((item) => !hasDay(item))
-      .sort((a, b) => b.year - a.year);
+    const fill = items.filter((item) => item.day === null).sort((a, b) => b.year - a.year);
     rows.push(...fill.slice(0, count - rows.length));
   }
   return rows.sort((a, b) => b.year - a.year);

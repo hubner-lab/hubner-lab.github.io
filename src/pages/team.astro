@@ -5,8 +5,9 @@
 // Every person carries `data-person` (tests/team/roster.test.mjs reads the names in page order;
 // tests/portal/bundle.test.mjs counts them).
 import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
 import TeamCard from '../components/TeamCard.astro';
-import SectionHeader from '../components/ui/SectionHeader.astro';
+import picture from '../assets/headers/team.jpg';
 import { getCollection } from 'astro:content';
 import { buildTeam } from '../lib/team';
 import { site } from '../site.config';
@@ -16,27 +17,32 @@ const groups = [
   { key: 'current', title: 'Current members', people: [...pis, ...current] },
   { key: 'alumni', title: 'Alumni', people: alumni },
 ].filter((group) => group.people.length > 0);
+const institutes = site.affiliations.map((a) => a.name).join(' and ');
 ---
 
-<Base title="Team" description={`Meet the ${site.name} team at Tel-Hai College and Migal.`}>
+<Base title="Team" description={`Meet the ${site.name} team at ${institutes}.`}>
   <div class="wrap">
-    <SectionHeader
-      as="h1"
-      eyebrow="Team"
-      title="People"
-      lead="A multidisciplinary team of genomicists, bioinformaticians, and ecologists at Tel-Hai College and Migal – Galilee Research Institute."
-      class="head reveal"
-    />
+    <PageHead eyebrow="Team" title="People" image={picture} class="head">
+      A multidisciplinary team of genomicists, bioinformaticians, and ecologists at {institutes}.
+    </PageHead>
 
     <div class="groups">
       {groups.map((group) => (
         <section class="group" data-group={group.key}>
           <h2 class="group-title reveal">{group.title} <span class="count">{group.people.length}</span></h2>
-          <ul class="cards">
-            {group.people.map((person, i) => (
-              <li class="reveal" style={`--i: ${i % 3}`}><TeamCard {...person} /></li>
-            ))}
-          </ul>
+          {group.key === 'alumni' ? (
+            <ul class="chips reveal">
+              {group.people.map((person) => (
+                <li data-person><span class="name">{person.name}</span></li>
+              ))}
+            </ul>
+          ) : (
+            <ul class="cards">
+              {group.people.map((person, i) => (
+                <li class="reveal" style={`--i: ${i % 3}`}><TeamCard {...person} /></li>
+              ))}
+            </ul>
+          )}
         </section>
       ))}
     </div>
@@ -45,8 +51,20 @@ const groups = [
 
 <style>
   .head {
-    padding-top: var(--spacing-section);
-    padding-bottom: 12px;
+    margin-top: 28px;
+  }
+  /* The former members: their names only. */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    list-style: none;
+  }
+  .chips li {
+    padding: 6px 16px;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    background: var(--color-surface);
   }
   .groups {
     display: flex;
@@ -82,7 +100,6 @@ const groups = [
     .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (width < 40rem) {
-    .head { padding-top: 28px; }
     .cards { grid-template-columns: minmax(0, 1fr); }
     /* In one column a card without a photo does not need a square for two letters: the block
        is a band, and the page is half as long. A photo stays a square. */
