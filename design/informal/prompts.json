@@ -1,0 +1,46 @@
+{
+  "photo-spikes": {
+    "aspect": "16:9",
+    "prompt": "Photographic cutout of three ripe spikes of wild emmer wheat with long awns, studio macro photograph, sharp natural detail, warm golden tones, isolated on a plain very dark brown background, generous empty space on the left side. No text, no letters, no people, no hands."
+  },
+  "style-engraving": {
+    "aspect": "16:9",
+    "prompt": "19th century botanical engraving, fine cream-coloured line work with sparse ochre hand tinting, of three ripe spikes of wild wheat with long awns, placed on the right side, generous empty space on the left, plain very dark brown background. No text, no letters, no people, no hands."
+  },
+  "style-watercolour": {
+    "aspect": "16:9",
+    "prompt": "Soft loose watercolour painting, warm ochre and sage green washes, of three ripe spikes of wild wheat with long awns, placed on the right side, generous empty space on the left, plain very dark brown background. No text, no letters, no people, no hands."
+  },
+  "style-diagram": {
+    "aspect": "16:9",
+    "prompt": "Flat vector illustration in a calm limited palette of ochre, sage and cream: wild wheat spikes on the right whose awns continue into thin lines of dots like genome variants along a chromosome, generous empty space on the left, plain very dark brown background. No text, no letters, no people, no hands."
+  },
+  "photo-research": {
+    "aspect": "21:9",
+    "prompt": "Photograph, shallow depth of field, of wild barley and wild wheat growing between limestone rocks on a Mediterranean hillside in spring, warm evening light, rich natural colour. No text, no letters, no people, no hands."
+  },
+  "photo-team": {
+    "aspect": "21:9",
+    "prompt": "Photograph of a golden ripe wheat field with green hills behind it in northern Israel, late afternoon light, wide and calm. No text, no letters, no people, no hands."
+  },
+  "photo-publications": {
+    "aspect": "21:9",
+    "prompt": "Overhead macro photograph of wheat and barley grains, small seed envelopes and a few dried spikes arranged neatly on dark brown linen, soft side light. No text, no letters, no people, no hands."
+  },
+  "photo-gallery": {
+    "aspect": "21:9",
+    "prompt": "Photograph of a spring meadow of wild grasses with red anemones in the Mediterranean hills, morning light, lively colour. No text, no letters, no people, no hands."
+  },
+  "photo-contact": {
+    "aspect": "21:9",
+    "prompt": "Photograph of a wide green valley seen from a hillside, mountains on the far side, soft clouds, Mediterranean spring, calm and open. No text, no letters, no people, no hands."
+  },
+  "photo-sunflower": {
+    "aspect": "1:1",
+    "prompt": "Studio macro photograph cutout of a single sunflower head, sharp natural detail, isolated on a plain very dark brown background. No text, no letters, no people, no hands."
+  },
+  "photo-seedlings": {
+    "aspect": "4:3",
+    "prompt": "Photograph of many young cereal seedlings in rows of pots in a bright research greenhouse, shallow depth of field. No text, no letters, no people, no hands."
+  }
+}
