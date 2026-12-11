@@ -235,12 +235,12 @@ class TestNewPapers(unittest.TestCase):
         self.assertEqual(pending, [])
 
     def test_the_pi_alone_is_not_enough_and_the_paper_waits(self):
-        lone = work(1, "Somebody else's S Hübner", authors=("Sariel Hübner", "A Stranger"), orcids=("0000-0003-3660-4634",))
+        lone = work(1, "Somebody else's S Hübner", authors=("Sariel Hübner", "A Stranger"), orcids=("0000-0003-3660-4634",), date="2020-05-01")
         out, pending, report = merge(self.PUBS, [lone])
         self.assertEqual((out, report["added"]), (self.PUBS, []))
         self.assertEqual(len(pending), 1)
         self.assertEqual(pending[0], {"ref": "doi:10.1000/w1", "year": 2020, "title": "Somebody else's S Hübner", "authors": "Sariel Hübner and A Stranger",
-                                      "venue": "Journal of Works", "url": "https://doi.org/10.1000/w1", "citations": 50, "doi": "10.1000/w1", "openalex": "W1",
+                                      "venue": "Journal of Works", "url": "https://doi.org/10.1000/w1", "citations": 50, "doi": "10.1000/w1", "openalex": "W1", "date": "2020-05-01",
                                       "reason": "it is not in the PI's ORCID record and no other lab member is among its authors"})
 
     def test_an_admins_answer_wins(self):
