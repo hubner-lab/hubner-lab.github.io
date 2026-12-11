@@ -133,7 +133,7 @@ The third section of the "Site" tab holds the texts of two pages. Home page: the
 
 ## The Site tab: publications
 
-The list of the Publications page looks after itself: once a day a job reads the PI's ORCID record and OpenAlex, updates the citation counts and adds new papers. The fourth section of the "Site" tab is for what the job cannot decide. Every answer is carried out at the next update of the site, within the hour ("Update now" opens the update job on GitHub).
+The list of the Publications page looks after itself: once a day a job reads the PI's ORCID record and OpenAlex, takes the day each paper was published and adds new papers. The fourth section of the "Site" tab is for what the job cannot decide. Every answer is carried out at the next update of the site, within the hour ("Update now" opens the update job on GitHub).
 
 - **Waiting for an answer.** A new paper that is not in the PI's ORCID record and has no other lab member among its authors waits here, with its authors (lab members in bold), the reason and a link. **Ours, add it** puts it onto the list; **Not ours** leaves it out, and the job does not ask about it again. "Not ours" is also the answer for a paper that is on the list already under another title. Until the site has updated, "Take the answer back" undoes the answer.
 - **Add a paper by its DOI.** For a paper the daily refresh does not find. Type the DOI (`10.1111/eva.12367`) or paste its address at doi.org. The update job looks it up and puts the paper onto the list. A DOI nobody knows stays among the answers as "not on the list" with the reason, and the job asks again once a day: take the answer back to stop that.

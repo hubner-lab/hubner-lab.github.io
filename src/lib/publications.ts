@@ -13,7 +13,10 @@ export interface PublicationRecord {
   venue: string;
   /** Empty when the source gave none. */
   url: string;
+  /** Kept by the job to choose between two records of one work; the site does not show it. */
   citations: number;
+  /** The day of publication, "YYYY-MM-DD", where a source gave one. */
+  date?: string;
   /** The DOI, bare and in lower case ("10.1111/eva.12367"), once OpenAlex gave it. */
   doi?: string;
   /** The id of the work in OpenAlex ("W2287803853"), once the job matched the record. */
@@ -323,11 +326,12 @@ export type PaperType = 'article' | 'preprint';
 /** A record as the page shows it. */
 export interface Paper {
   year: number;
+  /** "YYYY-MM-DD"; empty when the record has none. */
+  date: string;
   title: string;
   authors: AuthorLine;
   /** Empty when the record has none. */
   venue: string;
-  citations: number;
   link: PaperLink | null;
   type: PaperType;
 }
@@ -335,19 +339,13 @@ export interface Paper {
 export function toPaper(record: PublicationRecord, isLab: (name: string) => boolean): Paper {
   return {
     year: record.year,
+    date: record.date ?? '',
     title: record.title.replace(/\s+/g, ' ').trim(),
     authors: foldAuthors(splitAuthors(record.authors), isLab),
     venue: record.venue.replace(/\s+/g, ' ').trim(),
-    citations: Math.max(0, Math.trunc(record.citations) || 0),
     link: paperLink(record.url, record.doi),
     type: isPreprint(record) ? 'preprint' : 'article',
   };
-}
-
-/** "1 citation", "12 citations", and nothing for a paper that has none. */
-export function citationsLabel(citations: number): string {
-  if (citations <= 0) return '';
-  return `${citations.toLocaleString('en-US')} ${citations === 1 ? 'citation' : 'citations'}`;
 }
 
 export interface YearGroup<T> {
@@ -355,15 +353,22 @@ export interface YearGroup<T> {
   items: T[];
 }
 
-/** The papers by year, the newest year first; inside a year the order of the data is kept. */
-export function groupByYear<T extends { year: number }>(items: T[]): YearGroup<T>[] {
+/**
+ * The papers by year, the newest year first, and inside a year the latest day of publication
+ * first. Papers without a day stand after the others of their year, in the order of the data.
+ */
+export function groupByYear<T extends { year: number; date?: string }>(items: T[]): YearGroup<T>[] {
   const groups = new Map<number, T[]>();
   for (const item of items) {
     const group = groups.get(item.year);
     if (group) group.push(item);
     else groups.set(item.year, [item]);
   }
-  return [...groups].sort(([a], [b]) => b - a).map(([year, list]) => ({ year, items: list }));
+  const latestFirst = (a: T, b: T) => {
+    const [one, two] = [a.date ?? '', b.date ?? ''];
+    return one < two ? 1 : one > two ? -1 : 0;
+  };
+  return [...groups].sort(([a], [b]) => b - a).map(([year, list]) => ({ year, items: list.sort(latestFirst) }));
 }
 
 export interface YearCount {
@@ -387,20 +392,18 @@ export interface Totals {
   count: number;
   articles: number;
   preprints: number;
-  citations: number;
   /** Null when there is no paper at all. */
   firstYear: number | null;
   lastYear: number | null;
 }
 
-export function totals(papers: Pick<Paper, 'year' | 'citations' | 'type'>[]): Totals {
+export function totals(papers: Pick<Paper, 'year' | 'type'>[]): Totals {
   const years = papers.map((p) => p.year);
   const preprints = papers.filter((p) => p.type === 'preprint').length;
   return {
     count: papers.length,
     articles: papers.length - preprints,
     preprints,
-    citations: papers.reduce((sum, p) => sum + p.citations, 0),
     firstYear: years.length ? Math.min(...years) : null,
     lastYear: years.length ? Math.max(...years) : null,
   };

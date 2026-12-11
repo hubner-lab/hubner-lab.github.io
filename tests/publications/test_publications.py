@@ -116,9 +116,9 @@ def rec(title, year=2020, venue="Journal of Things", url="https://example.org/a"
     return {"year": year, "title": title, "authors": "Ann Smith and Sariel Hübner", "venue": venue, "url": url, "citations": citations, **more}
 
 
-def work(n, title, year=2020, kind="article", citations=50, doi=None, authors=("Sariel Hübner", "Someone Else"), orcids=(), venue="Journal of Works"):
+def work(n, title, year=2020, kind="article", citations=50, doi=None, authors=("Sariel Hübner", "Someone Else"), orcids=(), venue="Journal of Works", date=""):
     doi = f"10.1000/w{n}" if doi is None else doi
-    return {"openalex": f"W{n}", "doi": doi, "title": title, "year": year, "type": kind, "citations": citations, "venue": venue,
+    return {"openalex": f"W{n}", "doi": doi, "title": title, "year": year, "date": date, "type": kind, "citations": citations, "venue": venue,
             "url": f"https://doi.org/{doi}" if doi else "", "authors": list(authors), "orcids": list(orcids)}
 
 
@@ -159,6 +159,12 @@ class TestMatching(unittest.TestCase):
         self.assertEqual((full["doi"], full["openalex"]), ("10.1000/w1", "W1"))
         self.assertEqual((bare["venue"], bare["url"]), ("Journal of Works", "https://doi.org/10.1000/w2"))
         self.assertEqual(pubs[0]["citations"], 10, "merge changed the list it was given")
+
+    def test_a_matched_record_takes_the_day_and_a_year_is_listed_newest_first(self):
+        pubs = [rec("Older year", year=2019, date="2019-12-30"), rec("No day"), rec("Early", date="2019-01-01"), rec("Late")]
+        out, _, _ = merge(pubs, [work(1, "Early", date="2020-02-03"), work(2, "Late", date="2020-11-05"), work(3, "No day")])
+        self.assertEqual([(p["title"], p.get("date")) for p in out],
+                         [("Late", "2020-11-05"), ("Early", "2020-02-03"), ("No day", None), ("Older year", "2019-12-30")])
 
     def test_a_doi_that_only_starts_the_same_is_not_in_the_link(self):
         self.assertTrue(pb._doi_in_url("10.1093/molbev/msag051", "https://academic.oup.com/mbe/article-pdf/doi/10.1093/molbev/msag051/67287342/msag051.pdf"))
@@ -295,15 +301,16 @@ class TestReading(unittest.TestCase):
     def test_openalex_works_become_plain_records(self):
         raw = {"meta": {"count": 2}, "results": [
             {"id": "https://openalex.org/W12", "doi": "https://doi.org/10.1111/EVA.12367", "title": "Wild <i>Hordeum</i> &amp; its   relatives", "publication_year": 2016,
-             "type": "review", "cited_by_count": 980, "primary_location": {"landing_page_url": "https://x.example/a", "source": {"display_name": "Evolutionary Applications"}},
+             "publication_date": "2016-02-29", "type": "review", "cited_by_count": 980, "primary_location": {"landing_page_url": "https://x.example/a", "source": {"display_name": "Evolutionary Applications"}},
              "authorships": [{"author": {"display_name": "Sariel Hübner", "orcid": "https://orcid.org/0000-0003-3660-4634"}}, {"author": {"display_name": "No Orcid", "orcid": None}}]},
-            {"id": "https://openalex.org/W13", "doi": None, "title": "No DOI", "publication_year": 2020, "type": "article", "cited_by_count": None,
+            {"id": "https://openalex.org/W13", "doi": None, "title": "No DOI", "publication_year": 2020, "publication_date": "2020-02-30", "type": "article", "cited_by_count": None,
              "primary_location": None, "authorships": []},
         ]}
         (works, said) = self.quiet(pb.read_openalex, raw)
-        self.assertEqual(works[0], {"openalex": "W12", "doi": "10.1111/eva.12367", "title": "Wild Hordeum & its relatives", "year": 2016, "type": "review", "citations": 980,
+        self.assertEqual(works[0], {"openalex": "W12", "doi": "10.1111/eva.12367", "title": "Wild Hordeum & its relatives", "year": 2016, "date": "2016-02-29", "type": "review", "citations": 980,
                                     "venue": "Evolutionary Applications", "url": "https://doi.org/10.1111/eva.12367", "authors": ["Sariel Hübner", "No Orcid"], "orcids": ["0000-0003-3660-4634"]})
         self.assertEqual((works[1]["doi"], works[1]["url"], works[1]["citations"], works[1]["venue"], works[1]["authors"]), ("", "", 0, "", []))
+        self.assertEqual(works[1]["date"], "")   # 30 February is no day
         self.assertEqual(said, "")
 
     def test_one_malformed_work_is_left_out_with_a_warning(self):

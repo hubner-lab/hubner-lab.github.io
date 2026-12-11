@@ -19,7 +19,6 @@ const groups = groupByYear(papers);
 const sum = totals(papers);
 const counts = yearCounts(papers);
 const most = Math.max(1, ...counts.map((y) => y.count));
-const number = (n: number) => n.toLocaleString('en-US');
 const papersOf = (n: number) => `${n} ${n === 1 ? 'paper' : 'papers'}`;
 
 // The bars of the year strip: 36px for the fullest year, 3px for a year with nothing.
@@ -40,7 +39,7 @@ const filters = [
   <div class="wrap">
     <PageHead eyebrow="Publications" title="Publications" image={picture} class="head">
       {sum.count > 0 && (
-        <>{papersOf(sum.count)}, {number(sum.citations)} citations, {sum.firstYear} to {sum.lastYear}.</>
+        <>{papersOf(sum.count)}, {sum.firstYear} to {sum.lastYear}.</>
       )}
     </PageHead>
 

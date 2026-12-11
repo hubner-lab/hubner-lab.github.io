@@ -208,7 +208,7 @@ class TestDoiAnswers(unittest.TestCase):
             (Path(d) / name).write_bytes((DOI_ANSWERS / name).read_bytes())
             found = pb.lookup_doi(pb.FixtureSources(d), self.DOI)
             self.assertEqual(found, {
-                "openalex": "", "doi": self.DOI, "title": "Hybridization and extinction", "year": 2016, "type": "article", "citations": 0,
+                "openalex": "", "doi": self.DOI, "title": "Hybridization and extinction", "year": 2016, "date": "2016-02-22", "type": "article", "citations": 0,
                 "venue": "Evolutionary Applications", "url": f"https://doi.org/{self.DOI}", "orcids": [],
                 # the registry spells two of the names in its own way: the record is what the source says
                 "authors": ["Marco Todesco", "Mariana A. Pascual", "Gregory L. Owens", "Katherine L. Ostevik", "Brook T. Moyers", "Sariel Hübner",
@@ -222,6 +222,9 @@ class TestDoiAnswers(unittest.TestCase):
         good = {"title": ["A <i>title</i> in a list"], "issued": {"date-parts": [[2021]]}, "author": [{"literal": "The Consortium"}, {"given": "Ann"}, 7]}
         found = pb.read_csl(good, "10.1000/x")
         self.assertEqual((found["title"], found["year"], found["authors"], found["venue"]), ("A title in a list", 2021, ["The Consortium", "Ann"], ""))
+        # a day only when the registry gives all of it
+        self.assertEqual(found["date"], "")
+        self.assertEqual(pb.read_csl({**good, "issued": {"date-parts": [[2021, 3, 5]]}}, "10.1000/x")["date"], "2021-03-05")
         for bad in ({"title": "", "issued": {"date-parts": [[2021]]}}, {"title": "No year"}, {"title": "A year that is none", "issued": {"date-parts": [["soon"]]}}, [], "text"):
             with self.assertRaises(pb.BadData, msg=str(bad)):
                 pb.read_csl(bad, "10.1000/x")

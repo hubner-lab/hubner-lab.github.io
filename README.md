@@ -52,7 +52,7 @@ the build.
 ## Where the content comes from
 
 - **Publications**: `src/data/publications.json`, which the job "Update publications from ORCID
-  and OpenAlex" refreshes once a day (`scripts/publications.py`): citation counts and DOIs from
+  and OpenAlex" refreshes once a day (`scripts/publications.py`): dates of publication and DOIs from
   OpenAlex, new papers from the PI's ORCID record and from OpenAlex. A new paper that is neither
   in the ORCID record nor written with another lab member waits in
   `src/data/publications-pending.json` for an admin's "ours / not ours". Nothing leaves the list

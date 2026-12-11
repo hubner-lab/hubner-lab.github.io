@@ -10,7 +10,7 @@ import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import {
-  authorPieces, authorsText, citationsLabel, decisionsOf, doiFromUrl, foldAuthors, foldLine, foldText, groupByYear, isPreprint,
+  authorPieces, authorsText, decisionsOf, doiFromUrl, foldAuthors, foldLine, foldText, groupByYear, isPreprint,
   labMatcher, matchesTerms, nameKey, paperLink, pendingOf, searchFold, searchTerms, splitAuthors, titleKey, toPaper, totals,
   visibleRecords, yearCounts,
 } from '../../src/lib/publications.ts';
@@ -291,7 +291,7 @@ test('isPreprint: by the venue; by the link only when there is no venue', () => 
   for (const r of no) assert.ok(!isPreprint(r), `${JSON.stringify(r)} is not a preprint`);
 });
 
-test('toPaper, citationsLabel, groupByYear, yearCounts, totals', () => {
+test('toPaper, groupByYear, yearCounts, totals', () => {
   const isLab = labMatcher(['Lab Member']);
   const records = [
     { year: 2024, title: ' A  title ', authors: 'Lab Member and B Two', venue: 'bioRxiv', url: 'https://www.biorxiv.org/content/10.1101/2024.09.02.610836.abstract', citations: 1 },
@@ -300,7 +300,7 @@ test('toPaper, citationsLabel, groupByYear, yearCounts, totals', () => {
   ];
   const papers = records.map((r) => toPaper(r, isLab));
   assert.deepEqual(papers[0], {
-    year: 2024, title: 'A title', venue: 'bioRxiv', citations: 1, type: 'preprint',
+    year: 2024, date: '', title: 'A title', venue: 'bioRxiv', type: 'preprint',
     link: { href: 'https://doi.org/10.1101/2024.09.02.610836', doi: '10.1101/2024.09.02.610836' },
     authors: {
       all: [{ name: 'Lab Member', lab: true }, { name: 'B Two', lab: false }],
@@ -311,18 +311,21 @@ test('toPaper, citationsLabel, groupByYear, yearCounts, totals', () => {
   assert.equal(papers[1].link, null);
   assert.equal(papers[1].type, 'article');
 
-  assert.deepEqual(papers.map((p) => citationsLabel(p.citations)), ['1 citation', '', '1,200 citations']);
-
   assert.deepEqual(groupByYear(papers).map((g) => [g.year, g.items.map((p) => p.title)]),
     [[2024, ['A title', 'Second of 2024']], [2021, ['Older']]]);
+
+  // Inside a year: the latest day first, then the papers without a day, in the order of the data.
+  const dated = [['no day', ''], ['March', '2024-03-01'], ['no day either', ''], ['May', '2024-05-20'], ['the year before', '2023-11-02']]
+    .map(([title, date]) => ({ title, date, year: 2024 }));
+  assert.deepEqual(groupByYear(dated)[0].items.map((p) => p.title), ['May', 'March', 'the year before', 'no day', 'no day either']);
 
   assert.deepEqual(yearCounts(papers), [
     { year: 2021, count: 1 }, { year: 2022, count: 0 }, { year: 2023, count: 0 }, { year: 2024, count: 2 },
   ]);
   assert.deepEqual(yearCounts([]), []);
 
-  assert.deepEqual(totals(papers), { count: 3, articles: 2, preprints: 1, citations: 1201, firstYear: 2021, lastYear: 2024 });
-  assert.deepEqual(totals([]), { count: 0, articles: 0, preprints: 0, citations: 0, firstYear: null, lastYear: null });
+  assert.deepEqual(totals(papers), { count: 3, articles: 2, preprints: 1, firstYear: 2021, lastYear: 2024 });
+  assert.deepEqual(totals([]), { count: 0, articles: 0, preprints: 0, firstYear: null, lastYear: null });
 });
 
 test('search: accents, case, dashes and apostrophes do not matter; every word must be there', () => {
@@ -428,6 +431,9 @@ test('data: totals and the year strip agree with the list', (t) => {
   const sum = totals(papers);
   const counts = yearCounts(papers);
   assert.equal(sum.count, records.length);
+  for (const { date, title } of records) {
+    if (date !== undefined) assert.match(date, /^\d{4}-\d{2}-\d{2}$/, `"${title}": the date`);
+  }
   assert.equal(sum.articles + sum.preprints, sum.count);
   assert.equal(counts.reduce((n, y) => n + y.count, 0), sum.count);
   assert.equal(counts[0].year, sum.firstYear);
@@ -436,7 +442,7 @@ test('data: totals and the year strip agree with the list', (t) => {
   assert.deepEqual(groupByYear(papers).map((g) => g.year), counts.filter((y) => y.count > 0).map((y) => y.year).reverse());
   const folded = papers.filter((p) => p.authors.more > 0).length;
   const bold = papers.filter((p) => p.authors.all.some((a) => a.lab)).length;
-  t.diagnostic(`papers: ${sum.count} (${sum.articles} articles, ${sum.preprints} preprints), ${sum.citations} citations, ` +
+  t.diagnostic(`papers: ${sum.count} (${sum.articles} articles, ${sum.preprints} preprints), ` +
     `${sum.firstYear} to ${sum.lastYear}; ${folded} author lists folded; a lab member is bold in ${bold}`);
 });
 
@@ -479,6 +485,7 @@ test('page: every paper is in the markup, in order, with its year and its kind, 
     assert.equal(attr(m[0], 'data-year'), String(listed[i].year), `"${title}": data-year`);
     assert.equal(attr(m[0], 'data-type'), listed[i].type, `"${title}": data-type`);
     assert.ok(!has(m[0], 'hidden'), `"${title}" is hidden in the markup`);
+    assert.doesNotMatch(row, /\d\s+citations?\b/, `"${title}": a citation count is shown`);
   });
 });
 
@@ -519,7 +526,7 @@ test('page: the header and the filter give the totals of the data', () => {
   const html = built();
   const sum = totals(papers);
   const lead = unescape((/<p class="lead"[^>]*>([\s\S]*?)<\/p>/.exec(html)?.[1] ?? '').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
-  assert.equal(lead, `${sum.count} papers, ${sum.citations.toLocaleString('en-US')} citations, ${sum.firstYear} to ${sum.lastYear}.`);
+  assert.equal(lead, `${sum.count} papers, ${sum.firstYear} to ${sum.lastYear}.`);
   const chips = openTags(html, 'label').filter((m) => /\bfilter\b/.test(attr(m[0], 'class') ?? ''))
     .map((m) => element(html, m).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim());
   assert.deepEqual(chips, [`All ${sum.count}`, `Articles ${sum.articles}`, `Preprints ${sum.preprints}`]);

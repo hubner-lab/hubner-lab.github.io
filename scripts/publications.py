@@ -63,7 +63,7 @@ USER_AGENT = "hubner-lab-site-publications"
 ORCID_API = "https://pub.orcid.org/v3.0"
 OPENALEX_API = "https://api.openalex.org"
 DOI_ORG = "https://doi.org"
-OPENALEX_FIELDS = "id,doi,title,publication_year,type,cited_by_count,primary_location,authorships"
+OPENALEX_FIELDS = "id,doi,title,publication_year,publication_date,type,cited_by_count,primary_location,authorships"
 PAGE = 200  # one page of OpenAlex; more works than this is a count that does not add up
 
 # First-seen dates: a flat map from _key(title) to the day ("YYYY-MM-DD") a new
@@ -367,6 +367,24 @@ def read_orcid(data):
     return out
 
 
+def _date(value):
+    """"YYYY-MM-DD" when value is a real day written so, else ""."""
+    text = str(value or "")
+    if not ISO_DATE.fullmatch(text):
+        return ""
+    try:
+        datetime.strptime(text, "%Y-%m-%d")
+    except ValueError:
+        return ""
+    return text
+
+
+def _newest_first(record):
+    """The sort key of the list, to use with reverse=True: the year, then the
+    day of publication. A record without a day stands after those of its year."""
+    return record["year"], record.get("date") or ""
+
+
 def read_openalex(data, expect_all=True):
     """The works of an OpenAlex answer as plain records. BadData when the answer
     has the wrong shape, is empty, or holds fewer works than it counts."""
@@ -393,6 +411,7 @@ def read_openalex(data, expect_all=True):
                 "doi": doi,
                 "title": title,
                 "year": year,
+                "date": _date(r.get("publication_date")),
                 "type": str(r.get("type") or ""),
                 "citations": max(0, int(r.get("cited_by_count") or 0)),
                 "venue": tidy(str(source.get("display_name") or "")),
@@ -433,11 +452,19 @@ def read_csl(data, doi):
             name = tidy(" ".join(str(a.get(k) or "") for k in ("given", "family"))) or tidy(str(a.get("literal") or a.get("name") or ""))
             if name:
                 authors.append(name)
+    date = ""
+    try:
+        parts = data["issued"]["date-parts"][0]
+        date = _date("{:04d}-{:02d}-{:02d}".format(*(int(n) for n in parts[:3])))
+    except (KeyError, IndexError, TypeError, ValueError):
+        pass   # a year or a month alone is not a day
+
     return {
         "openalex": "",
         "doi": doi,
         "title": title,
         "year": year,
+        "date": date,
         "type": "preprint" if data.get("type") == "posted-content" else "article",
         "citations": 0,
         "venue": tidy(first(data.get("container-title"))),
@@ -625,6 +652,7 @@ def _record(work):
         "citations": work["citations"],
         **({"doi": work["doi"]} if PLAIN_DOI_RE.fullmatch(work["doi"] or "") else {}),
         **({"openalex": work["openalex"]} if work["openalex"] else {}),
+        **({"date": work["date"]} if work.get("date") else {}),
     }
 
 
@@ -696,6 +724,8 @@ def merge(pubs, works, orcid_works, team, decisions, seed=False, pi_names=None):
             keys[i] = _key(work["title"])
             continue
         record["citations"] = work["citations"]
+        if work.get("date"):
+            record["date"] = work["date"]
         for field in ("doi", "openalex", "venue", "url"):
             if not record.get(field) and work[field] and (field != "doi" or PLAIN_DOI_RE.fullmatch(work[field])):
                 record[field] = work[field]
@@ -742,7 +772,7 @@ def merge(pubs, works, orcid_works, team, decisions, seed=False, pi_names=None):
     report["waiting"] = [(w["title"], why) for w, why in waiting]
     report["unmatched"] = [out[i].get("title") for i in range(len(pubs)) if i not in taken]
 
-    out.sort(key=lambda p: p["year"], reverse=True)   # stable: the order inside a year stays
+    out.sort(key=_newest_first, reverse=True)   # stable: records without a day keep their order
     pending = sorted(
         ({"ref": f"doi:{w['doi']}" if ANSWERABLE_DOI_RE.fullmatch(w["doi"] or "") else f"oa:{w['openalex']}", **_record(w), "reason": why}
          for w, why in waiting),
@@ -848,7 +878,7 @@ def apply_answers(pubs, pending, decisions, lookup=None, pi_names=None, retry=Fa
         report["added"].append(work["title"])
 
     if len(out) != len(pubs):
-        out.sort(key=lambda p: p["year"], reverse=True)   # stable: the order inside a year stays
+        out.sort(key=_newest_first, reverse=True)   # stable: records without a day keep their order
     report["unresolved"] = sorted(unresolved)
     content = {"v": 1, "papers": papers, "unresolved": [{"doi": doi, "reason": unresolved[doi]} for doi in sorted(unresolved)]}
     return out, content, report
