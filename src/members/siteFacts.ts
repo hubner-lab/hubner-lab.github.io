@@ -1,5 +1,5 @@
 // The "Shared facts" section of the Site tab: the names, the address, the menu labels, the
-// institutes and the "Join us" band that every page reads from the site's configuration.
+// institutes and the "Join Us" button that every page reads from the site's configuration.
 // There is no draft here. The form starts from what was saved last (or from what the site shows),
 // lists what would change on the site, and a save is public at once: the update job writes it
 // into the repository within the hour. Every string goes into the page as text.
@@ -7,16 +7,16 @@ import {
   checkFacts, FACTS_MAX, NAV_COUNT, normalizeFacts, type Facts, type FactsErrors, type FactsKey, type FactsOrg,
 } from '../lib/sitecontent';
 import { button, h } from './dom';
-import type { SiteContext } from './siteNews';
+import type { SiteContext } from './site';
 import { loadFacts, loadSiteInfo, saveFacts, type SiteInfo } from './siteStore';
 
 /** The addresses of the five menu entries: they are the site's, and the form shows them beside the labels. */
-const NAV_PAGES = ['/research/', '/team/', '/publications/', '/news/', '/contact/'];
+const NAV_PAGES = ['/research/', '/team/', '/publications/', '/gallery/', '/contact/'];
 
 const LABELS: Record<FactsKey, string> = {
   name: 'Name of the lab', title: 'Title of the home page', description: 'Description of the site', nav: 'Menu',
   piName: 'Principal investigator', piTitle: 'Academic title', piEmail: 'Email', address: 'Address', city: 'Town and country',
-  affiliations: 'Institutes', funders: 'Funders', joinEnabled: '"Join us" band', joinTitle: 'Heading of the band', joinText: 'Text of the band',
+  affiliations: 'Institutes', funders: 'Funders', joinEnabled: '"Join Us" button', joinTitle: 'Words of the button', joinText: 'Text (not shown)',
   labAuthors: 'Lab members not on the Team page',
 };
 
@@ -235,10 +235,10 @@ export function mountFacts(root: HTMLElement, ctx: SiteContext) {
         affiliations.el, errs.affiliations),
       set('Funders', `Up to ${FACTS_MAX.funders}, or none. Listed in the footer beside the institutes.`,
         funders.el, errs.funders),
-      set('"Join us" band', 'A band on the home page and the Contact page that invites students and postdocs to write.',
-        h('label', { class: 'm-check' }, c.joinEnabled, h('span', {}, 'Show the band')), errs.joinEnabled,
-        field('joinTitle', c.joinTitle, '', 'Heading'),
-        field('joinText', c.joinText, '', 'Text')),
+      set('"Join Us" button', 'A button on the Contact page that opens an email to the PI.',
+        h('label', { class: 'm-check' }, c.joinEnabled, h('span', {}, 'Show the button')), errs.joinEnabled,
+        field('joinTitle', c.joinTitle, '', 'Words of the button'),
+        field('joinText', c.joinText, 'Kept for later; the site does not show it now.', 'Text')),
       set('Lab members not on the Team page', '',
         field('labAuthors', c.labAuthors, `Full names, separated by commas, at most ${FACTS_MAX.labAuthors}. The Publications page prints these names in bold, like the people of the Team page.`, 'Names')),
       h('div', { class: 'm-changes' }, h('p', { class: 'caption mb-1' }, 'What a save changes on the site'), changesEl),

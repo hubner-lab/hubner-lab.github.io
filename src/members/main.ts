@@ -334,7 +334,6 @@ async function setupAdmin(user: User) {
   });
   siteApi = mountSite($('m-site'), {
     db: backend!.db, siteUrl: SITE_URL, papersUrl: PAPERS_URL, syncWorkflow: SYNC_WORKFLOW, waitWarnMs: WAIT_WARN_MS, onError: showError, describe: messageFor,
-    prose: $('m-prose')?.firstElementChild ?? null,
   });
   $('m-tabs').removeAttribute('hidden');
 }

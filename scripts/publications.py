@@ -37,7 +37,7 @@ would refuse (no author, a spelling of the PI's name the site does not know)
 never goes on by itself: it waits, with the reason, for the site's owner.
 
 After the list is written, src/data/publications-seen.json gets the day each
-new paper was first seen (stamp_seen): that is what makes it news on the site.
+new paper was first seen (stamp_seen): that is what puts it among the new papers on the home page.
 """
 
 import argparse
@@ -134,8 +134,8 @@ def annotate(level, message):
 
 
 # --------------------------------------------------------------------------
-# First-seen dates (unchanged from the Scholar job: the news of the site and
-# the ids of the feed hang on these keys)
+# First-seen dates (unchanged from the Scholar job: the new papers on the home
+# page hang on these keys)
 # --------------------------------------------------------------------------
 
 

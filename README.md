@@ -9,7 +9,7 @@ goes live by itself.
 
 | You want to | Read |
 |---|---|
-| Change a text, add a news post, add a person, switch a block on | [`CONTENT.md`](CONTENT.md) |
+| Change a text, add a person, switch a block on | [`CONTENT.md`](CONTENT.md) |
 | Approve member cards, keep records for alumni | [`docs/members-admin.md`](docs/members-admin.md) |
 | Understand or repair the job that copies cards into the site | [`docs/members-sync.md`](docs/members-sync.md) |
 | Build, test, change or release the site | this file |
@@ -34,33 +34,30 @@ the build.
 | Path | What it holds |
 |---|---|
 | `src/site.config.ts` | the facts the pages share: names, navigation, contact, address, affiliations, funders, the map point, the switches |
-| `src/pages/` | one file per page: home, Research, Team, Publications, News and its posts, Contact, the "page not found" page, the members portal, the RSS feed |
-| `src/components/` | the parts of the pages; `ui/` holds the shared small ones (button, card, chip, section header, icon, portrait, post text) |
+| `src/pages/` | one file per page: home, Research, Team, Publications, Gallery (with the pictures it makes), Contact, the "page not found" page, the members portal |
+| `src/components/` | the parts of the pages; `ui/` holds the shared small ones (button, card, chip, section header, icon, portrait) |
 | `src/layouts/Base.astro` | the frame of every page: head, navigation, footer, and the one script every page runs |
 | `src/styles/global.css` | the design tokens (colours of both themes, type sizes, corners) and the base rules; `fonts.css` beside it declares the two typefaces |
-| `src/lib/` | the logic, as plain functions with tests: publications, the news list, the text of a news post typed in the portal, the team order, the cards |
-| `src/content/news/`, `src/content/team/` | news posts and people, one Markdown file each (`src/content.config.ts` states their fields) |
+| `src/lib/` | the logic, as plain functions with tests: publications, the list of new papers, the names in italics, the team order, the cards |
+| `src/content/team/` | people, one Markdown file each (`src/content.config.ts` states their fields) |
 | `src/data/` | `publications.json`, `publications-seen.json` and `publications-pending.json`, written by the publications job; `publications-decisions.json` (the answers of the admins about publications), `site/facts.json` and `site/texts.json`, written by the members sync from what an admin saved in the Site tab |
 | `src/assets/` | pictures the build resizes and compresses: the hero poster, the research pictures, the contact map, people's photos |
 | `src/members/`, `firebase/` | the members portal (`/members`) and its security rules |
 | `public/` | files served as they are: the hero video, the social image, `robots.txt`, the icons |
-| `scripts/` | the jobs and the tools: `publications.py`, `backfill_seen.py`, `members_sync.py` with its parts `portal_rest.py`, `sync_news.py`, `sync_site.py` and `sync_pubs.py`, `contact-map.mjs`, `social-image.mjs` |
+| `scripts/` | the jobs and the tools: `publications.py`, `backfill_seen.py`, `members_sync.py` with its parts `portal_rest.py`, `sync_gallery.py`, `sync_site.py` and `sync_pubs.py`, `contact-map.mjs`, `social-image.mjs` |
 | `tests/` | `site/` (the built pages), `team/`, `portal/`, `rules/`, `publications/`, `sync/`, `shared/` (lists of documents that more than one test reads) |
 | `.github/workflows/` | `deploy.yml` (release), `ci.yml` (build check on other branches), `publications.yml`, `members-sync.yml` |
 | `design/` | sources that the build does not read: the design picker and the social image |
 
 ## Where the content comes from
 
-- **News**: the files in `src/content/news/`. They are written by hand as Markdown, or copied from
-  the members portal by the same job that copies the people (`scripts/sync_news.py`); such a file
-  holds its text as a string, which the page reads with `src/lib/richtext.ts`, not as Markdown.
 - **Publications**: `src/data/publications.json`, which the job "Update publications from ORCID
   and OpenAlex" refreshes once a day (`scripts/publications.py`): citation counts and DOIs from
   OpenAlex, new papers from the PI's ORCID record and from OpenAlex. A new paper that is neither
   in the ORCID record nor written with another lab member waits in
   `src/data/publications-pending.json` for an admin's "ours / not ours". Nothing leaves the list
   by itself. The same job records in `src/data/publications-seen.json` the day it first saw each
-  paper; a paper with such a day appears as "New paper" in the news by itself. An admin answers
+  paper; a paper with such a day appears among the new papers of the home page by itself. An admin answers
   in the "Site" tab of `/members` ("ours / not ours", a paper added by its DOI, a paper that is
   not shown); the answers arrive as `src/data/publications-decisions.json`, the hourly job
   carries them out (`publications.py --apply-only`), and a hidden paper is left out when the
@@ -69,7 +66,7 @@ the build.
   written by hand, or copied from the members portal by the job "Sync team cards from the members
   portal" (`scripts/members_sync.py`). The site never reads the portal's database.
 - **The facts the pages share** (the names, the address, the menu labels, the institutes, the
-  "Join us" band): `src/site.config.ts` holds the repository's values, and an admin changes them
+  "Join Us" button): `src/site.config.ts` holds the repository's values, and an admin changes them
   in the "Site" tab of `/members`; what was saved arrives as `src/data/site/facts.json` and is
   laid over the file's values field by field (`src/lib/sitecontent.ts`).
 - **The texts of the home page and of the Research page**: `src/site.texts.ts` holds the
@@ -78,14 +75,17 @@ the build.
   italics everywhere or nowhere (`pieces()` in `src/lib/richtext.ts`).
 - **Everything else**: `src/site.config.ts` and the page files.
 
-One list (`src/lib/feed.ts`) feeds the "Latest" rows of the home page, the News page and
-`/rss.xml`. The build asks no other site for anything, and neither does a public page when it is
+`src/lib/feed.ts` picks the papers of the "Latest" list on the home page. The build asks no other site for anything, and neither does a public page when it is
 opened: the fonts, the map and the video are files of this site.
 
 ## The look
 
 The design was chosen in November 2026, element by element, with the picker in `design/picker/`.
-What a change has to respect:
+A second round followed in December 2026 (`design/informal/`): Team, Publications and Gallery carry
+their title over a picture (`PageHead.astro`), the home page has four picture tiles, the alumni
+are names, and the footer shows the logos of IBCC and Tel-Hai. The header pictures were drawn by
+Gemini and show no real place of the lab; the Gallery holds real photos only. What a change has
+to respect:
 
 - **Tokens.** Every colour, corner and type size is a token in `src/styles/global.css`. The dark
   theme is the default and stands in the markup (`<html data-theme="dark">`); the light theme
@@ -121,7 +121,7 @@ Fonts have no limit; the test reports them (a first visit loads two files, about
 
 ```sh
 pnpm install --frozen-lockfile && pnpm build      # the site tests and the portal tests read dist/
-node --test "tests/site/*.test.mjs" tests/team/model.test.mjs tests/team/photos.test.mjs tests/portal/limits.test.mjs tests/portal/managed.test.mjs tests/portal/preview.test.mjs tests/portal/sitelimits.test.mjs
+node --test "tests/site/*.test.mjs" tests/team/model.test.mjs tests/team/photos.test.mjs tests/portal/limits.test.mjs tests/portal/managed.test.mjs tests/portal/preview.test.mjs tests/portal/sitelimits.test.mjs tests/portal/gallery.test.mjs
 node tests/team/roster.test.mjs && node tests/portal/bundle.test.mjs
 python3 -m unittest discover -s tests/sync && python3 -m unittest discover -s tests/publications
 ```
@@ -145,7 +145,7 @@ motion), `tokens` (retired names stay out), `sitemap` (the sitemap and `robots.t
   minutes. A build that fails publishes nothing, and the site stays as it was.
 - A push to any other branch runs `ci.yml`: the same build, and nothing is published.
 - Two jobs also commit to `main`: the publications job once a day, and the members sync every
-  hour (cards, news, facts, page texts, and the answers about publications with what they
+  hour (cards, facts, page texts, and the answers about publications with what they
   change in the list). Run `git pull --ff-only` before you commit there.
 - To undo a release, revert its commit and push: the previous site is built again.
 

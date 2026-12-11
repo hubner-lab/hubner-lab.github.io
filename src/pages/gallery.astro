@@ -1,0 +1,135 @@
+---
+// The Gallery page: the photos admins publish in the portal, in an even grid, the newest first.
+// Each preview is a plain link to the large picture, so it works without a script; with one, a
+// click opens the large view over the page, with the caption and a Close button. With no photo
+// the page says so and draws no grid.
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import picture from '../assets/headers/gallery.jpg';
+import { photos } from '../lib/gallery';
+import { formatDay } from '../lib/feed';
+import { site } from '../site.config';
+
+const shots = await photos();
+---
+
+<Base title="Gallery" description={`Photos from the ${site.name}.`}>
+  <div class="wrap">
+    <PageHead eyebrow="Gallery" title="Life in the lab" image={picture} class="head">
+      {shots.length === 0 ? 'Photos are coming soon.' : 'Fieldwork, bench work and the people doing it.'}
+    </PageHead>
+
+    {shots.length > 0 && (
+      <ul class="shots" data-gallery>
+        {shots.map((shot) => (
+          <li class="reveal">
+            <a href={`/gallery/${shot.key}-l.webp`} data-shot data-caption={[shot.caption, formatDay(shot.day)].filter(Boolean).join(' · ')}>
+              <img src={`/gallery/${shot.key}-s.webp`} alt={shot.alt} width="480" height="360" loading="lazy" decoding="async" />
+            </a>
+            {shot.caption && <p>{shot.caption}</p>}
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+
+  <dialog class="view" aria-label="Photo">
+    <img alt="" />
+    <p><span></span><button type="button">Close</button></p>
+  </dialog>
+</Base>
+
+<script>
+  const view = document.querySelector<HTMLDialogElement>('dialog.view');
+  const large = view?.querySelector('img');
+  const caption = view?.querySelector('span');
+  if (view && large && caption && typeof view.showModal === 'function') {
+    document.querySelector('[data-gallery]')?.addEventListener('click', (event) => {
+      const link = (event.target as Element).closest<HTMLAnchorElement>('a[data-shot]');
+      // a click that asks for a new tab keeps doing that
+      const mouse = event as MouseEvent;
+      if (!link || mouse.ctrlKey || mouse.metaKey || mouse.shiftKey) return;
+      event.preventDefault();
+      large.removeAttribute('src');
+      large.src = link.href;
+      large.alt = link.querySelector('img')?.alt ?? '';
+      caption.textContent = link.dataset.caption ?? '';
+      view.showModal();
+    });
+    view.querySelector('button')?.addEventListener('click', () => view.close());
+    // a click beside the box, on the dimmed page, closes it
+    view.addEventListener('click', (event) => { if (event.target === view) view.close(); });
+  }
+</script>
+
+<style>
+  .head {
+    margin-top: 28px;
+  }
+  .shots {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 24px;
+    list-style: none;
+  }
+  .shots a {
+    display: block;
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+  .shots img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+  .shots p {
+    margin-top: 6px;
+    font-size: var(--text-meta);
+    color: var(--color-muted);
+    overflow-wrap: break-word;
+  }
+  @media (width >= 40rem) {
+    .shots { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  }
+
+  .view {
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    width: fit-content;
+    max-width: min(75rem, 94vw);
+    color: var(--color-ink);
+    background: var(--color-surface);
+  }
+  .view::backdrop {
+    background: rgb(0 0 0 / 0.82);
+  }
+  .view img {
+    max-width: 100%;
+    max-height: 80vh;
+    min-height: 8rem;
+    margin-inline: auto;
+  }
+  .view p {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 16px;
+  }
+  .view button {
+    flex: none;
+    padding: 6px 16px;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    font: inherit;
+    color: inherit;
+    background: none;
+    cursor: pointer;
+  }
+</style>

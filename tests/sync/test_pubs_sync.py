@@ -60,7 +60,6 @@ class Base(unittest.TestCase):
         (self.repo / "src" / "data").mkdir(parents=True)
         (self.repo / "src" / "data" / "firebase-config.json").write_text('{"projectId": "demo-members"}\n')
         (self.repo / "src" / "content" / "team").mkdir(parents=True)
-        (self.repo / "src" / "content" / "news").mkdir(parents=True)
         self.file = self.repo / "src" / "data" / "publications-decisions.json"
         self.fix = self.root / "fixture"
         mf.build(self.fix, [])

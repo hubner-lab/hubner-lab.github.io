@@ -5,7 +5,8 @@
 // strip is made of plain links and works either way.
 import Base from '../layouts/Base.astro';
 import PublicationItem from '../components/PublicationItem.astro';
-import SectionHeader from '../components/ui/SectionHeader.astro';
+import PageHead from '../components/PageHead.astro';
+import picture from '../assets/headers/publications.jpg';
 import Card from '../components/ui/Card.astro';
 import Tag from '../components/ui/Tag.astro';
 import Icon from '../components/ui/Icon.astro';
@@ -37,13 +38,11 @@ const filters = [
 
 <Base title="Publications" description={`Articles and preprints from the ${site.name}, with links to the papers.`}>
   <div class="wrap">
-    <SectionHeader as="h1" eyebrow="Publications" title="Publications" class="head reveal">
-      <Fragment slot="lead">
-        {sum.count > 0 && (
-          <>{papersOf(sum.count)}, {number(sum.citations)} citations, {sum.firstYear} to {sum.lastYear}.</>
-        )}
-      </Fragment>
-    </SectionHeader>
+    <PageHead eyebrow="Publications" title="Publications" image={picture} class="head">
+      {sum.count > 0 && (
+        <>{papersOf(sum.count)}, {number(sum.citations)} citations, {sum.firstYear} to {sum.lastYear}.</>
+      )}
+    </PageHead>
 
     <div class="body reveal" style="--i: 1" data-pubs>
       <div class="tools">
@@ -112,8 +111,8 @@ const filters = [
 
 <style>
   .head {
-    padding-top: var(--spacing-section);
-    padding-bottom: 12px;
+    margin-top: 28px;
+    margin-bottom: 12px;
   }
   .body {
     display: flex;
@@ -278,7 +277,6 @@ const filters = [
   }
 
   @media (width < 40rem) {
-    .head { padding-top: 28px; }
     .search { max-width: none; }
     .bars { --bar-gap: 3px; }
     .year { grid-template-columns: minmax(0, 1fr); gap: 0; }

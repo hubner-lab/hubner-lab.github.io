@@ -2,9 +2,9 @@
 
 `python3 tests/sync/make_fixtures.py` regenerates tests/sync/fixtures/ (the
 committed base set: four cards over two pages, two with photos, one of them
-still in the old 16-field shape; three news posts over two pages; the shared
+still in the old 16-field shape; the shared
 facts and the page texts; and four answers about publications). The tests
-import `build()`, `build_news()`, `build_site()` and `build_decisions()` and
+import `build()`, `build_site()` and `build_decisions()` and
 write their own variants into temporary directories.
 """
 
@@ -132,60 +132,6 @@ def build(directory, specs=None, pages=None):
 
 
 # ---------------------------------------------------------------------------
-# News posts: the `news_published` collection
-# ---------------------------------------------------------------------------
-
-NEWS_KEYS = ("title", "date", "summary", "tags", "body")
-
-
-def news_spec(post_id, slug, title, day, body, **kw):
-    """One published news post. kw overrides any field of the document; a key
-    given as None is left out of it."""
-    content = {"title": title, "date": day, "summary": "", "tags": "", "body": body}
-    content.update({k: v for k, v in kw.items() if k in content})
-    fields = {**content, "v": 1, "slug": slug, "rev": rev_of(content)}
-    fields.update({k: v for k, v in kw.items() if k not in content})
-    return {"id": post_id, "fields": {k: v for k, v in fields.items() if v is not None}}
-
-
-def base_news_specs():
-    return [
-        news_spec("postAaaaaaaaaaaaaaaa01", "2026-11-02-field-season", "Field season is over", "2026-11-02",
-                  "We are back from the field.\n\nThe collection of *Hordeum spontaneum* grew by 212 accessions.",
-                  summary="Four weeks, nine sites, 212 new accessions.", tags="field work, wild barley"),
-        news_spec("postBbbbbbbbbbbbbbbb02", "2026-11-20-open-position", "PhD position open", "2026-11-20",
-                  "We are looking for a PhD student.\n\n- start: spring 2027\n- write to [the lab](/contact/)"),
-        news_spec("postCcccccccccccccccc03", "2026-12-01-seminar", "Seminar: genomics of adaptation", "2026-12-01",
-                  "The seminar is on **Thursday** at 14:00.", tags="seminar"),
-    ]
-
-
-def news_doc_of(s):
-    fields = {k: enc(v) for k, v in s["fields"].items()}
-    fields["publishedAt"] = {"timestampValue": "2026-12-01T10:00:00Z"}
-    return {"name": f"{DOCS}/news_published/{s['id']}", "fields": fields,
-            "createTime": "2026-12-01T10:00:00Z", "updateTime": "2026-12-01T10:00:00Z"}
-
-
-def build_news(directory, specs=None, pages=None):
-    """Write news_published.json, news_published.page2.json, ... `pages` is a
-    list of lists of specs; default: two per page."""
-    directory = Path(directory)
-    directory.mkdir(parents=True, exist_ok=True)
-    for old in directory.glob("news_published*.json"):
-        old.unlink()
-    specs = base_news_specs() if specs is None else specs
-    if pages is None:
-        pages = [specs[i:i + 2] for i in range(0, len(specs), 2)] or [[]]
-    for n, page in enumerate(pages, start=1):
-        body = {"documents": [news_doc_of(s) for s in page]} if page else {}
-        if n < len(pages):
-            body["nextPageToken"] = f"page{n + 1}"
-        name = "news_published.json" if n == 1 else f"news_published.page{n}.json"
-        (directory / name).write_text(json.dumps(body, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-
-
-# ---------------------------------------------------------------------------
 # Site documents: `site/facts`
 # ---------------------------------------------------------------------------
 
@@ -309,7 +255,6 @@ def build_decisions(directory, specs=None, pages=None):
 if __name__ == "__main__":
     out = Path(__file__).resolve().parent / "fixtures"
     build(out)
-    build_news(out)
     build_site(out, facts=site_doc("facts", base_facts()), texts=site_doc("texts", base_texts()))
     build_decisions(out)
     print(f"wrote {len(list(out.glob('*.json')))} fixture files to {out}", file=sys.stderr)

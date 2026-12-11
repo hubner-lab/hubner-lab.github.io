@@ -8,7 +8,7 @@ import ThemeToggle from './ThemeToggle.astro';
 import Icon from './ui/Icon.astro';
 import { site } from '../site.config';
 
-// A path without the slashes at its ends: '' is the home page, 'news/a-post' a page under News.
+// A path without the slashes at its ends: '' is the home page, 'team/a-page' a page under Team.
 const strip = (p: string) => p.replace(/^\/+|\/+$/g, '');
 const here = strip(Astro.url.pathname);
 const current = (href: string) => {

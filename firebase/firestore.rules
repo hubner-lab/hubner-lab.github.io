@@ -118,6 +118,44 @@ service cloud.firestore {
         && validNews(d, 1);
     }
 
+    // A photo of the Gallery is three documents under one id: the working copy the admins keep
+    // (`gallery`), the picture itself (`gallery_images`, stored once and never rewritten) and,
+    // while it is published, the public copy without the picture (`gallery_published`).
+    // `photoRev` is the hash of the picture, `rev` that of what the public copy says.
+    function galleryKeys() { return ['caption','alt','date','photoRev']; }
+    function validGallery(d) {
+      return line(d.caption, 0, 140) && line(d.alt, 1, 200) && isDay(d.date) && isRev(d.photoRev);
+    }
+    function validGalleryDraft(d) {
+      return d.keys().hasOnly(galleryKeys().concat(['status','updatedAt']))
+        && d.keys().hasAll(galleryKeys().concat(['status','updatedAt']))
+        && validGallery(d)
+        && d.status in ['draft','published','unpublished']
+        && d.updatedAt == request.time;
+    }
+    function validGalleryPublished(d) {
+      return d.keys().hasOnly(galleryKeys().concat(['v','rev','publishedAt']))
+        && d.keys().hasAll(galleryKeys().concat(['v','rev','publishedAt']))
+        && d.v == 1 && isRev(d.rev)
+        && d.publishedAt == request.time
+        && validGallery(d);
+    }
+    // A JPEG of at most 300 KB, its longest side 400 to 1600 px, no side more than twice the other.
+    function validGalleryImage(d) {
+      return d.keys().hasOnly(['data','rev','w','h','updatedAt'])
+        && d.keys().hasAll(['data','rev','w','h','updatedAt'])
+        && d.data is bytes && d.data.size() >= 2000 && d.data.size() <= 307200
+        && isRev(d.rev)
+        && d.w is int && d.h is int && d.w >= 200 && d.h >= 200 && d.w <= 1600 && d.h <= 1600
+        && (d.w >= 400 || d.h >= 400)
+        && d.w <= 2 * d.h && d.h <= 2 * d.w
+        && d.updatedAt == request.time;
+    }
+    // The picture beside a copy is the one the copy names.
+    function samePicture(id, photoRev) {
+      return getAfter(/databases/$(database)/documents/gallery_images/$(id)).data.rev == photoRev;
+    }
+
     // The facts and the page texts are large documents, and a rule may evaluate 1000 expressions
     // at most. So here a one-line string is held by one pattern that also carries its length, a
     // short list of lines is checked place by place, and of a list of maps (institutes, funders,
@@ -250,6 +288,26 @@ service cloud.firestore {
       allow create, update: if isAdmin() && validNewsPublished(request.resource.data)
         && existsAfter(/databases/$(database)/documents/news/$(id))
         && getAfter(/databases/$(database)/documents/news/$(id)).data.get('slug', '') == request.resource.data.slug;
+      allow delete: if isAdmin();
+    }
+
+    match /gallery/{id} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() && validGalleryDraft(request.resource.data)
+        && samePicture(id, request.resource.data.photoRev);
+      allow delete: if isAdmin();
+    }
+    match /gallery_published/{id} {
+      allow read: if true;
+      allow create, update: if isAdmin() && validGalleryPublished(request.resource.data)
+        && existsAfter(/databases/$(database)/documents/gallery/$(id))
+        && samePicture(id, request.resource.data.photoRev);
+      allow delete: if isAdmin();
+    }
+    // The picture is public only while its photo is published.
+    match /gallery_images/{id} {
+      allow get: if isAdmin() || exists(/databases/$(database)/documents/gallery_published/$(id));
+      allow create: if isAdmin() && validGalleryImage(request.resource.data);
       allow delete: if isAdmin();
     }
 

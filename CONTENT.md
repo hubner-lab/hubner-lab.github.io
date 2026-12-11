@@ -9,8 +9,7 @@ reaches the site, and what still needs the owner of the site. The details of eve
 
 | What | Where | Who |
 |---|---|---|
-| News posts | portal, "Site" tab, News | an admin |
-| The name of the lab, the menu labels, the PI's name, title and email, the address, the institutes, the funders, the "Join us" band, extra bold author names | portal, "Site" tab, Shared facts | an admin |
+| The name of the lab, the menu labels, the PI's name, title and email, the address, the institutes, the funders, the "Join Us" button, extra bold author names | portal, "Site" tab, Shared facts | an admin |
 | The texts of the home page and of the Research page | portal, "Site" tab, Page texts | an admin |
 | Publications: papers that wait for "ours / not ours", a paper added by its DOI, a paper that should not be shown | portal, "Site" tab, Publications | an admin |
 | A person's own card on the Team page | portal, "My card" | every lab member, then an admin approves |
@@ -29,7 +28,7 @@ repository, checks that the site still builds, and publishes the site again.
 
 - The job is scheduled every hour. GitHub starts scheduled jobs when it has room for them, which
   can be much later than the hour, so "within the hour" is the usual case and not a promise.
-- To publish at once: the admin queue and the News and Publications sections of the "Site" tab
+- To publish at once: the admin queue and the Publications section of the "Site" tab
   have a link ("Publish now", "Update now") that opens the job on GitHub; press **Run workflow**
   there. One run publishes everything that waits, of every kind. This needs a GitHub account
   with write access to the repository.
@@ -37,26 +36,16 @@ repository, checks that the site still builds, and publishes the site again.
   something has waited more than 90 minutes.
 - After the job, a browser may show the old page for up to ten minutes: reload with Ctrl+Shift+R.
 
-## News
+## New papers
 
-"Site" tab, **New post**: a title, a day, a one-sentence summary, tags and the text, with a
-preview beside the form.
+When the publications job lists a paper of this year or the last for the first time, it records
+the day. The "Latest" list of the home page shows the six papers that arrived last and, while
+these are fewer than six, the most recent of the other papers. There is nothing to write.
 
-- **Save draft** keeps the post for the admins. **Save and publish** makes it public. A published
-  post can be changed, unpublished (it stays in the portal) or deleted.
-- The address of a post, `/news/<day>-<title>/`, is set when it is first published and never
-  changes afterwards.
-- The text is plain writing with a few marks: an empty line starts a paragraph, lines that start
-  with `- ` or `1. ` are a list, `**bold**`, `*italics*`, a link as `[words](https://…)` or just
-  the address. Pictures, headings and tables are not possible in the form.
-- The summary is the line under the title in the "Latest" list of the home page, on the News
-  page and in the RSS feed (`/rss.xml`). One sentence under 120 characters reads best.
+## Gallery
 
-**New papers appear in the news by themselves.** You do not write a post for a new paper. When
-the publications job lists a paper of this year or the last for the first time, the paper stands
-as "New paper" on the News page, in the "Latest" list and in the feed, with that day. The home
-page shows six rows: the newest posts and new papers together and, while these are fewer than six,
-the most recent of the other papers.
+An admin adds photos in the "Site" tab of `/members`, section Gallery (`docs/members-admin.md`). The
+Gallery page shows them newest first; a click opens the large view.
 
 ## Team members
 
@@ -89,8 +78,8 @@ What the job cannot decide is answered in the "Site" tab, **Publications**:
   good.
 - **Add a paper by its DOI**: for a paper the job does not find. Type the DOI or paste its
   address at doi.org.
-- **Papers on the list**: "Hide" takes a paper off the Publications page, the news and the
-  totals; "Show again" brings it back. Nothing is deleted.
+- **Papers on the list**: "Hide" takes a paper off the Publications page, the home page and
+  the totals; "Show again" brings it back. Nothing is deleted.
 - **Answers**: what was answered so far; every answer can be taken back.
 
 **Lab members in bold.** In an author list the page prints in bold everyone who is on the Team
@@ -105,7 +94,7 @@ PI's ORCID record: the job trusts that record.
 
 "Site" tab, **Shared facts**: the name of the lab, the title and the description of the site,
 the five menu labels, the PI's name, academic title and email, the postal address and the town,
-the institutes and the funders (a name, a short name, a link), the "Join us" band with its switch,
+the institutes and the funders (a name, a short name, a link), the "Join Us" button with its switch,
 heading and text, and the extra names for bold on the Publications page.
 
 - There is no draft. The box "What a save changes on the site" lists every difference against
@@ -143,32 +132,11 @@ Firebase console.
 | The map of the Contact page | `map` in `src/site.config.ts`, then `node scripts/contact-map.mjs` and a commit of the three files it writes |
 | The picture a shared link shows | `public/og.jpg` (`README.md` says how to make it again) |
 | The addresses of the pages, a new page | `nav` in `src/site.config.ts` and the files in `src/pages/` |
-| A news post with headings, pictures or tables | a Markdown file in `src/content/news/` (below) |
 | A new spelling of the PI's name in author lists | `pi.spellings` in `src/site.config.ts`; a paper that needs it waits in the portal with that reason |
-| Taking a paper out of the news while it stays on the list | its day in `src/data/publications-seen.json` replaced by `null` |
+| Taking a paper off the new papers of the home page while it stays on the list | its day in `src/data/publications-seen.json` replaced by `null` |
 | Removing a paper from the list for good | "Hide" in the portal is the way: a record deleted from `src/data/publications.json` by hand comes back with the next daily refresh when the sources still name the PI as its author |
 | The starting values of the facts and the texts | `src/site.config.ts`, `src/site.texts.ts`: what a form saves is laid over them |
 | A red run of the update job | `docs/members-admin.md`, "When the sync job is red" |
-
-### A news post as a file
-
-Create `src/content/news/YYYY-MM-DD-short-title.md`. The file name is the address of the post.
-
-```markdown
----
-title: New paper on barley adaptation published in Nature Plants
-date: 2026-09-01
-tags: [publication, barley, adaptation]
-summary: One sentence about the post.
----
-
-Full text of the post. Standard Markdown works: **bold**, *italic*,
-[links](https://example.com), headings, bullet lists, quotes, tables.
-```
-
-A post written this way is listed in the portal under "Written by hand"; "Move into the portal"
-turns it into a post of the form, where headings, pictures and tables would show as the
-characters that were typed.
 
 ### A team entry as a file
 
@@ -207,7 +175,6 @@ hour): run `git pull --ff-only` first.
 
 | What | Where |
 |---|---|
-| News posts | the portal; files in `src/content/news/*.md` |
 | Team members and their photos | the portal; files in `src/content/team/*.md`, `src/assets/team/*.jpg` |
 | What an admin saved in Shared facts and Page texts | `src/data/site/facts.json`, `src/data/site/texts.json` (written by the update job) |
 | The values those are laid over | `src/site.config.ts`, `src/site.texts.ts` |

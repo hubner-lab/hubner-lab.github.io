@@ -1,8 +1,7 @@
 """
 What every kind of the members sync shares: reading the portal's public
 Firestore documents over REST (no credentials), decoding them, and writing
-files. Used by members_sync.py (team cards), sync_news.py (news posts),
-sync_site.py (the site documents) and sync_pubs.py (answers about publications).
+files. Used by members_sync.py (team cards), sync_gallery.py (the Gallery), sync_site.py (the site documents) and sync_pubs.py (answers about publications).
 Python standard library only. See docs/members-sync.md.
 """
 
@@ -265,7 +264,7 @@ _FM_RE = re.compile(r"\A---\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n|\Z)", re.S)
 
 def frontmatter_value(text, key):
     """The string a front matter holds under `key` on a line of its own, or None.
-    Enough to tell a synced file (`uid:` of a card, `post:` of a news post) from
+    Enough to tell a synced file (`uid:` of a card) from
     a hand-written one; it is not a YAML parser."""
     m = _FM_RE.match(text)
     if not m:

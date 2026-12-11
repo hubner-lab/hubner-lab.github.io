@@ -11,7 +11,7 @@
 import { formatDay } from '../lib/feed';
 import { button, h } from './dom';
 import { DECISION_KINDS, findTerms, hideRef, isDecisionRef, parseDoi, type DecisionKind } from './siteLimits';
-import type { SiteContext } from './siteNews';
+import type { SiteContext } from './site';
 import {
   deleteDecision, loadDecisions, loadPapersInfo, saveDecision, type DecisionRow, type ListedPaper, type PapersInfo, type WaitingPaper,
 } from './siteStore';
@@ -249,7 +249,7 @@ export function mountPapers(root: HTMLElement, ctx: SiteContext) {
     count();
     return h('div', { class: 'm-part' },
       h('h3', { class: 'm-subhead' }, 'Papers on the list'),
-      h('p', { class: 'm-small' }, '"Hide" takes a paper off the Publications page, the news and the totals. Nothing is deleted: the paper stays in the list file, and "Show again" brings it back.'),
+      h('p', { class: 'm-small' }, '"Hide" takes a paper off the Publications page, the home page and the totals. Nothing is deleted: the paper stays in the list file, and "Show again" brings it back.'),
       said('listed'),
       h('div', { class: 'm-doirow' }, search),
       total,

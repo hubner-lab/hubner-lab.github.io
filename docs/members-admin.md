@@ -100,29 +100,25 @@ Approving a card does not change the site by itself. The job "Sync team cards fr
 - After a change, a browser may show the old page for up to ten minutes (GitHub Pages lets it keep a copy that long): reload with Ctrl+Shift+R.
 - The member's page says "Approved and live" once the site has the card.
 
-## The Site tab: news
+## The Site tab: Gallery
 
-An admin has a third tab, "Site", with four sections: the news of the lab, the shared facts, the page texts and the publications. The first is the news.
+An admin has a third tab, "Site", with four sections: the Gallery, the shared facts, the page texts and the publications. The first is the Gallery.
 
-- **New post** opens the form: title, day, summary (the line under the title in the lists and in the feed), tags, and the text. The preview beside the form shows the text as the site will set it.
-- The text is plain writing with a few marks: an empty line starts a new paragraph, a new line inside a paragraph is a line break, a line that starts with `- ` or `1. ` is a list item, `**bold**`, `*italics*`, a link as `[words](https://…)` or just the address (also `mailto:` and a path of this site such as `/team/`). Anything else, a tag or a picture included, is shown as the characters that were typed. A backslash before `*` or `[` writes that character itself. Pictures are not possible.
-- **Save draft** keeps the post for the admins only. **Save and publish** makes it public: the site shows it after its next update, within the hour. The address of a post (`/news/<day>-<title>/`) is set at the first publish and never changes, also when the title or the day changes later.
-- A published post can be edited and saved without publishing: the list then says "Changes not published", and the site keeps the published version until "Save and publish".
-- **Unpublish** takes the post off the site and keeps it in the portal; publishing it again uses the same address. **Delete** removes it for good.
-- The list says where a post stands: "Draft", "Published" (with "on the site" or "waiting for the site"), "Changes not published", "Unpublished". A post that has waited more than 90 minutes for the site raises the same warning as a card.
-- **Written by hand** lists the posts that are still files in the repository. "Move into the portal" turns one into a published post under the same address, so it can be edited in the form from then on; nothing changes for a reader.
-- Taking a post down needs nothing else: the update job removes up to two posts in one run by itself, the last one included. Only when three or more disappear at once does it stop and ask for a run by hand with `allow_shrink` ticked, because that is also what a wrong or emptied database looks like.
-
-The limits of a post: title 120 characters, summary 300, tags 160, text 20000, a day between 2000 and 2099.
+- **Add a photo**: choose a picture (JPEG or PNG), write what it shows (required: it is read aloud to people who cannot see it), a caption if you want one under the photo, and the day. **Publish** makes it public; **Save as draft** keeps it for the admins.
+- The picture is made smaller in your browser (at most 1600 px and 300 KB) and loses the data of the camera, including where it was taken. It needs at least 400 px on its long side, and no side may be more than twice the other: crop a panorama first.
+- A published photo reaches the site at its next update. The list says "waiting for the site" until it is there.
+- The words of a photo can be changed at any time. To change the picture itself, delete the photo and add the new one.
+- **Take off the site** keeps the photo in the portal; **Delete** removes it for good. The update job removes up to two photos in one run by itself; three or more at once need a run by hand with `allow_shrink` ticked.
+- A picture that was once on the site stays in the history of the public repository, also after it is deleted. Publish only what may stay public.
 
 ## The Site tab: shared facts
 
-The second section of the "Site" tab holds what the pages share: the name of the lab, the title and the description of the site, the five menu labels, the PI's name, academic title and email, the postal address and the town, the institutes and the funders (a name, a short name, a link), the "Join us" band with its switch, and the names of lab members who are not on the Team page (printed in bold on the Publications page).
+The second section of the "Site" tab holds what the pages share: the name of the lab, the title and the description of the site, the five menu labels, the PI's name, academic title and email, the postal address and the town, the institutes and the funders (a name, a short name, a link), the "Join Us" button of the Contact page with its switch and its words, and the names of lab members who are not on the Team page (printed in bold on the Publications page).
 
 - There is no draft here. The form starts from what was saved last, or from what the site shows; the box "What a save changes on the site" lists every difference against the live site as you type, and **Save and publish** makes it public. The site follows at its next update, within the hour.
 - "Put back what the site shows" fills the form with the live values again.
 - The title of the home page must contain the name of the lab. The menu keeps its five addresses; only the words change.
-- What a change does not move: the moving dot strip of the home page, the picture a shared link shows and the map of the Contact page are drawn pictures and keep the old name until the site's owner draws them again; a few sentences (the lead of the Team page, the descriptions of the pages for search engines) name the institutes in their own words.
+- What a change does not move: the moving dot strip of the home page, the picture a shared link shows and the map of the Contact page are drawn pictures and keep the old name until the site's owner draws them again; the logos of IBCC and Tel-Hai in the footer are fixed in the code.
 - The admin list is not part of the form: it stays in the Firebase console ("Who is an admin").
 
 ## The Site tab: page texts
@@ -141,7 +137,7 @@ The list of the Publications page looks after itself: once a day a job reads the
 
 - **Waiting for an answer.** A new paper that is not in the PI's ORCID record and has no other lab member among its authors waits here, with its authors (lab members in bold), the reason and a link. **Ours, add it** puts it onto the list; **Not ours** leaves it out, and the job does not ask about it again. "Not ours" is also the answer for a paper that is on the list already under another title. Until the site has updated, "Take the answer back" undoes the answer.
 - **Add a paper by its DOI.** For a paper the daily refresh does not find. Type the DOI (`10.1111/eva.12367`) or paste its address at doi.org. The update job looks it up and puts the paper onto the list. A DOI nobody knows stays among the answers as "not on the list" with the reason, and the job asks again once a day: take the answer back to stop that.
-- **Papers on the list.** Every paper, with a search box. **Hide** takes a paper off the Publications page, the news rows and the totals. Nothing is deleted: a paper that is not shown stands first in this list, and **Show again** brings it back as it was.
+- **Papers on the list.** Every paper, with a search box. **Hide** takes a paper off the Publications page, the new papers of the home page and the totals. Nothing is deleted: a paper that is not shown stands first in this list, and **Show again** brings it back as it was.
 - **Answers.** What was answered so far, the latest first, each with where it stands and "Take the answer back". Taking "not ours" back brings the paper to the waiting list again with the next daily refresh. Taking "ours" or an added DOI back after the paper went onto the list does not remove the paper: nothing leaves the list by itself, so hide it instead.
 - A paper that was answered "ours" and still waits has a reason that starts with "it cannot go onto the list by itself": its record names no author, or spells the PI's name in a way the site does not know. That one needs the owner of the site.
 - Taking back more than two answers before the site has updated stops the update job, because that is also what a wrong or emptied database looks like. The section says so, and the job then needs one run by hand with `allow_shrink` ticked.
@@ -159,14 +155,13 @@ The details are in `docs/members-sync.md`, "When a run is red". In short:
 - **"N synced cards would be removed (limit 2)"**: the same question on a larger scale. Tick `allow_shrink` only when the removals are intended. A record replaced by the member's own card counts as a removal here, although the person stays on the page.
 - **"Members sync failed"**: Firestore could not be reached. Nothing was written; run it again later.
 - **"Skipped site document site/facts"** (or `site/texts`): the saved facts or page texts failed the job's check (the warning says which field). The site keeps what it had; save the form again with the field corrected.
-- **"N answers about publications would be dropped (limit 2)"**: more than two answers were taken back in the Publications section since the last update. If that was intended, run the job by hand with `allow_shrink` ticked; it holds for the cards and the news in that run too, so look at the other messages first.
+- **"N answers about publications would be dropped (limit 2)"**: more than two answers were taken back in the Publications section since the last update. If that was intended, run the job by hand with `allow_shrink` ticked; it holds for the cards in that run too, so look at the other messages first.
 - **"Answers about publications not carried out"**: the step that puts accepted papers onto the list failed; the rest was published. Tell the owner of the site.
-- The same three messages exist for news posts ("Skipped news post", "0 published news posts while N synced file(s) exist", "N synced news posts would be removed"). For news the last two only appear when three or more posts would go at once: one or two are removed without a question. A refusal of the news does not hold back the cards, and the other way round: the rest is published, and the run is red so that somebody looks.
 
 A red run never damages the live site: the previous deployment stays in place.
 
 ## What is stored where
 
-- Firebase (Spark plan, free): the working copies of the cards and photos, the published copies, the news posts (a working copy the admins see, and a public copy while the post is published), the shared facts and the page texts, the answers about publications (public, without the name of who answered), and the admin list. If the free daily quota is used up, only the portal and the sync pause; the public site is not affected.
+- Firebase (Spark plan, free): the working copies of the cards and photos, the published copies, the photos of the Gallery (the picture once, the words as a working and a public copy), the shared facts and the page texts, the answers about publications (public, without the name of who answered), and the admin list. If the free daily quota is used up, only the portal and the sync pause; the public site is not affected.
 - This repository: every published card as a file, and the photos. An approved card is public and stays in the repository's public history even after it is taken down.
 - The security rules are in `firebase/firestore.rules`. The copy in the Firebase console (Firestore, Rules) is the one that is enforced: after changing the file, run its tests and paste it there again. The tests need the Firebase CLI and Java 21: `pnpm --dir tests/rules install`, then `firebase emulators:exec --only firestore --project demo-members "node --test tests/rules"`.
