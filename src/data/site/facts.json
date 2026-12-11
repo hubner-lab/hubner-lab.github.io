@@ -16,7 +16,7 @@
   "funders": [],
   "joinEnabled": true,
   "joinText": "We welcome enquiries from students and postdocs interested in plant genomics. Write to the PI to start a conversation.",
-  "joinTitle": "Join the lab",
+  "joinTitle": "Join us",
   "labAuthors": "",
   "name": "Hübner Lab",
   "nav": [
@@ -29,7 +29,7 @@
   "piEmail": "sariel.hubner@migal.org.il",
   "piName": "Sariel Hübner",
   "piTitle": "Associate Professor",
-  "rev": "ff1046b6b4a07c8a",
+  "rev": "d7c063caacf96e7c",
   "title": "Hübner Lab | Evolutionary and landscape genomics",
   "v": 1
 }
