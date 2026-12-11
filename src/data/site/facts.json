@@ -8,7 +8,7 @@
     {
       "name": "Tel-Hai University",
       "short": "",
-      "url": "https://www.tel-hai.ac.il"
+      "url": "https://www.telhai.ac.il/"
     }
   ],
   "city": "Kiryat Shmona, Israel",
@@ -29,7 +29,7 @@
   "piEmail": "sariel.hubner@migal.org.il",
   "piName": "Sariel Hübner",
   "piTitle": "Associate Professor",
-  "rev": "00b2297dfb7f3a9a",
+  "rev": "9f322da20cd8c0c4",
   "title": "Hübner Lab | Evolutionary and landscape genomics",
   "v": 1
 }
