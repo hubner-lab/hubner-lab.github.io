@@ -113,7 +113,7 @@ export const defaults: SiteConfig = {
   city: 'Kiryat Shmona, Israel',
 
   affiliations: [
-    { name: 'Tel-Hai College', url: 'https://www.telhai.ac.il' },
+    { name: 'Tel-Hai College', url: 'https://www.telhai.ac.il/' },
     { name: 'Migal – Galilee Research Institute', short: 'Migal', url: 'https://www.migal.org.il' },
   ],
 
