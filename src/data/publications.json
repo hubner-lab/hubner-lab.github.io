@@ -427,7 +427,7 @@
     "authors": "Gregory L Owens and Gregory J Baute and Sariel Hubner and Loren H Rieseberg",
     "venue": "Evolutionary Applications",
     "url": "https://onlinelibrary.wiley.com/doi/abs/10.1111/eva.12603",
-    "citations": 34,
+    "citations": 35,
     "doi": "10.1111/eva.12603",
     "openalex": "W2790653149",
     "date": "2018-02-20"
@@ -490,7 +490,7 @@
     "authors": "Dan G Bock and Celine Caseys and Roger D Cousens and Min A Hahn and Sylvia M Heredia and Sariel Hübner and Kathryn G Turner and Kenneth D Whitney and Loren H Rieseberg",
     "venue": "Molecular Ecology",
     "url": "https://onlinelibrary.wiley.com/doi/abs/10.1002/9781119072799.ch20",
-    "citations": 507,
+    "citations": 508,
     "doi": "10.1111/mec.13032",
     "openalex": "W2106700562",
     "date": "2015-01-09"
@@ -569,7 +569,7 @@
     "authors": "Sariel Hübner and Eugenia Rashkovetsky and Young Bun Kim and Jung Hun Oh and Katarzyna Michalak and Dmitry Weiner and Abraham B Korol and Eviatar Nevo and Pawel Michalak",
     "venue": "Proceedings of the National Academy of Sciences",
     "url": "https://www.pnas.org/doi/abs/10.1073/pnas.1321533111",
-    "citations": 44,
+    "citations": 45,
     "doi": "10.1073/pnas.1321533111",
     "openalex": "W2067937488",
     "date": "2013-12-09"
@@ -632,7 +632,7 @@
     "authors": "Sariel Hübner and M Höffken and Elad Oren and Grit Haseneyer and Nils Stein and Andreas Graner and Karl Schmid and Eyal Fridman",
     "venue": "Molecular ecology",
     "url": "https://onlinelibrary.wiley.com/doi/abs/10.1111/j.1365-294X.2009.04106.x",
-    "citations": 127,
+    "citations": 128,
     "doi": "10.1111/j.1365-294x.2009.04106.x",
     "openalex": "W2100007848",
     "date": "2009-03-19"
