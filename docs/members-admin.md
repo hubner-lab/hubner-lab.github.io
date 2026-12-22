@@ -148,6 +148,8 @@ The portal signs in with Google only (since December 2026; the email-and-passwor
 
 ## When the sync job is red
 
+A failed update sends a push to the site owner's phone (a check every 30 minutes); the portal itself shows nothing.
+
 The details are in `docs/members-sync.md`, "When a run is red". In short:
 
 - **A red `flag-skipped` job**: one card failed the checks and was left out; everyone else was updated. The warning names the card and the reason. Fix the card with "Edit" or ask the member, approve again, run the job again.
