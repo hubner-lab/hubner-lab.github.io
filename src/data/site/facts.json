@@ -1,21 +1,21 @@
 {
   "address": [
-    "Tel-Hai University",
+    "Tel-Hai University of Kiryat Shmona",
     "Upper Galilee, 1220800",
     "Israel"
   ],
   "affiliations": [
     {
-      "name": "Tel-Hai University",
+      "name": "Tel-Hai University of Kiryat Shmona",
       "short": "",
       "url": "https://www.telhai.ac.il/"
     }
   ],
   "city": "Kiryat Shmona, Israel",
-  "description": "Hübner Lab — evolutionary and landscape genomics at Tel-Hai College and Migal.",
+  "description": "Hübner Lab — evolutionary and landscape genomics at Tel-Hai University of Kiryat Shmona.",
   "funders": [],
   "joinEnabled": true,
-  "joinText": "We welcome enquiries from students and postdocs interested in plant genomics. Write to the PI to start a conversation.",
+  "joinText": "We welcome students and postdocs from all backgrounds interested in plant evolution, biodiversity, genomics and bioinformatics.",
   "joinTitle": "Join us",
   "labAuthors": "",
   "name": "Hübner Lab",
@@ -26,10 +26,10 @@
     "Gallery",
     "Contact"
   ],
-  "piEmail": "sariel.hubner@migal.org.il",
+  "piEmail": "hubnersar@telhai.ac.il",
   "piName": "Sariel Hübner",
   "piTitle": "Associate Professor",
-  "rev": "d7c063caacf96e7c",
+  "rev": "736dc80823d968fd",
   "title": "Hübner Lab | Evolutionary and landscape genomics",
   "v": 1
 }
