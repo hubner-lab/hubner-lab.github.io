@@ -113,7 +113,7 @@ An admin has a third tab, "Site", with four sections: the Gallery, the shared fa
 
 ## The Site tab: shared facts
 
-The second section of the "Site" tab holds what the pages share: the name of the lab, the title and the description of the site, the five menu labels, the PI's name, academic title and email, the postal address and the town, the institutes and the funders (a name, a short name, a link), the "Join Us" button of the Contact page with its switch and its words, and the names of lab members who are not on the Team page (printed in bold on the Publications page).
+The second section of the "Site" tab holds what the pages share: the name of the lab, the title and the description of the site, the five menu labels, the PI's name, academic title and email, the postal address and the town, the institutes and the funders (a name, a short name, a link), "Join Us" on the Contact page (its switch, the text and the words of the button under it), and the names of lab members who are not on the Team page (printed in bold on the Publications page).
 
 - There is no draft here. The form starts from what was saved last, or from what the site shows; the box "What a save changes on the site" lists every difference against the live site as you type, and **Save and publish** makes it public. The site follows at its next update, within the hour.
 - "Put back what the site shows" fills the form with the live values again.

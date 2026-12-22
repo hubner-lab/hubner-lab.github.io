@@ -205,9 +205,13 @@ test('the "Join Us" button is on the Contact page, and only there, exactly when 
     .map((f) => path.relative(dist, f).split(path.sep).join('/'));
   assert.deepEqual(withButton, site.joinUs.enabled ? ['contact/index.html'] : [], 'the pages that carry the button');
   if (!site.joinUs.enabled) return;
-  const part = /<p\b[^>]*\sdata-join-us\b[^>]*>([\s\S]*?)<\/p>/.exec(html)?.[1] ?? '';
+  const part = /<div\b[^>]*\sdata-join-us\b[^>]*>([\s\S]*?)<\/div>/.exec(html)?.[1] ?? '';
   const [button, ...more] = links(part);
   assert.ok(button && more.length === 0, 'one button');
-  assert.equal(text(part), site.joinUs.title, 'the words of the button');
+  const words = /<p\b[^>]*\sdata-join-text\b[^>]*>([\s\S]*?)<\/p>/.exec(part);
+  assert.ok(words, 'the paragraph');
+  assert.equal(text(words[1]), site.joinUs.text, 'the words of the paragraph');
+  assert.equal(text(part.replace(words[0], '')), site.joinUs.title, 'the words of the button');
+  assert.ok(part.indexOf(words[0]) < part.indexOf('<a'), 'the paragraph stands above the button');
   assert.equal(button.href, `mailto:${site.pi.email}`, 'it writes to the PI');
 });

@@ -94,7 +94,7 @@ PI's ORCID record: the job trusts that record.
 
 "Site" tab, **Shared facts**: the name of the lab, the title and the description of the site,
 the five menu labels, the PI's name, academic title and email, the postal address and the town,
-the institutes and the funders (a name, a short name, a link), the "Join Us" button with its switch,
+the institutes and the funders (a name, a short name, a link), the "Join Us" text and button with their switch,
 heading and text, and the extra names for bold on the Publications page.
 
 - There is no draft. The box "What a save changes on the site" lists every difference against

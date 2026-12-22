@@ -66,7 +66,7 @@ the build.
   written by hand, or copied from the members portal by the job "Sync team cards from the members
   portal" (`scripts/members_sync.py`). The site never reads the portal's database.
 - **The facts the pages share** (the names, the address, the menu labels, the institutes, the
-  "Join Us" button): `src/site.config.ts` holds the repository's values, and an admin changes them
+  "Join Us" text and button): `src/site.config.ts` holds the repository's values, and an admin changes them
   in the "Site" tab of `/members`; what was saved arrives as `src/data/site/facts.json` and is
   laid over the file's values field by field (`src/lib/sitecontent.ts`).
 - **The texts of the home page and of the Research page**: `src/site.texts.ts` holds the

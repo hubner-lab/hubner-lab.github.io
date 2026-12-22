@@ -1,7 +1,8 @@
 ---
-// The "Join Us" button of the Contact page: it opens a message to the principal investigator.
-// It is drawn only while `joinUs.enabled` is on (the Shared facts of the Site tab); otherwise this
-// component puts nothing on the page. Its words are `joinUs.title`.
+// "Join us" on the Contact page: a paragraph (`joinUs.text`) and under it the button that opens a
+// message to the principal investigator, with the words `joinUs.title`. Both are drawn only while
+// `joinUs.enabled` is on (the Shared facts of the Site tab); otherwise this component puts nothing
+// on the page.
 import Button from './ui/Button.astro';
 import { site } from '../site.config';
 
@@ -12,11 +13,20 @@ interface Props {
 }
 
 const { class: className, ...rest } = Astro.props;
-const { enabled, title } = site.joinUs;
+const { enabled, title, text } = site.joinUs;
 ---
 
 {enabled && (
-  <p {...rest} class:list={['join', className]} data-join-us>
-    <Button href={`mailto:${site.pi.email}`}>{title}</Button>
-  </p>
+  <div {...rest} class:list={['join', className]} data-join-us>
+    <p class="words" data-join-text>{text}</p>
+    <p><Button href={`mailto:${site.pi.email}`}>{title}</Button></p>
+  </div>
 )}
+
+<style>
+  .words {
+    max-width: 43.75rem;
+    margin-bottom: 14px;
+    color: var(--color-muted);
+  }
+</style>

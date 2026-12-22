@@ -16,7 +16,7 @@ const NAV_PAGES = ['/research/', '/team/', '/publications/', '/gallery/', '/cont
 const LABELS: Record<FactsKey, string> = {
   name: 'Name of the lab', title: 'Title of the home page', description: 'Description of the site', nav: 'Menu',
   piName: 'Principal investigator', piTitle: 'Academic title', piEmail: 'Email', address: 'Address', city: 'Town and country',
-  affiliations: 'Institutes', funders: 'Funders', joinEnabled: '"Join Us" button', joinTitle: 'Words of the button', joinText: 'Text (not shown)',
+  affiliations: 'Institutes', funders: 'Funders', joinEnabled: '"Join Us" button', joinTitle: 'Words of the button', joinText: 'Text above the button',
   labAuthors: 'Lab members not on the Team page',
 };
 
@@ -235,10 +235,10 @@ export function mountFacts(root: HTMLElement, ctx: SiteContext) {
         affiliations.el, errs.affiliations),
       set('Funders', `Up to ${FACTS_MAX.funders}, or none. Listed in the footer beside the institutes.`,
         funders.el, errs.funders),
-      set('"Join Us" button', 'A button on the Contact page that opens an email to the PI.',
-        h('label', { class: 'm-check' }, c.joinEnabled, h('span', {}, 'Show the button')), errs.joinEnabled,
+      set('"Join Us" button', 'A short text and a button on the Contact page. The button opens an email to the PI.',
+        h('label', { class: 'm-check' }, c.joinEnabled, h('span', {}, 'Show the text and the button')), errs.joinEnabled,
         field('joinTitle', c.joinTitle, '', 'Words of the button'),
-        field('joinText', c.joinText, 'Kept for later; the site does not show it now.', 'Text')),
+        field('joinText', c.joinText, 'Shown on the Contact page, above the button.', 'Text above the button')),
       set('Lab members not on the Team page', '',
         field('labAuthors', c.labAuthors, `Full names, separated by commas, at most ${FACTS_MAX.labAuthors}. The Publications page prints these names in bold, like the people of the Team page.`, 'Names')),
       h('div', { class: 'm-changes' }, h('p', { class: 'caption mb-1' }, 'What a save changes on the site'), changesEl),

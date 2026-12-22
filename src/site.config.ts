@@ -58,8 +58,8 @@ export interface SiteConfig {
   /** Shown beside the affiliations once the list has entries. */
   funders: Organisation[];
   /**
-   * The "Join us" band on the home and contact pages (src/components/JoinUs.astro): shown when
-   * `enabled` is true, with this title and this text.
+   * The "Join us" text and button of the Contact page (src/components/JoinUs.astro): shown when
+   * `enabled` is true, the text above a button with the title.
    */
   joinUs: { enabled: boolean; title: string; text: string };
   /**
@@ -119,8 +119,8 @@ export const defaults: SiteConfig = {
 
   funders: [],
 
-  // The button of the Contact page: `title` is its words. It is switched on in the Shared facts
-  // of the Site tab. `text` is kept for the form and shown nowhere.
+  // "Join us" on the Contact page: `text` is the paragraph, `title` the words of the button under
+  // it. It is switched on in the Shared facts of the Site tab.
   joinUs: {
     enabled: false,
     title: 'Join Us',
