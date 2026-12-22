@@ -237,6 +237,37 @@ def tidy(s):
     return " ".join(unicodedata.normalize("NFC", s).split())
 
 
+# APP1 (Exif, with the camera and the place; XMP), APP13 (Photoshop, IPTC) and comments.
+_JPEG_DROPPED = (0xE1, 0xED, 0xFE)
+
+
+def strip_jpeg_metadata(data):
+    """The same JPEG without its metadata segments, the picture data untouched.
+    The rule of src/members/jpeg.ts, applied again here for a photo stored before
+    the portal stripped it. A file with nothing to drop, and anything that does
+    not read as a JPEG, comes back unchanged."""
+    if len(data) < 4 or data[:2] != b"\xff\xd8":
+        return data
+    kept, at, dropped = [data[:2]], 2, False
+    while at + 4 <= len(data) and data[at] == 0xFF:
+        marker = data[at + 1]
+        if marker in (0xDA, 0xD9):
+            break  # the picture data starts: no more headers
+        if marker == 0xFF:
+            at += 1  # fill byte before a marker
+            continue
+        alone = marker == 0x01 or 0xD0 <= marker <= 0xD8
+        end = at + 2 if alone else at + 2 + int.from_bytes(data[at + 2:at + 4], "big")
+        if end > len(data) or (not alone and end < at + 4):
+            return data
+        if marker in _JPEG_DROPPED:
+            dropped = True
+        else:
+            kept.append(data[at:end])
+        at = end
+    return b"".join(kept + [data[at:]]) if dropped else data
+
+
 # --------------------------------------------------------------------------
 # Output
 # --------------------------------------------------------------------------

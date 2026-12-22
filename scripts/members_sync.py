@@ -37,7 +37,7 @@ import sync_site  # noqa: E402
 from portal_rest import (  # noqa: E402,F401  (re-exported: the tests and the docs name them here)
     DEFAULT_BASE_URL, HEX16_RE, MAX_PAGES, PAGE_SIZE, RETRY_DELAY, TIMEOUT, TRIES, USER_AGENT,
     FetchError, FixtureSource, HttpSource, Invalid, NotFound, Plan,
-    _clean_text, annotate, decode_fields, decode_value, doc_id, frontmatter_value, js, set_output, tidy, write_atomic,
+    _clean_text, annotate, decode_fields, decode_value, doc_id, frontmatter_value, js, set_output, strip_jpeg_metadata, tidy, write_atomic,
 )
 
 MAX_REMOVALS = 2  # more than this in one run needs --allow-shrink
@@ -68,6 +68,7 @@ LEGACY_KEYS = ("alumni", "website", "linkedin", "yearLeft", "currentPosition")
 YEAR_MIN = 1950
 
 PHOTO_MAX_BYTES = 262144
+PHOTO_FILE_MIN_BYTES = 2000  # as firebase/firestore.rules and tests/team/photos.test.mjs
 PHOTO_MIN_SIDE = 256
 PHOTO_MAX_SIDE = 1024
 
@@ -163,7 +164,8 @@ def jpeg_size(data):
 
 
 def validate_photo(doc, photo_rev):
-    """Bytes of a validated photo document, or Invalid."""
+    """Bytes of a validated photo document as they go into the repo (without
+    metadata), or Invalid."""
     fields = decode_fields(doc)
     data = fields.get("data")
     if not isinstance(data, bytes):
@@ -176,6 +178,12 @@ def validate_photo(doc, photo_rev):
     digest = hashlib.sha256(data).hexdigest()[:16]
     if digest != photo_rev or fields.get("rev") != photo_rev:
         raise Invalid("photo hash does not match its rev")
+    # The hash names the stored bytes; the file is written without their metadata.
+    data = strip_jpeg_metadata(data)
+    if b"Exif\x00\x00" in data:
+        raise Invalid("photo carries camera data (Exif) that cannot be removed")
+    if len(data) < PHOTO_FILE_MIN_BYTES:
+        raise Invalid(f"photo is {len(data)} bytes without its metadata, under {PHOTO_FILE_MIN_BYTES}")
     return data
 
 
@@ -320,7 +328,12 @@ def plan_cards(docs, source, tree, allow_shrink, today_year):
         if not card["photoRev"] or tree.photo_rev(card["slug"]) == card["photoRev"]:
             continue
         try:
-            photos[uid] = validate_photo(source.get(f"published_photos/{uid}"), card["photoRev"])
+            data = validate_photo(source.get(f"published_photos/{uid}"), card["photoRev"])
+            # A stored photo with metadata never hashes to the file without it:
+            # it is read every run, and written only when the file differs.
+            path = tree.jpg(card["slug"])
+            if not path.is_file() or path.read_bytes() != data:
+                photos[uid] = data
         except NotFound:
             del cards[uid]
             skipped.append((uid, "photoRev is set but the photo document does not exist"))

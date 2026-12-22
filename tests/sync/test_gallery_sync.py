@@ -23,8 +23,7 @@ A, B, C = "photoAaaaaaaaaaaaaaa1", "photoBbbbbbbbbbbbbbb2", "photoCccccccccccccc
 def picture(width=1600, height=1200, extra=3000, tail=b""):
     """A JPEG-shaped blob of the given size: the sync reads only the header."""
     sof = b"\xff\xc0" + (11).to_bytes(2, "big") + b"\x08" + height.to_bytes(2, "big") + width.to_bytes(2, "big") + b"\x01\x01\x11\x00"
-    comment = b"\xff\xfe" + (extra + 2).to_bytes(2, "big") + b"c" * extra
-    return b"\xff\xd8" + comment + sof + tail + b"\xff\xda\x00\x02\xff\xd9"
+    return b"\xff\xd8" + sof + tail + b"\xff\xda\x00\x02" + b"c" * extra + b"\xff\xd9"
 
 
 def rev(data):
@@ -130,7 +129,7 @@ class Gallery(unittest.TestCase):
 
     def test_what_is_refused_is_skipped_and_the_rest_is_written(self):
         small, wide, big = picture(300, 300), picture(1600, 700), picture(extra=65000, tail=b"\xff\xfe" + (65535).to_bytes(2, "big") + b"c" * 65533 + (b"\xff\xfe" + (65535).to_bytes(2, "big") + b"c" * 65533) * 3)
-        exif = picture(tail=b"\xff\xe1\x00\x08Exif\x00\x00")
+        exif = picture(tail=b"Exif\x00\x00")  # outside any header: it cannot be taken out
         self.assertGreater(len(big), 307200)
         cases = {
             "unsupported schema version v": photo("x1", v=2),
@@ -143,7 +142,7 @@ class Gallery(unittest.TestCase):
             "picture is 300x300": photo("x8", small),
             "picture is 1600x700": photo("x9", wide),
             "outside 2000-307200": photo("x10", big),
-            "camera data": photo("x11", exif),
+            "cannot be removed": photo("x11", exif),
         }
         self.save(photo(A), *cases.values())
         code, out = self.sync()
@@ -151,6 +150,17 @@ class Gallery(unittest.TestCase):
         for reason in cases:
             self.assertIn(reason, out)
         self.assertEqual(self.files(), [f"src/assets/gallery/{A}.jpg", f"src/content/gallery/{A}.md"])
+
+    def test_camera_data_is_taken_out_and_the_next_run_changes_nothing(self):
+        stored = picture(tail=b"\xff\xe1\x00\x08Exif\x00\x00")
+        self.save(photo(A, stored))
+        code, out = self.sync()
+        self.assertEqual(code, 0, out)
+        self.assertEqual((self.assets / f"{A}.jpg").read_bytes(), picture())
+        code, out = self.sync()
+        self.assertEqual(code, 0, out)
+        self.assertIn("1 published gallery photo(s), no changes", out)
+        self.assertNotIn("wrote", out)
 
     def test_a_missing_picture_skips_the_photo(self):
         self.save(photo(A), pictures=False)

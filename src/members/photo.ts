@@ -1,6 +1,9 @@
 // Square photo: pan + zoom crop, stepped downscale to 640 x 640, JPEG quality lowered until the
-// result fits. Re-encoding through a canvas also strips EXIF (location, camera, orientation tags).
+// result fits. Re-encoding through a canvas drops what the chosen file held, but a browser may write
+// an Exif block of its own (the update job refuses the site build over one, 2026-12), so every
+// encoded picture goes through stripMetadata() before it is hashed, shown or stored.
 
+import { stripMetadata } from './jpeg';
 import { GALLERY_IMAGE, gallerySize } from './siteLimits';
 
 export const PHOTO_SIZE = 640;
@@ -115,7 +118,7 @@ function toBlob(canvas: HTMLCanvasElement, quality: number): Promise<Blob> {
 export async function encodeJpeg(canvas: HTMLCanvasElement): Promise<Uint8Array> {
   for (let q = 0.85; q >= 0.3; q -= 0.05) {
     const blob = await toBlob(canvas, q);
-    if (blob.size <= PHOTO_MAX_BYTES) return new Uint8Array(await blob.arrayBuffer());
+    if (blob.size <= PHOTO_MAX_BYTES) return stripMetadata(new Uint8Array(await blob.arrayBuffer()));
   }
   throw new Error('The photo is too detailed to fit in 200 KB. Try a smaller or simpler picture.');
 }
@@ -247,8 +250,9 @@ export async function galleryPicture(file: Blob): Promise<GalleryPicture> {
       for (let q = 0.85; q >= 0.5; q -= 0.07) {
         const blob = await toBlob(canvas, q);
         if (blob.size <= GALLERY_IMAGE.bytes) {
-          const bytes = new Uint8Array(await blob.arrayBuffer());
-          return { bytes, rev: await revOf(bytes), url: URL.createObjectURL(blob), w: canvas.width, h: canvas.height };
+          const bytes = stripMetadata(new Uint8Array(await blob.arrayBuffer()));
+          const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'image/jpeg' }));
+          return { bytes, rev: await revOf(bytes), url, w: canvas.width, h: canvas.height };
         }
       }
     }

@@ -507,6 +507,22 @@ class TestSkips(Base):
         self.assertEqual(self.skipped(), len(variants))
         self.assertFalse([k for k in self.snapshot() if "photo-" in k])
 
+    def test_camera_data_is_taken_out_and_the_next_run_changes_nothing(self):
+        clean = mf.jpeg(640, seed=6)
+        exif = b"\xff\xe1\x00\x08Exif\x00\x00"
+        stored = clean[:2] + exif + clean[2:]
+        self.specs.append(mf.spec("uidExif000000000000000001", "exif-person", "Exif Person", "", "phd", photo_bytes=stored))
+        self.build()
+        code, out = self.sync()
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.skipped(), 0)
+        self.assertEqual((self.assets / "exif-person.jpg").read_bytes(), clean)
+        before = self.snapshot()
+        code, out = self.sync()
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("wrote", out)
+        self.assertEqual(self.snapshot(), before)
+
     def test_missing_photo_document_skips_the_card(self):
         (self.fix / f"published_photos.{self.spec_for('jane-doe')['uid']}.json").unlink()
         code, out = self.sync()

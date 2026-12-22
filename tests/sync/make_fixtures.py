@@ -20,18 +20,19 @@ DOCS = f"projects/{PROJECT}/databases/(default)/documents"
 
 
 def jpeg(side=640, seed=1, extra=2000):
-    """A JPEG-shaped blob: SOI, JFIF, a comment, SOF0 with the given size, SOS, EOI.
-    The sync reads only the header, so no real image data is needed."""
+    """A JPEG-shaped blob: SOI, JFIF, SOF0 with the given size, SOS, data, EOI.
+    The sync reads only the header, so no real image data is needed. `extra` pads
+    the data: a comment would not do, the sync strips comments."""
     rnd = random.Random(seed)
-    comment = bytes(rnd.randrange(32, 127) for _ in range(extra))
+    padding = bytes(rnd.randrange(32, 127) for _ in range(extra))
     sof = b"\xff\xc0" + (11).to_bytes(2, "big") + b"\x08" + side.to_bytes(2, "big") + side.to_bytes(2, "big") + b"\x01\x01\x11\x00"
     return (
         b"\xff\xd8"
         + b"\xff\xe0" + (16).to_bytes(2, "big") + b"JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00"
-        + b"\xff\xfe" + (len(comment) + 2).to_bytes(2, "big") + comment
         + sof
         + b"\xff\xda" + (8).to_bytes(2, "big") + b"\x01\x01\x00\x00\x3f\x00"
-        + bytes(rnd.randrange(256) for _ in range(64))
+        + padding
+        + bytes(rnd.randrange(255) for _ in range(64))
         + b"\xff\xd9"
     )
 

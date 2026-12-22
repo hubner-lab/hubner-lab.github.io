@@ -10,7 +10,7 @@ import hashlib
 import re
 from datetime import date
 
-from portal_rest import HEX16_RE, Invalid, NotFound, Plan, _clean_text, decode_fields, doc_id, frontmatter_value, js, tidy, write_atomic
+from portal_rest import HEX16_RE, Invalid, NotFound, Plan, _clean_text, decode_fields, doc_id, frontmatter_value, js, strip_jpeg_metadata, tidy, write_atomic
 
 MAX_REMOVALS = 2  # more than this in one run needs --allow-shrink
 
@@ -65,7 +65,8 @@ def validate_item(item_id, fields):
 
 
 def validate_image(doc, photo_rev, jpeg_size):
-    """Bytes of a validated picture document, or Invalid."""
+    """Bytes of a validated picture document as they go into the repo (without
+    metadata), or Invalid."""
     fields = decode_fields(doc)
     data = fields.get("data")
     if not isinstance(data, bytes):
@@ -76,10 +77,14 @@ def validate_image(doc, photo_rev, jpeg_size):
     long, short = max(width, height), min(width, height)
     if not IMAGE_MIN_LONG_SIDE <= long <= IMAGE_MAX_SIDE or long > IMAGE_MAX_RATIO * short:
         raise Invalid(f"picture is {width}x{height}, outside the sizes the gallery takes")
-    if b"Exif\x00\x00" in data:
-        raise Invalid("picture carries camera data (Exif)")
     if hashlib.sha256(data).hexdigest()[:16] != photo_rev:
         raise Invalid("picture hash does not match its rev")
+    # The hash names the stored bytes; the file is written without their metadata.
+    data = strip_jpeg_metadata(data)
+    if b"Exif\x00\x00" in data:
+        raise Invalid("picture carries camera data (Exif) that cannot be removed")
+    if len(data) < IMAGE_MIN_BYTES:
+        raise Invalid(f"picture is {len(data)} bytes without its metadata, under {IMAGE_MIN_BYTES}")
     return data
 
 
@@ -168,6 +173,10 @@ def plan(docs, source, tree, allow_shrink, jpeg_size):
             except Invalid as e:
                 p.skipped.append((item_id, str(e)))
                 continue
+            # See plan_cards: a stored picture with metadata is read every run.
+            path = tree.jpg(item_id)
+            if path.is_file() and path.read_bytes() == picture:
+                picture = None
         md = tree.md(item_id)
         text = render_item(item).encode("utf-8")
         old = md.read_bytes() if md.is_file() else None
